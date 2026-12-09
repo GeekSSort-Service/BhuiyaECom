@@ -112,33 +112,49 @@ and struck (and read as "Was ..." to screen readers). "From" in muted small type
 **Empty and error states** (`.empty`, `.notice`): white, dashed `line-strong` border, centred muted text, a primary button
 when there is an action.
 
-**Footer** (`.site-footer`). Forest green; brand mark + name, tagline, "Staff sign-in" as an outlined pill. The full footer
-below adds columns.
+**Footer** (`.site-footer`, `SiteFooter.tsx`). Forest green. Brand mark + name + tagline, then Shop (Home, Search, All
+categories), Help (Track an order), About (one line); 4 columns from 48rem, 2 on a phone (About full width). Thin base row:
+copyright, a white "Cash on delivery" chip, "Staff sign-in" outlined pill. Links only to `/`, `/search`, `/category`, `/track`,
+`/admin` (a test checks it). Slots for the help-line, e-mail, address, social links and other payment marks are listed in a
+comment in the component: they appear only once the owner gives the real ones.
 
-## Home page sections (M3, not built yet)
+## Home page sections (built: `src/shop/home/`, data wired by the page)
 
-Order on the home page, top to bottom. Every section hides itself when its data is empty, so the page never shows a hole.
-Today the API has no banners or collections, so only the product grid shows.
+Each is a server component with typed props and its own test; each renders nothing when it has no data (the hero shows the
+brand panel instead), so the page never has a hole. The only client code is `ScrollControls.tsx` (buttons for a scroll-snap
+track); without it every row still scrolls by swipe, trackpad and keyboard. CSS: the "home page sections" block in
+`globals.css`. Section heads: title (display 800, sentence case, a short saffron stroke before it) left, "See all" tinted pill
+right (its name is "See all <title>").
 
-1. **Category list + hero carousel** (data: `banners`, placement `slide`). Desktop: a 16rem white list of top categories on
-   the left (same rows as the panel), the carousel beside it, radius `xl`. Phone: the carousel full width, 16:9, below the
-   chips. Native scroll-snap, previous/next buttons and dots (the `carousel` guide), autoplay only with a pause button and never
-   under reduced motion. First slide `fetchpriority="high"`; the others lazy.
-2. **Category tiles** (data: categories with a picture, or `banners` placement `tile`). A sideways row of square photos,
-   radius `lg`, each with a saffron pill label overlapping its bottom edge (ink text, 0.875rem/700). 5 visible on desktop,
-   about 3.3 on a phone (the cut-off one says "scroll").
-3. **Trust strip** (static text, owner to confirm the wording: PLAN.md open questions 1 and 6). Four white cards in a row
-   (2x2 on a phone): fast delivery, fresh and genuine products, support hours, flexible payment. Each: a 40 px `brand-tint`
-   circle with a line icon in `brand-deep`, a 600 title and a muted line.
-4. **Product rails** (data: `collections`, kind manual or deal). Heading row: section title (display, 800, sentence case) on
-   the left, "See all" link with an arrow on the right. The cards in a sideways scroller with snap (about 2.2 cards on a phone,
-   6 on desktop), arrow buttons on desktop only. A deal rail adds a countdown (client island) in saffron-on-forest boxes and
-   category filter chips, on a `accent-soft` panel, with an optional tall promo banner beside it on desktop.
-5. **Promo banners** (data: `banners`, placements `strip` and `brands`). Full-width, radius `xl`, fixed aspect ratio so nothing
-   jumps; text in the picture must also be in `alt`.
-6. **Full footer** (static + settings). Forest background, four columns on desktop (About, Customer service, My account,
-   Contact with the help-line number), accordions are not needed: on a phone the columns stack. Below: payment method logos
-   on white chips, social links (44 px circles), then a thin row with the copyright and "Staff sign-in".
+1. **Hero** (`Hero`; data: `banners` placement `slide`, optional top `categories`). The carousel guide: a region
+   `aria-roledescription="carousel"` named "Highlights", slides labelled "n of N", native scroll-snap, previous/next buttons
+   that wrap (hidden under a 40rem-wide carousel: swipe and the dots there), one dot button per slide (the current one is
+   longer, not only darker), a polite status "Slide n of N" after the shopper moves it. No autoplay. First picture
+   `fetchpriority="high"`, the others `lazy` + `low`. A slide with a `link` is one link with a saffron CTA pill
+   (`button_label` or "Shop now"). Pictures 3:1 (upload 1500x500); phone 2:1 (upload 800x400) only when `image_mobile` exists,
+   a wide picture is never cropped to a phone shape. From 64rem the categories list (7 rows with their drawings) sits left,
+   16rem, and the slides take its height. **No banners:** the brand panel: forest-to-green gradient with faint leaves, eyebrow
+   pill, headline (`titleAs` h2, or h1 when the page has no other title), one line, saffron "Shop now" to `#products`, and a
+   drawn grocery bag (`HeroArt.tsx`). The page must give its product section `id="products"`.
+2. **Category tiles** (`CategoryTiles`; data `{id, name, handle, imageUrl|null}`). Round tiles with a saffron name pill over
+   their bottom edge; a sideways row (6.25rem tiles on a phone, 8.25rem from 48rem). No picture (today, always): a drawing picked
+   from the name (`glyphs.tsx`: fruit, veg, fish, egg, milk, bread, grain, drink, baby, clean, care, snack) or the first letter,
+   on one of four soft tints in turn, with a dashed inner ring so it looks like a stamp, not a missing photo. Tile tints:
+   `brand-tint`, `accent-soft`, `#FDEBE0`/`#8F3D12`, `#EEF5D9`/`#4A5C0C` (drawing colour 4.5:1 or more on its tint).
+3. **Trust strip** (`TrustStrip` + `trustItems()`; static words in `en.ts`, **owner to approve**). Four white cards (2x2 on a
+   phone, a row from 48rem), each a `brand-tint` circle with a line icon, a title and a muted line. No times, numbers or
+   guarantees until the owner confirms them.
+4. **Product rails** (`ProductRail`; data `CardData[]`, e.g. a collection). A sideways snap row of `ProductCard`s: 2.2 in view
+   on a phone (the cut-off card says "more"), 3.3 / 4.3 / 5 / 6 as the row gets wider (container queries). Round back/more
+   buttons over the row edges only when it overflows and the row is 40rem or wider; a press moves a page of whole cards; at an
+   end the button is `aria-disabled` and fades (never `disabled`, which would drop the focus). `variant="deal"`: a saffron
+   (`accent-soft`) panel, optional category link chips (`aria-current="page"` = solid green) and, from 64rem, an optional tall
+   promo picture beside it (16rem, upload 480x880, words in `alt`). No countdowns: no fake urgency.
+5. **Promo banner** (`PromoBanner`; data: one banner, e.g. placement `strip`/`after_*`). A wide picture, radius `xl`, 4:1
+   (upload 1600x400), phone 2:1 with `image_mobile`; lazy; a link when the banner has one; nothing without a picture.
+6. **Bag tab** (`BagFloat`; `{count, totalText, href?}`). From 64rem only: a tab fixed at the right edge, mid-height: green top
+   (bag icon, "3 items"), forest bottom with the total in saffron. Hidden while the bag is empty; not a live region (the header
+   bag announces). Wired to the bag in the bag slice; phones get the bottom bar instead.
 
 ## Checks for every new component
 

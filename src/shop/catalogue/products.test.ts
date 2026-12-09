@@ -27,6 +27,12 @@ describe("listProducts", () => {
     expect(fetchImpl.mock.calls[0][0]).toContain("&q=rice%20%26%20dal")
   })
 
+  it("filters by one category when asked", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(answer({ count: 0, products: [] }))
+    await listProducts({ limit: 12, offset: 0, categoryId: "pcat_abc" }, { fetchImpl })
+    expect(fetchImpl.mock.calls[0][0]).toContain("&category_id[]=pcat_abc")
+  })
+
   it("sends no q when there is no search", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(answer({ count: 0, products: [] }))
     await listProducts({ limit: 24, offset: 0 }, { fetchImpl })
