@@ -94,6 +94,8 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       API_INTERNAL_URL: http://api:9000
+      # the storefront's server code sends this key to the store API; it never goes to the browser
+      PUBLISHABLE_KEY: ${PUBLISHABLE_KEY:-pk_local_development}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       OTEL_SERVICE_NAME: bhuiyaecom
     healthcheck:
