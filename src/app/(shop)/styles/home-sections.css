@@ -1,0 +1,374 @@
+/* Home page: category tiles, trust strip, product rails, deal panel and promo banner */
+@layer components {
+  /* -- category tiles: round pictures (or drawings) with a tangerine name pill over their bottom edge -- */
+  .tiles-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 6.25rem;
+    gap: 0.75rem;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0.25rem var(--gutter) 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .tiles-track::-webkit-scrollbar {
+    display: none;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    scroll-snap-align: start;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-radius: var(--radius-lg);
+  }
+  .tile:focus-visible {
+    outline-offset: -1px;
+  }
+  .tile-art {
+    --tile-bg: var(--color-brand-tint);
+    --tile-ink: var(--color-brand-deep);
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid rgb(52 28 12 / 0.07);
+    border-radius: 50%;
+    background: var(--tile-bg);
+    color: var(--tile-ink);
+    transition: scale var(--duration-base) var(--ease-out-soft);
+  }
+  /* four tints in turn; each drawing colour is at least 4.5:1 on its tint */
+  .tile-art[data-tone="1"] {
+    --tile-bg: var(--color-accent-soft);
+    --tile-ink: var(--color-accent-ink);
+  }
+  .tile-art[data-tone="2"] {
+    --tile-bg: var(--color-fresh-tint);
+    --tile-ink: var(--color-fresh-deep);
+  }
+  .tile-art[data-tone="3"] {
+    --tile-bg: var(--color-plum-tint);
+    --tile-ink: var(--color-plum);
+  }
+  /* a dashed inner ring: a drawn tile looks like a market stamp, on purpose, not like a missing photo */
+  .tile-art[data-glyph]::after {
+    content: "";
+    position: absolute;
+    inset: 9%;
+    border: 1.5px dashed currentColor;
+    border-radius: 50%;
+    opacity: 0.28;
+  }
+  .tile-art img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .tile-art .glyph {
+    inline-size: 44%;
+    block-size: 44%;
+  }
+  .tile-art .glyph-letter {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .tile-name {
+    position: relative;
+    max-inline-size: 100%;
+    margin-block-start: -0.875rem;
+    padding: 0.3125rem 0.5rem;
+    border: 2px solid var(--color-surface);
+    border-radius: var(--radius-lg);
+    background: var(--color-brand);
+    color: var(--color-ink); /* 6.35 */
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: break-word; /* only a word longer than the tile breaks */
+    transition: background-color var(--duration-fast) ease-out;
+  }
+  .tile:hover .tile-name {
+    background: var(--color-brand-strong);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tile:hover .tile-art {
+      scale: 1.04;
+    }
+  }
+
+  /* -- trust strip: four promises, 2x2 on a phone -- */
+  .trust {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    padding: 0;
+    list-style: none;
+  }
+  .trust-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.875rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+  }
+  .trust-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep);
+  }
+  .trust-item p {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+  }
+  .trust-item strong {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .trust-item p span {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  /* -- product rails: a titled row of cards that scrolls sideways; "deal" = an apricot panel, with a tall promo beside it -- */
+  .rail {
+    --rail-bleed: var(--gutter); /* how far the row runs past the column, so cards slide in from the screen edge */
+  }
+  .rail-panel {
+    container-type: inline-size;
+    min-inline-size: 0;
+  }
+  .rail-body {
+    position: relative;
+  }
+  .rail-track {
+    --rail-visible: 2.2; /* cards in view; the cut-off one says "there is more" */
+    --rail-gap: 0.625rem;
+    position: relative; /* the offsetParent of the cards, which the buttons measure */
+    display: flex;
+    gap: var(--rail-gap);
+    /* room for the hover lift, shadow and focus ring, which the scroller would clip */
+    margin: -0.5rem calc(-1 * var(--rail-bleed)) -1rem;
+    padding: 0.5rem var(--rail-bleed) 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--rail-bleed);
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .rail-track::-webkit-scrollbar {
+    display: none;
+  }
+  .rail-track > li {
+    flex: 0 0 calc((100cqi - (var(--rail-visible) - 1) * var(--rail-gap)) / var(--rail-visible));
+    scroll-snap-align: start;
+  }
+  .rail-arrows {
+    display: none;
+  }
+  .rail-arrow[aria-disabled="true"] {
+    opacity: 0;
+    cursor: default;
+  }
+  .rail-arrow[aria-disabled="true"]:focus-visible {
+    opacity: 0.6;
+  }
+  @container (min-width: 36rem) {
+    .rail-track {
+      --rail-visible: 3.3;
+    }
+  }
+  @container (min-width: 40rem) {
+    .rail-arrows {
+      position: absolute;
+      inset-block: 0;
+      /* half over the card edge, never past the page gutter (no sideways scroll) */
+      inset-inline: calc(0.25rem - var(--rail-bleed));
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+  }
+  @container (min-width: 46rem) {
+    .rail-track {
+      --rail-visible: 4.3;
+      --rail-gap: 1rem;
+    }
+  }
+  @container (min-width: 58rem) {
+    .rail-track {
+      --rail-visible: 5;
+    }
+  }
+  @container (min-width: 72rem) {
+    .rail-track {
+      --rail-visible: 6;
+    }
+  }
+  /* the deal panel */
+  .rail[data-variant="deal"] {
+    --rail-bleed: 0.875rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .rail[data-variant="deal"] .rail-panel {
+    padding: 1rem 0.875rem 1.125rem;
+    border: 1px solid var(--color-brand-tint-strong);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(55% 120% at 100% 0%, rgb(247 121 31 / 0.2), transparent 70%),
+      radial-gradient(40% 90% at 0% 100%, rgb(255 190 61 / 0.18), transparent 70%),
+      var(--color-brand-tint);
+  }
+  .rail[data-variant="deal"] .section-title::before {
+    background: var(--color-brand-deep);
+  }
+  .rail[data-variant="deal"] .see-all {
+    background: white;
+  }
+  .rail[data-variant="deal"] .see-all:hover {
+    background: var(--color-brand-tint);
+  }
+  .rail-promo {
+    display: none;
+  }
+  .rail-chips {
+    display: flex;
+    gap: 0.25rem;
+    margin: -0.25rem calc(-1 * var(--rail-bleed)) 0.5rem;
+    padding: 0 var(--rail-bleed);
+    overflow-x: auto;
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .rail-chips li {
+    flex: none;
+  }
+  .rail-chips a {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .rail-chips a::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.3125rem;
+    inset-inline: 0;
+    z-index: -1;
+    border: 1px solid var(--color-brand-tint-strong);
+    border-radius: var(--radius-pill);
+    background: white;
+    transition: background-color var(--duration-fast) ease-out;
+  }
+  .rail-chips a:hover::before {
+    background: var(--color-brand-tint);
+  }
+  .rail-chips a:focus-visible {
+    outline-offset: -2px;
+  }
+  .rail-chips a[aria-current="page"] {
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .rail-chips a[aria-current="page"]::before {
+    border-color: var(--color-brand-strong);
+    background: var(--color-brand);
+  }
+  @media (min-width: 64rem) {
+    .rail[data-variant="deal"]:has(> .rail-promo) {
+      grid-template-columns: 16rem minmax(0, 1fr);
+    }
+    .rail[data-variant="deal"] {
+      --rail-bleed: 1.25rem;
+    }
+    .rail[data-variant="deal"] .rail-panel {
+      padding: 1.25rem 1.25rem 1.5rem;
+    }
+    .rail-promo {
+      display: block;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: var(--radius-xl);
+      background: var(--color-surface);
+    }
+    .rail-promo img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      transition: scale var(--duration-base) var(--ease-out-soft);
+    }
+    a.rail-promo:focus-visible {
+      outline-offset: 3px;
+    }
+  }
+
+  /* -- promo banner: a wide picture between sections; its shape is fixed so nothing jumps while it loads -- */
+  .promo {
+    display: block;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+  .promo picture {
+    display: block;
+  }
+  .promo img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 1;
+    object-fit: cover;
+    transition: scale var(--duration-base) var(--ease-out-soft);
+  }
+  a.promo:focus-visible {
+    outline-offset: 3px;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    a.promo:hover img,
+    a.rail-promo:hover img {
+      scale: 1.015;
+    }
+  }
+  /* the phone pictures are 2:1 (only when the owner uploaded them: a wide picture is never cropped to fit) */
+  @media (max-width: 47.99rem) {
+    .promo:has(source) img,
+    .hero-carousel:has(source) .hero-slide img {
+      aspect-ratio: 2 / 1;
+    }
+  }
+}

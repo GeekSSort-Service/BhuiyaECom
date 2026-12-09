@@ -1,0 +1,92 @@
+/* Design tokens (@theme) and the base layer. Docs: docs/storefront-design.md */
+
+/* The storefront design system: docs/storefront-design.md (palette, measured contrast, type, components). Our own palette:
+   tangerine, espresso and leaf, not shwapno's red and yellow. The tangerine is a fill with ink words on it (6.35:1), never words
+   on white (2.72:1): orange words, links and focus rings on light use brand-deep (7.37:1 on white). */
+@theme {
+  --color-brand: #f7791f; /* tangerine: header bar, primary buttons, selected chips; ink on it 6.35 */
+  --color-brand-strong: #eb6a12; /* hover and press of brand; ink on it 5.44 */
+  --color-brand-deep: #923b06; /* orange as text, focus ring on light; 7.37 on white, white on it 7.37 */
+  --color-brand-edge: #d9600d; /* the search pill's edge on the bar: 3.73 against the white pill */
+  --color-brand-tint: #fff1e6;
+  --color-brand-tint-strong: #ffe0c6;
+  --color-accent: #ffbe3d; /* honey, sparingly: "Most picked", art; ink on it 10.45, never text */
+  --color-accent-soft: #fff5db;
+  --color-accent-ink: #7a4e00; /* 6.63 on accent-soft */
+  --color-fresh: #2e7d32; /* leaf green, sparingly: New, in stock, delivery, success; white on it 5.13 */
+  --color-fresh-deep: #1e5c24;
+  --color-fresh-tint: #e8f4e4;
+  --color-leaf: #6cc04a; /* drawings only (the mark's leaf on dark), never text */
+  --color-plum: #86325e; /* a fourth category-tile tint, with plum-tint: 6.87 */
+  --color-plum-tint: #f9eaf1;
+  --color-sale: #c40f3a; /* money off only, always with words or a struck-out price; 6.0 on white */
+  --color-sale-soft: #fdecef;
+  --color-ink: #241811; /* espresso: text, and the dark fills on the orange bar (search button, bag) */
+  --color-muted: #6a5a4f;
+  --color-line: #efe4da;
+  --color-line-strong: #9c8576; /* 3.48:1 on white: the edge of a form field (WCAG 1.4.11) */
+  --color-surface: #fbf7f2;
+  --color-card: #ffffff;
+  --color-night: #2a1a12; /* footer and dark panels */
+  --color-night-text: #f1dfcd; /* 12.89 on night */
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* rounded where the system has it (Apple), the plain system face elsewhere: no font download, no layout shift */
+  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgb(52 28 12 / 0.06), 0 1px 1px rgb(52 28 12 / 0.03);
+  --shadow-raised: 0 12px 28px -10px rgb(52 28 12 / 0.24), 0 2px 6px rgb(52 28 12 / 0.06);
+  --shadow-overlay: 0 24px 48px -12px rgb(52 28 12 / 0.32), 0 4px 12px rgb(52 28 12 / 0.08);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  :root {
+    --page-max: 80rem;
+    --gutter: 1rem;
+    /* full-bleed bars keep their content in the page column without a wrapper element */
+    --bleed: calc(max(0px, (100% - var(--page-max)) / 2) + var(--gutter));
+    --duration-fast: 120ms;
+    --duration-base: 180ms;
+    /* the outline bag drawn where a product has no picture yet (cards, product page, empty states); decorative */
+    --art-bag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23d4b59b' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M20 15.5c-.4-5 2.6-8.6 8.5-9.5.2 5.6-3 9.1-8.5 9.5Z'/%3E%3Cpath d='M9.5 15.5h21l-1.7 14.4a2.8 2.8 0 0 1-2.8 2.5H14a2.8 2.8 0 0 1-2.8-2.5Z'/%3E%3Cpath d='M15.5 20a4.5 4.5 0 0 0 9 0'/%3E%3C/svg%3E");
+    color-scheme: light;
+    /* what stays of the sticky header, so a focused or linked element is never hidden under it (WCAG 2.4.11) */
+    scroll-padding-block-start: 7.5rem;
+  }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: inherit;
+  }
+  /* one visible focus ring everywhere; it is never removed without a replacement */
+  :focus-visible {
+    outline: 3px solid var(--color-brand-deep); /* 7.37 on white, 6.66 on brand-tint */
+    outline-offset: 2px;
+  }
+  /* the skip link lands here by script: no ring for a heading nobody tabbed to */
+  h1[tabindex="-1"]:focus {
+    outline: none;
+  }
+  /* the popover guide: hide panels until a polyfill (if one is ever loaded) takes over */
+  @supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+      display: none;
+    }
+  }
+}

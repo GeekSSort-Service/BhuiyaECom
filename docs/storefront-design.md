@@ -4,6 +4,14 @@ The look of the BhuiyaECom shop (`src/app/(shop)/globals.css`, `src/shop/**`). L
 brand, colours, words and pictures are our own (RULES.md section 5). Shoppers are mostly on a phone: design at 390 px first,
 then check at 1568 px. Tokens live in `@theme` in `globals.css`; this file says why and how to use them.
 
+## Where the CSS lives
+
+`src/app/(shop)/globals.css` only imports Tailwind and one plain CSS file per component group from `src/app/(shop)/styles/`
+(`tokens.css`, `header.css`, `page-card.css`, `home-hero.css`, `home-sections.css`, `bag-float.css`, `product-page.css`,
+`listing-pages.css`, `footer.css`, `responsive.css`, `forced-colors.css`), in that order: the order is the cascade, and each file
+wraps its rules in `@layer components`. A new component group gets its own file, imported before `responsive.css`, so two people
+(or agents) rarely edit the same file. Tailwind stays for the `@theme` tokens; the markup uses semantic class names, not utilities.
+
 ## Brand idea
 
 **"The market stall, at your door."** Fresh, generous and trustworthy: a juicy **tangerine** for energy and appetite (the bar,

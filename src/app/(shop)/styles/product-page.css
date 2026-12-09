@@ -1,0 +1,307 @@
+/* Catalogue pages: trail and the product page. Components: src/shop/catalogue/ProductView */
+@layer components {
+  /* ==== catalogue pages (docs/storefront-design.md, "Catalogue pages"): product, category, search, pages, not found ==== */
+
+  /* -- trail: plain links with a drawn chevron between them (the breadcrumbs guide); the deepest one in ink and bold -- */
+  .trail ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: -0.625rem 0 0.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+  }
+  .trail li {
+    display: flex;
+    align-items: center;
+  }
+  .trail li + li::before {
+    content: "";
+    flex: none;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    margin-inline: 0.375rem 0.625rem;
+    border-block-start: 1.5px solid currentColor;
+    border-inline-end: 1.5px solid currentColor;
+    rotate: 45deg;
+    color: var(--color-line-strong);
+  }
+  .trail a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+  }
+  .site-main .trail a {
+    color: var(--color-brand-deep); /* 6.9 on the page */
+  }
+  .site-main .trail li:last-child a {
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .trail a:hover {
+    text-decoration: underline;
+  }
+
+  /* -- product page: phone = gallery, then the facts; from 48rem two columns, the facts stick beside the pictures -- */
+  .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .product > .trail {
+    grid-column: 1 / -1;
+  }
+  /* phone: one picture fills the width; several make a sideways snap row with the next one peeking in */
+  .product-gallery {
+    display: flex;
+    gap: 0.625rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .product-gallery::-webkit-scrollbar {
+    display: none;
+  }
+  .product-gallery:focus-visible {
+    outline-offset: -3px;
+  }
+  .product-gallery > * {
+    flex: 0 0 100%;
+    min-inline-size: 0; /* or a picture's own width would win over the basis */
+    scroll-snap-align: start;
+  }
+  .product-gallery:has(> :nth-child(2)) > * {
+    flex-basis: 84%;
+  }
+  .product-gallery > img,
+  .product-gallery > .media {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: white;
+  }
+  .product-gallery > img {
+    padding: 7%;
+    object-fit: contain;
+  }
+  .product-gallery > .media {
+    background: var(--color-surface) var(--art-bag) center / 34% no-repeat;
+  }
+  .product:has(.product-info > .product-price .sold-out) .product-gallery > :is(img, .media) {
+    opacity: 0.6;
+    filter: grayscale(1);
+  }
+
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-inline-size: 0;
+  }
+  .product-info .page-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
+  }
+  .product-subtitle {
+    margin: -0.375rem 0 0;
+    color: var(--color-muted);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  /* the price row: the now-price big, then the stock state in words (green "In stock" or the grey "Sold out" pill) */
+  .product-price {
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-block: 0.875rem;
+    border-block: 1px solid var(--color-line);
+  }
+  .product-price .price {
+    margin: 0;
+    column-gap: 0.5rem;
+  }
+  .product-price .price-now {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .product-price .price-from,
+  .product-price .price s {
+    font-size: 1rem;
+  }
+  .product-price .sold-out {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  .in-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.25rem 0.75rem 0.25rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--color-fresh-tint);
+    color: var(--color-fresh-deep); /* 7.08 */
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  /* a drawn tick, so the state is a shape and a word, not only green */
+  .in-stock::before {
+    content: "";
+    flex: none;
+    inline-size: 0.3125rem;
+    block-size: 0.625rem;
+    margin-block-start: -0.1875rem;
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    rotate: 45deg;
+  }
+  /* the sizes and their prices (not choosable yet: the bag slice turns them into radio buttons in the same boxes) */
+  .options {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .options li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-card);
+  }
+  .option-title {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .option-price {
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .options li:has(.sold-out) {
+    border-style: dashed;
+    background: var(--color-surface);
+    color: var(--color-muted);
+  }
+  .options .sold-out {
+    align-self: flex-start;
+    margin-block-start: 0.25rem;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+  }
+  .product-description {
+    align-self: stretch;
+    max-inline-size: 65ch;
+    margin: 0.25rem 0 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--color-line);
+    font-size: 1rem;
+    line-height: 1.65;
+    white-space: pre-line; /* the owner's line breaks */
+  }
+
+  /* slot for the bag slice: the quantity stepper and the Add to bag button, in one row after the price */
+  .product-buy {
+    align-self: stretch;
+    display: flex;
+    gap: 0.625rem;
+    align-items: stretch;
+  }
+  .product-buy .btn-add {
+    flex: 1;
+    min-block-size: 3.25rem;
+    font-size: 1rem;
+  }
+  .qty-stepper {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem;
+    border: 1px solid var(--color-brand-tint-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-brand-tint);
+    font-variant-numeric: tabular-nums;
+  }
+  .qty-stepper button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-brand-deep); /* 6.66 */
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) ease-out;
+  }
+  .qty-stepper button:hover {
+    background: var(--color-brand-tint-strong);
+  }
+  .qty-stepper output {
+    min-inline-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    .product {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: start;
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+    /* every picture in view: the first big, the rest two to a row */
+    .product-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .product-gallery > *,
+    .product-gallery:has(> :nth-child(2)) > * {
+      flex-basis: auto;
+    }
+    .product-gallery > :first-child {
+      grid-column: 1 / -1;
+    }
+    .product-gallery > :nth-child(even):last-child {
+      grid-column: 1 / -1; /* a lone last picture is not left half-width */
+    }
+    .product-gallery:focus-visible {
+      outline-offset: 3px;
+    }
+    /* the facts stay in view while the pictures scroll past (under the sticky header) */
+    .product-info {
+      position: sticky;
+      inset-block-start: 8.5rem;
+      padding: 1.5rem;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-xl);
+      background: var(--color-card);
+      box-shadow: var(--shadow-card);
+    }
+  }
+}

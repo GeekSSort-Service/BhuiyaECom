@@ -1,0 +1,124 @@
+/* The footer. Component: src/shop/layout/SiteFooter */
+@layer components {
+  /* ---- footer: brand + Shop, Help, About columns, then a thin row with the copyright, how to pay and staff sign-in ---- */
+  .site-footer {
+    background: var(--color-night);
+    color: var(--color-night-text); /* 12.89:1 */
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.5rem;
+    max-inline-size: var(--page-max);
+    margin-inline: auto;
+    padding: 2.5rem var(--gutter) 1.5rem;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .footer-name {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    color: white;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  /* on the dark footer the tile turns tangerine and the bag espresso */
+  .footer-name .brand-mark-tile,
+  .footer-name .brand-mark-smile {
+    fill: var(--color-brand);
+    stroke: var(--color-brand);
+  }
+  .footer-name .brand-mark-smile {
+    fill: none;
+  }
+  .footer-name .brand-mark-bag {
+    fill: var(--color-night);
+  }
+  .footer-tagline {
+    max-inline-size: 34ch;
+    margin: 0.625rem 0 0;
+    font-size: 0.9375rem;
+  }
+  .footer-column:last-child {
+    grid-column: 1 / -1; /* About: a paragraph, so the full width on a phone */
+  }
+  .footer-column h2 {
+    margin: 0 0 0.25rem;
+    color: white;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .footer-column ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-column a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+  }
+  .footer-column a:hover {
+    color: white;
+    text-decoration: underline;
+  }
+  .footer-column p {
+    max-inline-size: 30ch;
+    margin: 0.625rem 0 0;
+    font-size: 0.9375rem;
+  }
+  .footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    max-inline-size: var(--page-max);
+    margin-inline: auto;
+    padding: 1rem var(--gutter) 1.5rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.14);
+    font-size: 0.875rem;
+  }
+  .footer-base p {
+    margin: 0;
+  }
+  .footer-base .footer-pay {
+    margin-inline-start: auto; /* the payment chip and staff sign-in sit at the end of the row */
+  }
+  .pay-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: white;
+    color: var(--color-ink); /* 17.3:1 */
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .footer-staff {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1.125rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: var(--radius-pill);
+    color: white;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) ease-out;
+  }
+  .footer-staff:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .site-footer :focus-visible {
+    outline-color: var(--color-brand); /* 6.14:1 on the night brown */
+  }
+}

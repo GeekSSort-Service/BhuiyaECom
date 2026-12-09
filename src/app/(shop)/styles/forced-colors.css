@@ -1,0 +1,36 @@
+/* Forced-colors (high contrast) mode: edges that replace backgrounds and shadows */
+@layer components {
+  /* forced colors drop backgrounds and shadows: the transparent borders above become the visible edges */
+  @media (forced-colors: active) {
+    .category-chips a::before {
+      border-color: CanvasText;
+    }
+    .card:has(a.card-link:focus-visible) {
+      outline-color: Highlight;
+    }
+    .rail-chips a::before {
+      border-color: CanvasText;
+    }
+    .hero-dots button::before {
+      background: CanvasText;
+    }
+    .hero-dots button[aria-current="true"]::before {
+      background: Highlight;
+    }
+    .tile-art,
+    .trust-icon,
+    .aisle-art {
+      border: 1px solid CanvasText;
+    }
+    .options li,
+    .pagination-link,
+    .product-info,
+    .in-stock {
+      border-color: CanvasText;
+    }
+    .product-gallery:focus-visible,
+    .search-form:has(.search-input:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+}
