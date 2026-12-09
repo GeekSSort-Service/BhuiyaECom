@@ -1,0 +1,101 @@
+"use client"
+// The checkout: guest (no account), cash on delivery, one page in five numbered sections. Phone: the summary first, closed,
+// then the form in one column. From 64rem: the form on the left, the summary panel sticky on the right. Props in, one
+// callback out: `onSubmit(values)` places the order (the lead's Server Action) and answers a PlaceResult; nothing here calls
+// the API. While placing, the fields are inert and the button busy (never sent twice); a refusal keeps every typed word.
+import { useId, useState } from "react"
+import { t } from "@/shop/i18n/t"
+import { formatMoney } from "@/shop/money/money"
+import { Alert } from "@/shop/ui/Alert"
+import { Button } from "@/shop/ui/Button"
+import { cn } from "@/shop/ui/cn"
+import { AddressFields } from "./AddressFields"
+import { CheckoutSection } from "./CheckoutSection"
+import { ContactFields } from "./ContactFields"
+import { withDelivery } from "./delivery"
+import { DeliveryOptionPicker } from "./DeliveryOptionPicker"
+import { ErrorSummary } from "./ErrorSummary"
+import { OrderSummary } from "./OrderSummary"
+import { cashOnDelivery } from "./payment"
+import { PaymentMethodNote } from "./PaymentMethodNote"
+import { SummaryRows } from "./SummaryRows"
+import type { AddressChoices, CheckoutField, CheckoutSummary, CheckoutValues, DeliveryOption, FieldErrors, PaymentMethod, PhoneRules, PlaceResult } from "./types"
+import { useCheckoutForm } from "./useCheckoutForm"
+import { fieldOrder } from "./validate"
+
+export type CheckoutFormProps = {
+  summary: CheckoutSummary
+  options: DeliveryOption[]
+  choices: AddressChoices
+  /** The country's phone rules (checkout/phone.ts), from shop settings. */
+  rules: PhoneRules
+  /** Ways to pay; cash on delivery when left out. */
+  methods?: PaymentMethod[]
+  /** Saved or returned values to start from (a no-JavaScript round trip, a returning shopper). */
+  defaults?: Partial<CheckoutValues>
+  onSubmit: (values: CheckoutValues) => Promise<PlaceResult>
+  /** Told when the shopper picks a delivery option (to price it on the server again). */
+  onDeliveryChange?: (id: string) => void
+  /** Errors and a message to start with (a server round trip without JavaScript). */
+  initialErrors?: FieldErrors
+  initialMessage?: string
+  /** Busy from outside (the page is moving on to the order). */
+  pending?: boolean
+  className?: string
+}
+
+export function CheckoutForm(props: CheckoutFormProps) {
+  const { summary, options, choices, rules, methods = [cashOnDelivery()], defaults = {}, onDeliveryChange, pending, className } = props
+  const prefix = useId()
+  const idFor = (field: CheckoutField) => `${prefix}-${field}`
+  const [deliveryId, setDeliveryId] = useState(defaults.deliveryOptionId ?? (options.length === 1 ? options[0]!.id : ""))
+  const context = { rules, provinceRequired: choices.provinces.length > 0, cityIsChoice: Boolean(choices.cities?.length), deliveryRequired: options.length > 1 }
+  const form = useCheckoutForm({ context, onSubmit: props.onSubmit, initialErrors: props.initialErrors, initialMessage: props.initialMessage })
+  const busy = form.placing || Boolean(pending)
+  const totals = withDelivery(summary.totals, options.find((o) => o.id === deliveryId))
+  const total = formatMoney(totals.totalMinor, totals.currencyCode)
+  const listed = fieldOrder.flatMap((f): [CheckoutField, string][] => (form.errors[f] ? [[f, form.errors[f]]] : []))
+
+  const pick = (id: string) => {
+    setDeliveryId(id)
+    form.clear("deliveryOptionId")
+    onDeliveryChange?.(id)
+  }
+
+  return (
+    <div className={cn("grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)] lg:gap-8", className)}>
+      <OrderSummary summary={{ ...summary, totals }} className="lg:sticky lg:top-32 lg:col-start-2 lg:row-start-1" />
+      <form noValidate aria-busy={busy || undefined} onSubmit={form.submit} onInput={form.onInput} onBlur={form.onBlur} className="grid gap-5 lg:col-start-1 lg:row-start-1">
+        {form.summaryShown ? <ErrorSummary ref={form.summaryRef} items={listed} idFor={idFor} /> : null}
+        {form.message ? (
+          <div ref={form.messageRef} tabIndex={-1} className="rounded-lg outline-offset-4">
+            <Alert tone="error" title={t("checkout.failed")}>{form.message}</Alert>
+          </div>
+        ) : null}
+        <div inert={busy} className="grid gap-5 transition-opacity duration-180 in-aria-busy:opacity-60">
+          <CheckoutSection step={1} title={t("checkout.contact")} hint={t("checkout.guest")}>
+            <ContactFields idPrefix={prefix} rules={rules} defaults={defaults} errors={form.errors} />
+          </CheckoutSection>
+          <CheckoutSection step={2} title={t("checkout.address")}>
+            <AddressFields idPrefix={prefix} choices={choices} defaults={defaults} errors={form.errors} />
+          </CheckoutSection>
+          <CheckoutSection step={3} title={t("checkout.delivery")}>
+            <div id={idFor("deliveryOptionId")}>
+              <DeliveryOptionPicker options={options} currencyCode={totals.currencyCode} value={deliveryId} onChange={pick} error={form.errors.deliveryOptionId} />
+            </div>
+          </CheckoutSection>
+          <CheckoutSection step={4} title={t("checkout.payment")}>
+            <PaymentMethodNote methods={methods} />
+          </CheckoutSection>
+        </div>
+        <CheckoutSection step={5} title={t("checkout.review")}>
+          <SummaryRows totals={totals} className="mb-5 lg:hidden" />
+          <Button type="submit" full pending={busy} className="min-h-13 text-base">
+            {t("checkout.place")} · <span className="tabular-nums">{total}</span>
+          </Button>
+          <p className="mt-3 text-center text-sm text-muted text-pretty">{t("checkout.place.note", { total })}</p>
+        </CheckoutSection>
+      </form>
+    </div>
+  )
+}
