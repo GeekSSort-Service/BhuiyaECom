@@ -7,6 +7,8 @@ export const en = {
   "error.invalid": "Please check your details and try again.",
   "error.unavailable": "The shop is having trouble right now. Please try again in a moment.",
   "bag.added": "Added {name} to your bag",
+  "bag.removed": "Removed {name} from your bag",
+  "bag.updated": "{name}: {n} in your bag",
   "shop.name": "BhuiyaECom",
   "nav.skip": "Skip to content",
   "nav.main": "Main",
