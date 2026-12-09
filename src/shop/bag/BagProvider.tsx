@@ -84,3 +84,8 @@ export function useBag(): BagContext {
   if (!context) throw new Error("useBag needs a <BagProvider> around it")
   return context
 }
+
+/** The bag, or null outside a <BagProvider> (a component test or gallery section that shows a card without the shop around it). */
+export function useBagIfAny(): BagContext | null {
+  return useContext(Context)
+}

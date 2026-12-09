@@ -11,6 +11,8 @@ const TIMEOUT_MS = 8_000
 export type StoreCall = {
   /** The shopper's address, so the server's per-address limits (orders, tracking) count shoppers, not this app. */
   clientIp?: string
+  /** Extra headers for one call (the order page sends the cart id it remembered). They never replace the key or the address. */
+  headers?: Record<string, string>
   /** For tests. */
   fetchImpl?: typeof fetch
 }
@@ -26,7 +28,7 @@ function publishableKey() {
 }
 
 async function attempt(method: string, path: string, body: unknown, call: StoreCall): Promise<{ status: number; body: unknown }> {
-  const headers: Record<string, string> = { accept: "application/json", "x-publishable-api-key": publishableKey() }
+  const headers: Record<string, string> = { ...call.headers, accept: "application/json", "x-publishable-api-key": publishableKey() }
   if (call.clientIp) headers["x-forwarded-for"] = call.clientIp
   if (body !== undefined) headers["content-type"] = "application/json"
   let answer: Response

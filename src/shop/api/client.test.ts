@@ -42,6 +42,14 @@ describe("the store client", () => {
     expect(fetchImpl.mock.calls[0][1].headers).not.toHaveProperty("x-forwarded-for")
   })
 
+  it("sends extra headers the caller asks for (the order's cart id), without letting them replace the key", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(json({}))
+    await storeGet("/store/orders/order_1", { fetchImpl, headers: { "x-kc-order-cart": "cart_x", "x-publishable-api-key": "stolen" } })
+    const { headers } = fetchImpl.mock.calls[0][1]
+    expect(headers["x-kc-order-cart"]).toBe("cart_x")
+    expect(headers["x-publishable-api-key"]).toBe("pk_test_key")
+  })
+
   it("falls back to the local server port when no internal URL is set", async () => {
     vi.stubEnv("API_INTERNAL_URL", "")
     vi.stubEnv("API_PORT", "9123")
