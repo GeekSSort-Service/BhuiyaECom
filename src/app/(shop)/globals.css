@@ -4,28 +4,66 @@
 @source not "../../admin";
 @source not "../admin";
 
-/* Placeholder palette (PLAN.md), not shwapno's red and yellow. Sale red is for prices only. Contrast on white: ink 16:1,
-   muted 5.9:1, brand 5.4:1, sale 4.8:1 (all above the 4.5:1 text minimum). */
+/* The storefront design system: docs/storefront-design.md (palette, contrast ratios, type, components). Our own palette, not
+   shwapno's red and yellow. Contrast on white: ink 16.7:1, muted 6.4:1, brand 5.4:1, sale 6.0:1; white on brand 5.4:1; ink on
+   accent 9.5:1. The accent is never text on white (1.75:1): use accent-ink for that. */
 @theme {
-  --color-brand: #0f7a4a;
-  --color-brand-dark: #0a5a37;
-  --color-accent: #f5b400;
-  --color-sale: #d92d20;
-  --color-ink: #1a1d21;
-  --color-muted: #5b6470;
-  --color-line: #e3e6ea;
-  --color-surface: #f6f7f8;
+  --color-brand: #0b7a45;
+  --color-brand-strong: #086637;
+  --color-brand-deep: #064d2a;
+  --color-brand-forest: #05371f;
+  --color-brand-tint: #e9f6ee;
+  --color-brand-tint-strong: #d3eedd;
+  --color-accent: #ffb627;
+  --color-accent-strong: #f29d00;
+  --color-accent-soft: #fff3d6;
+  --color-accent-ink: #8a5300;
+  --color-sale: #c4161c;
+  --color-sale-soft: #fdecec;
+  --color-ink: #17201b;
+  --color-muted: #56625b;
+  --color-line: #e3eae5;
+  --color-line-strong: #8a968f; /* 3.1:1 on white: the edge of a form field (WCAG 1.4.11) */
+  --color-surface: #f4f8f5;
+  --color-card: #ffffff;
+
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* rounded where the system has it (Apple), the plain system face elsewhere: no font download, no layout shift */
+  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgb(16 40 24 / 0.06), 0 1px 1px rgb(16 40 24 / 0.03);
+  --shadow-raised: 0 12px 28px -10px rgb(16 40 24 / 0.22), 0 2px 6px rgb(16 40 24 / 0.06);
+  --shadow-overlay: 0 24px 48px -12px rgb(16 40 24 / 0.3), 0 4px 12px rgb(16 40 24 / 0.08);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
+  :root {
+    --page-max: 80rem;
+    --gutter: 1rem;
+    /* full-bleed bars keep their content in the page column without a wrapper element */
+    --bleed: calc(max(0px, (100% - var(--page-max)) / 2) + var(--gutter));
+    --duration-fast: 120ms;
+    --duration-base: 180ms;
+    color-scheme: light;
+    /* what stays of the sticky header, so a focused or linked element is never hidden under it (WCAG 2.4.11) */
+    scroll-padding-block-start: 7.5rem;
+  }
   body {
-    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: white;
+    background: var(--color-surface);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
   a {
@@ -40,140 +78,478 @@
   h1[tabindex="-1"]:focus {
     outline: none;
   }
+  /* the popover guide: hide panels until a polyfill (if one is ever loaded) takes over */
+  @supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+      display: none;
+    }
+  }
 }
 
 @layer components {
   /* a skip link is out of sight until the keyboard reaches it */
   .skip-link {
     position: absolute;
-    left: 0.5rem;
-    top: -4rem;
+    inset-inline-start: 0.5rem;
+    inset-block-start: -4rem;
     z-index: 50;
     padding: 0.75rem 1rem;
-    background: var(--color-brand);
+    background: var(--color-ink);
     color: white;
-    border-radius: 0.5rem;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
   }
   .skip-link:focus {
-    top: 0.5rem;
+    inset-block-start: 0.5rem;
   }
 
+  /* ---- header: green bar (brand, search, later the bag), then the white category bar ---- */
   .site-header {
     position: sticky;
-    top: 0;
+    /* phone: the brand row scrolls away and the search and categories stay (3.125rem = bar padding + brand row) */
+    inset-block-start: -3.125rem;
     z-index: 20;
-    background: white;
-    border-bottom: 1px solid var(--color-line);
+    background: var(--color-brand);
+    box-shadow: 0 6px 16px -12px rgb(16 40 24 / 0.35);
   }
   .site-header-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand actions"
+      "search search";
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding-block: 0.375rem 0.625rem;
+    padding-inline: var(--bleed);
+  }
+  /* the bar is green: a green ring would vanish, so rings here are saffron (3.1:1 on the brand green) */
+  .site-header-bar :focus-visible {
+    outline-color: var(--color-accent);
+  }
+  .brand {
+    grid-area: brand;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem; /* touch target of 44 px */
+    color: white;
+    font-family: var(--font-display);
+    font-size: 1.3125rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .brand-mark {
+    flex: none;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+  .brand-mark-tile {
+    fill: var(--color-accent);
+  }
+  .brand-mark-bag {
+    fill: var(--color-brand-deep);
+  }
+  .brand-mark-leaf {
+    fill: var(--color-brand);
+  }
+  .brand-mark-smile {
+    stroke: var(--color-accent);
+  }
+
+  /* search: a white pill with the saffron button inside its end; the ring is drawn on the pill, not the bare input */
+  .search-form {
+    grid-area: search;
+    display: flex;
+    min-inline-size: 0;
+    block-size: 3rem;
+    padding: 0.125rem;
+    background: white;
+    border: 1px solid transparent; /* shows as an edge in forced-colors mode, where backgrounds are dropped */
+    border-radius: var(--radius-pill);
+    box-shadow: 0 2px 8px -2px rgb(5 55 31 / 0.35);
+  }
+  .search-form:has(.search-input:focus-visible) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .search-input {
+    flex: 1;
+    min-inline-size: 0;
+    padding-inline: 1.125rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    font-size: max(1rem, 1em); /* 16 px at least, or iOS zooms the page on focus */
+    appearance: none;
+  }
+  .search-input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  .search-input:focus-visible {
+    outline: none; /* drawn on the form instead */
+  }
+  .search-submit {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 3.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) ease-out,
+      scale var(--duration-fast) ease-out;
+  }
+  .search-submit svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+  .search-submit:hover {
+    background: var(--color-accent-strong);
+  }
+  .search-submit:active {
+    scale: 0.95;
+  }
+  .site-header-bar .search-submit:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: -6px;
+  }
+
+  /* slot for the header bag (bag slice): count on a saffron dot, the total beside it from a tablet up */
+  .bag-button {
+    grid-area: actions;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem 1rem;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    border-radius: var(--radius-pill);
+    background: var(--color-brand-deep);
+    color: white;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .bag-button:hover {
+    background: var(--color-brand-forest);
+  }
+  .bag-count {
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.375rem;
+    block-size: 1.375rem;
+    padding-inline: 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+
+  /* ---- category bar: the button that opens the panel, then a row of top-level categories that scrolls sideways ---- */
+  .category-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: var(--bleed) 0;
+    background: white;
+    border-block-end: 1px solid var(--color-line);
+    anchor-name: --category-bar;
+  }
+  .category-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    anchor-name: --category-button;
+    transition: background-color var(--duration-fast) ease-out;
+  }
+  .category-button:hover {
+    background: var(--color-brand-tint-strong);
+  }
+  .category-chevron {
+    display: none;
+    transition: rotate var(--duration-base) var(--ease-out-soft);
+  }
+  .category-bar:has(.category-panel:is(:popover-open, .\:popover-open)) .category-button {
+    background: var(--color-brand);
+    color: white;
+  }
+  .category-bar:has(.category-panel:is(:popover-open, .\:popover-open)) .category-chevron {
+    rotate: 180deg;
+  }
+
+  .category-chips {
+    flex: 1;
+    display: flex;
+    gap: 0.25rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 2rem 0 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.25rem;
+    scrollbar-width: none;
+    /* a soft edge says "there is more this way" */
+    mask-image: linear-gradient(to right, transparent, #000 0.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+  .category-chips li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  /* the link is 44 px tall for the thumb; the pill drawn inside it is 34 px, so the row stays light */
+  .category-chips a {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 0.875rem;
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .category-chips a::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.3125rem;
+    inset-inline: 0;
+    z-index: -1;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    transition:
+      background-color var(--duration-fast) ease-out,
+      border-color var(--duration-fast) ease-out;
+  }
+  .category-chips a:hover {
+    color: var(--color-brand-deep);
+  }
+  .category-chips a:hover::before {
+    border-color: var(--color-brand-tint-strong);
+    background: var(--color-brand-tint);
+  }
+  .category-chips a:focus-visible {
+    outline-offset: -2px; /* inside the scroller, which would clip a ring drawn outside */
+  }
+  .category-chips a[aria-current="page"] {
+    color: white;
+  }
+  .category-chips a[aria-current="page"]::before {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+  }
+
+  /* the panel: a sheet under the category bar on a phone, a multi-column panel under the button on a wide screen */
+  .category-panel {
+    position: fixed;
+    inset: auto 0 0;
+    /* browsers without anchor() keep this offset (about the header's height) */
+    inset-block-start: 7rem;
+    inset-block-start: anchor(--category-bar bottom);
+    inline-size: auto;
+    block-size: fit-content; /* as tall as the list, never past the bottom of the screen */
+    margin: 0;
+    padding: 0.5rem var(--gutter) 1.25rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    background: white;
+    color: var(--color-ink);
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition:
+      opacity var(--duration-base) ease-out,
+      translate var(--duration-base) var(--ease-out-soft),
+      display var(--duration-base),
+      overlay var(--duration-base);
+    transition-behavior: allow-discrete;
+  }
+  .category-panel:is(:popover-open, .\:popover-open) {
+    display: block;
+    opacity: 1;
+    translate: 0;
+  }
+  @starting-style {
+    .category-panel:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+  .category-panel::backdrop {
+    background: rgb(5 55 31 / 0.28);
+  }
+  .category-panel > li {
+    padding-block: 0.25rem;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .category-panel > li:last-child {
+    border-block-end: 0;
+  }
+  .category-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    max-width: 80rem;
-    margin-inline: auto;
-    padding: 0.5rem 1rem;
-  }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font-size: 1.25rem;
+    min-block-size: 3rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-sm);
     font-weight: 700;
-    color: var(--color-brand);
     text-decoration: none;
   }
-  .site-header nav ul {
-    display: flex;
-    gap: 0.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .category-top::after {
+    content: "";
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-block-start: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    rotate: 45deg;
+    color: var(--color-muted);
   }
-  .site-header nav a {
+  .category-top:hover {
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep);
+  }
+  .category-panel ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem 0.75rem;
+  }
+  .category-panel ul a {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem; /* touch target of 44 px */
-    padding-inline: 0.75rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font-size: 0.875rem;
     text-decoration: none;
   }
-  .site-header nav a:hover {
-    text-decoration: underline;
+  .category-panel ul a:hover {
+    border-color: var(--color-brand-tint-strong);
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep);
   }
 
+  /* ---- page ---- */
   .site-main {
     flex: 1;
-    width: 100%;
-    max-width: 80rem;
+    inline-size: 100%;
+    max-inline-size: var(--page-max);
     margin-inline: auto;
-    padding: 1.5rem 1rem 3rem;
+    padding: 1.25rem var(--gutter) 3rem;
   }
   .page-title {
     margin: 0 0 1rem;
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.2;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
   }
-
-  .site-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 1rem;
-    border-top: 1px solid var(--color-line);
-    background: var(--color-surface);
+  .result-count {
+    margin: -0.5rem 0 1rem;
     color: var(--color-muted);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
   }
-  .site-footer a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+  .site-main a:not([class]) {
+    color: var(--color-brand);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+  .site-main a:not([class]):hover {
+    text-decoration-thickness: 2px;
   }
 
-  /* as many columns as fit, never narrower than 9.5rem: 2 on a phone, 5 or 6 on a wide screen */
+  /* as many columns as fit: 2 on a phone, 6 on a wide screen */
   .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: 0.625rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  @media (min-width: 48rem) {
-    .product-grid {
-      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-      gap: 1rem;
-    }
-  }
 
-  /* the card guide: the title is the one link and its hit area covers the card; other controls (the add button, later) sit above */
+  /* ---- product card (the card guide): the title is the one link and its hit area covers the card; the add button and other
+     controls sit above it ---- */
   .card {
+    container-type: inline-size;
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    height: 100%;
-    padding: 0.5rem;
+    block-size: 100%;
+    padding: 0.5rem 0.5rem 0.75rem;
     border: 1px solid var(--color-line);
-    border-radius: 0.75rem;
-    background: white;
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      box-shadow var(--duration-base) ease-out,
+      border-color var(--duration-base) ease-out,
+      translate var(--duration-base) var(--ease-out-soft),
+      scale var(--duration-fast) ease-out;
   }
+  /* pack shots are cut out on white: a white frame, and contain so a product is never cropped. The tinted frame with the
+     outline drawing is for a product with no picture yet. */
   .card > img,
   .card > .media {
-    width: 100%;
+    inline-size: 100%;
+    block-size: auto;
     aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 0.5rem;
-    background: var(--color-surface);
+    border-radius: var(--radius-md);
+  }
+  .card > img {
+    padding: 6%;
+    object-fit: contain;
+    background: white;
+  }
+  .card > .media {
+    background: var(--color-surface)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23a9c2b2' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M20 15.5c-.4-5 2.6-8.6 8.5-9.5.2 5.6-3 9.1-8.5 9.5Z'/%3E%3Cpath d='M9.5 15.5h21l-1.7 14.4a2.8 2.8 0 0 1-2.8 2.5H14a2.8 2.8 0 0 1-2.8-2.5Z'/%3E%3Cpath d='M15.5 20a4.5 4.5 0 0 0 9 0'/%3E%3C/svg%3E")
+      center / 38% no-repeat;
   }
   .card h3 {
-    margin: 0;
-    font-size: 0.95rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-block-size: calc(2lh); /* two lines kept, so prices line up across a row */
+    margin: 0.125rem 0.25rem 0;
+    font-size: 0.9375rem;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.35;
+    transition: color var(--duration-fast) ease-out;
   }
   .card a.card-link {
     text-decoration: none;
@@ -182,6 +558,7 @@
     content: "";
     position: absolute;
     inset: 0;
+    border-radius: inherit;
   }
   .card a.card-link:focus-visible {
     outline: none; /* drawn on the card instead */
@@ -191,54 +568,385 @@
     outline-offset: 2px;
   }
   .card:has(a.card-link:hover) {
-    border-color: var(--color-brand);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+    border-color: var(--color-brand-tint-strong);
+    box-shadow: var(--shadow-raised);
+  }
+  .card:has(a.card-link:hover) h3 {
+    color: var(--color-brand-deep);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card:has(a.card-link:hover) {
+      translate: 0 -2px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:has(a.card-link:active) {
+      translate: 0;
+      scale: 0.985;
+    }
   }
   .card a:not(.card-link),
   .card button {
     position: relative;
     z-index: 1;
   }
-  .card > div {
-    margin-top: auto;
+  .card > div:not(.media) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-block-start: auto;
+    padding-inline: 0.25rem;
   }
   .card p {
     margin: 0;
   }
+  .card:has(.sold-out) > :is(img, .media) {
+    opacity: 0.55;
+    filter: grayscale(1);
+  }
 
-  .price {
+  /* slots for the cart slice: corner flag, corner badge, delivery promise, add button */
+  .discount-flag {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 1rem;
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    padding: 0.3125rem 0.375rem 0.625rem;
+    background: var(--color-sale);
+    color: white;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.3125rem), 0 100%);
+  }
+  .badge {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    padding: 0.1875rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand);
+    color: white;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+  .badge[data-tone="top"] {
+    background: var(--color-brand-deep);
+  }
+  .badge[data-tone="picked"] {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .delivery-line {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    color: var(--color-brand-deep);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .delivery-line::before {
+    content: "";
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+  }
+  .btn,
+  .btn-add,
+  .notice button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand);
+    color: white;
     font-weight: 700;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) ease-out,
+      scale var(--duration-fast) ease-out;
+  }
+  .btn-add {
+    align-self: stretch;
+  }
+  :is(.btn, .btn-add, .notice button):hover {
+    background: var(--color-brand-strong);
+  }
+  :is(.btn, .btn-add, .notice button):active {
+    scale: 0.97;
+  }
+  :is(.btn, .btn-add):disabled {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    cursor: not-allowed;
+    scale: 1;
+  }
+
+  /* ---- price: the now-price is strong; it turns sale red only beside a struck-out old price (never colour alone) ---- */
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.375rem;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .price-now {
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .price:has(s) .price-now {
     color: var(--color-sale);
   }
-  .price-from {
-    font-weight: 400;
-    color: var(--color-muted);
-  }
+  .price-from,
   .price s {
-    font-weight: 400;
     color: var(--color-muted);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  @container (min-width: 13rem) {
+    .price-now {
+      font-size: 1.25rem;
+    }
   }
   .sold-out {
-    margin-top: 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
     color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
   }
 
   .empty,
   .notice {
-    padding: 2rem 1rem;
-    text-align: center;
+    padding: 3rem 1rem;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
     color: var(--color-muted);
+    text-align: center;
   }
   .notice button {
-    min-height: 2.75rem;
-    margin-top: 0.75rem;
-    padding-inline: 1.25rem;
-    border-radius: 0.5rem;
-    background: var(--color-brand);
+    margin-block-start: 1rem;
+  }
+
+  /* ---- footer ---- */
+  .site-footer {
+    background: var(--color-brand-forest);
+    color: #c9e7d4; /* 10.1:1 on the forest green */
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    max-inline-size: var(--page-max);
+    margin-inline: auto;
+    padding: 2rem var(--gutter);
+  }
+  .footer-name {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
     color: white;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  .footer-name .brand-mark-smile {
+    stroke: var(--color-accent);
+  }
+  .footer-tagline {
+    max-inline-size: 38ch;
+    margin: 0.5rem 0 0;
+    font-size: 0.9375rem;
+  }
+  .footer-staff {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1.125rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: var(--radius-pill);
+    color: white;
+    font-size: 0.9375rem;
     font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) ease-out;
+  }
+  .footer-staff:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .site-footer :focus-visible {
+    outline-color: var(--color-accent); /* 7.6:1 on the forest green */
+  }
+
+  /* ---- tablet and up ---- */
+  @media (min-width: 48rem) {
+    :root {
+      --gutter: 1.5rem;
+    }
+    .site-header {
+      inset-block-start: 0;
+    }
+    .site-header-bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand search actions";
+      column-gap: 2rem;
+      padding-block: 0.75rem;
+    }
+    .brand {
+      font-size: 1.5rem;
+      gap: 0.625rem;
+    }
+    .brand-mark {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+    .search-form {
+      justify-self: center;
+      inline-size: 100%;
+      max-inline-size: 46rem;
+      block-size: 3.25rem;
+      padding: 0.25rem;
+    }
+    .search-input {
+      padding-inline-start: 1.375rem;
+    }
+    .search-submit {
+      inline-size: 4rem;
+    }
+    .category-bar {
+      padding-inline: var(--bleed);
+      gap: 0.75rem;
+    }
+    .category-button {
+      padding-inline: 1rem 0.875rem;
+      font-size: 0.9375rem;
+    }
+    .category-chevron {
+      display: block;
+    }
+    .category-chips {
+      padding-inline: 0.5rem 2rem;
+      border-inline-start: 1px solid var(--color-line);
+      scrollbar-width: thin;
+    }
+    .category-chips a::before {
+      border-color: transparent;
+      background: transparent;
+    }
+    .category-panel {
+      right: auto;
+      left: 1.5rem;
+      left: anchor(--category-button left);
+      inset-block-end: 1.5rem;
+      inline-size: min(62rem, 100dvw - 3rem);
+      margin-block-start: 0.5rem;
+      padding: 1.25rem 1.5rem 0.5rem; /* each section keeps 1rem below it */
+      border-radius: var(--radius-xl);
+      columns: 13rem 4;
+      column-gap: 2rem;
+    }
+    /* fewer categories than columns: a narrower panel, not empty columns */
+    .category-panel:not(:has(> li:nth-child(4))) {
+      inline-size: min(48rem, 100dvw - 3rem);
+      columns: 3;
+    }
+    .category-panel:not(:has(> li:nth-child(3))) {
+      inline-size: min(32rem, 100dvw - 3rem);
+      columns: 2;
+    }
+    .category-panel:not(:has(> li:nth-child(2))) {
+      inline-size: min(18rem, 100dvw - 3rem);
+      columns: 1;
+    }
+    .category-panel::backdrop {
+      background: rgb(5 55 31 / 0.12);
+    }
+    .category-panel > li {
+      break-inside: avoid;
+      padding-block: 0 1rem;
+      border: 0;
+    }
+    .category-top {
+      min-block-size: 2.5rem;
+      margin-inline: -0.5rem;
+    }
+    .category-top::after {
+      display: none;
+    }
+    .category-panel ul {
+      display: block;
+      padding: 0;
+    }
+    .category-panel ul a {
+      display: flex;
+      min-block-size: 2.25rem;
+      padding-inline: 0;
+      border: 0;
+      background: none;
+      color: var(--color-muted);
+      font-size: 0.9375rem;
+    }
+    .category-panel ul a:hover {
+      background: none;
+      color: var(--color-brand-deep);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    .site-main {
+      padding-block-start: 2rem;
+    }
+    .product-grid {
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      padding: 0.625rem 0.625rem 0.875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-panel,
+    .card {
+      translate: none;
+    }
+    @starting-style {
+      .category-panel:is(:popover-open, .\:popover-open) {
+        translate: none;
+      }
+    }
+  }
+
+  /* forced colors drop backgrounds and shadows: the transparent borders above become the visible edges */
+  @media (forced-colors: active) {
+    .category-chips a::before {
+      border-color: CanvasText;
+    }
+    .card:has(a.card-link:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 }

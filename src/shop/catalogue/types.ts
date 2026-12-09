@@ -23,3 +23,7 @@ export type StoreProduct = {
   images: Array<{ id: string; url: string }>
   variants: StoreVariant[]
 }
+
+/** A category as the store API lists it (`/store/product-categories`). Children come as short references. */
+export type StoreCategoryRef = { id: string; name: string; handle: string; rank: number }
+export type StoreCategory = StoreCategoryRef & { parent_category_id: string | null; category_children?: StoreCategoryRef[] }

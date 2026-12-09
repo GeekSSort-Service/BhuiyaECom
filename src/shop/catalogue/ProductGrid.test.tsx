@@ -22,6 +22,11 @@ describe("ProductGrid", () => {
     expect(high.map((i) => i.getAttribute("alt"))).toEqual(["Product 1", "Product 2"])
   })
 
+  it("says what it is told when there is nothing to show (a search says it found nothing)", () => {
+    render(<ProductGrid products={[]} label="x" emptyText="Nothing matched rice" />)
+    expect(screen.getByText("Nothing matched rice")).toBeInTheDocument()
+  })
+
   it("says so when there is nothing to show", () => {
     render(<ProductGrid products={[]} label="x" />)
     expect(screen.queryByRole("list")).not.toBeInTheDocument()

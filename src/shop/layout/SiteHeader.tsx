@@ -1,6 +1,24 @@
+import { connection } from "next/server"
+import { shopperAddress } from "@/shop/api/address"
+import { listCategories, type CategoryNode } from "@/shop/catalogue/categories"
 import { t } from "@/shop/i18n/t"
+import { BrandMark } from "./BrandMark"
+import { CategoryBar } from "./CategoryBar"
+import { SearchForm } from "./SearchForm"
 
-export function SiteHeader() {
+/** The menu is a convenience: when it cannot be read the shop still works (brand, search, every page), so the failure is logged, not shown. */
+async function categoriesOrNone(): Promise<CategoryNode[]> {
+  try {
+    return await listCategories({ clientIp: await shopperAddress() })
+  } catch (error) {
+    console.error("shop: categories could not be read", error)
+    return []
+  }
+}
+
+export async function SiteHeader() {
+  await connection()
+  const categories = await categoriesOrNone()
   return (
     <header className="site-header">
       <a className="skip-link" href="#content">
@@ -8,16 +26,12 @@ export function SiteHeader() {
       </a>
       <div className="site-header-bar">
         <a className="brand" href="/">
-          {t("shop.name")}
+          <BrandMark />
+          <span className="brand-name">{t("shop.name")}</span>
         </a>
-        <nav aria-label={t("nav.main")}>
-          <ul role="list">
-            <li>
-              <a href="/">{t("nav.home")}</a>
-            </li>
-          </ul>
-        </nav>
+        <SearchForm />
       </div>
+      <CategoryBar categories={categories} />
     </header>
   )
 }

@@ -21,6 +21,18 @@ describe("listProducts", () => {
     expect(page.products[0]).toMatchObject({ handle: "a", priceMinor: 300 })
   })
 
+  it("passes the search words on, encoded", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(answer({ count: 0, products: [] }))
+    await listProducts({ limit: 24, offset: 0, q: "rice & dal" }, { fetchImpl })
+    expect(fetchImpl.mock.calls[0][0]).toContain("&q=rice%20%26%20dal")
+  })
+
+  it("sends no q when there is no search", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(answer({ count: 0, products: [] }))
+    await listProducts({ limit: 24, offset: 0 }, { fetchImpl })
+    expect(fetchImpl.mock.calls[0][0]).not.toContain("q=")
+  })
+
   it("fails when the catalogue cannot be read, so the page shows an error and never an empty shop", async () => {
     const fetchImpl = vi.fn().mockImplementation(async () => answer({ message: "An unknown error occurred." }, 500))
     await expect(listProducts({ limit: 24, offset: 0 }, { fetchImpl })).rejects.toMatchObject({ kind: "unavailable" })

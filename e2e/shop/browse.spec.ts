@@ -42,10 +42,10 @@ test.describe("the home page", () => {
     await expect(card(page, gone.title)).toContainText("Sold out")
   })
 
-  test("has one h1, a labelled main navigation, and the landmarks", async ({ page }) => {
+  test("has one h1, a search, and the landmarks", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
-    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible()
+    await expect(page.getByRole("search")).toBeVisible()
     await expect(page.getByRole("banner")).toBeVisible()
     await expect(page.getByRole("main")).toBeVisible()
     await expect(page.getByRole("contentinfo")).toBeVisible()

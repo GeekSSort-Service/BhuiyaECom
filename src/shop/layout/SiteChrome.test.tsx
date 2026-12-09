@@ -3,23 +3,6 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { PageTitle } from "./PageTitle"
 import { SiteFooter } from "./SiteFooter"
-import { SiteHeader } from "./SiteHeader"
-
-describe("SiteHeader", () => {
-  it("starts with a skip link that goes to the page title, before the repeated navigation", () => {
-    render(<SiteHeader />)
-    const links = screen.getAllByRole("link")
-    expect(links[0]).toHaveAccessibleName(/skip to content/i)
-    expect(links[0]).toHaveAttribute("href", "#content")
-  })
-
-  it("has the shop name as a link home, in a labelled navigation", () => {
-    render(<SiteHeader />)
-    expect(screen.getByRole("link", { name: "BhuiyaECom" })).toHaveAttribute("href", "/")
-    expect(screen.getByRole("navigation", { name: /main/i })).toBeInTheDocument()
-    expect(screen.getByRole("banner")).toBeInTheDocument()
-  })
-})
 
 describe("SiteFooter", () => {
   it("is the page's content-info landmark", () => {

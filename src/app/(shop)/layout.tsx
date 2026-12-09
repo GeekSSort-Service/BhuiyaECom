@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Online store",
 }
 
-// No cookies or headers are read here: the shell must stay static. Anything that depends on the visitor is a page or an island.
+// The header reads the category menu at request time (it is the owner's data, never baked into the build); the pages do the same.
 export default function ShopLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
