@@ -1,9 +1,9 @@
 # Contributing
 
 ## Branches
-- Flow (Services): feature branch -> staging -> main (client approves before main)
+- Flow: feature branch -> dev -> staging -> main (QA signs off before main)
 - Name: type/issue-short-name   e.g. feat/42-compose-endpoint
-- Never push straight to staging or main.
+- Never push straight to dev, staging or main.
 
 ## Commits and PR titles
 type(scope): summary   e.g. fix(auth): keep the session on a slow refresh

@@ -2,7 +2,7 @@ version: 2
 updates:
   - package-ecosystem: "npm"            # pnpm is covered by the npm ecosystem
     directory: "/"
-    target-branch: "staging"
+    target-branch: "dev"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
@@ -10,14 +10,14 @@ updates:
       prefix: "build(deps)"
   - package-ecosystem: "docker"         # Dockerfile base images
     directory: "/"
-    target-branch: "staging"
+    target-branch: "dev"
     schedule:
       interval: "weekly"
     commit-message:
       prefix: "build(deps)"
   - package-ecosystem: "docker-compose" # images in compose.yaml
     directory: "/"
-    target-branch: "staging"
+    target-branch: "dev"
     schedule:
       interval: "weekly"
     commit-message:

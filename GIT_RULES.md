@@ -11,9 +11,9 @@ Why so strict: GitHub Free does not protect branches on our private repos. Nothi
 
 | Key | Value |
 |---|---|
-| LINEUP | `services` |
-| BASE (where feature PRs go) | `staging` |
-| FLOW | `feature -> staging -> main` (client approves before main) |
+| LINEUP | `products` (flow with a `dev` branch; the board is the org's Services board, see TEAM_BOARD.md) |
+| BASE (where feature PRs go) | `dev` |
+| FLOW | `feature -> dev -> staging -> main` (QA signs off before main) |
 | SCOPES | `shop, admin, api, db, cart, checkout, search, auth, delivery, infra, deploy, docs, deps, release` |
 | CHECKS | `pnpm check` (tsc + vitest + next build) |
 

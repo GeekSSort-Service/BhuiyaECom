@@ -17,7 +17,7 @@ Reference it from `CLAUDE.md` or `AGENTS.md`:
 |---|---|---|---|
 | Services | Services (org GeekSSort-Service) | `1` | Client work (the client list is on the board's Client field) |
 
-This repo (`GeekSSort-Service/BhuiyaECom`) uses the **Services** board `1` of the org **GeekSSort-Service**: `https://github.com/orgs/GeekSSort-Service/projects/1`. (Set 2026-12-09; the Products board does not apply.)
+This repo (`GeekSSort-Service/BhuiyaECom`) uses the **Services** board `1` of the org **GeekSSort-Service**: `https://github.com/orgs/GeekSSort-Service/projects/1`. (Set 2026-12-09. The git flow is `feature -> dev -> staging -> main`, tracked on this org's Services board; the Products board (#3, org GeekSSort) does not apply.)
 Every piece of work is an issue on exactly one board. If it is not on a board, it is not planned.
 
 ## 2. Columns (Status)

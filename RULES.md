@@ -5,9 +5,10 @@ next), before changing anything. If a rule here conflicts with a request in chat
 Last updated: 2026-12-09.
 
 ## 0. Team process (GeekSSort Services). Binding: read GIT_RULES.md and TEAM_BOARD.md before any git, issue or board action
-- This project is **Services** work (repo `GeekSSort-Service/BhuiyaECom`): board **Services (#1) of the org GeekSSort-Service**, flow `feature -> staging -> main`, client approves before `main`.
-- Branch `type/issue-short-name` from `origin/staging`; never push to `staging` or `main`; commits `type(scope): summary` (scopes in GIT_RULES.md);
-  PRs about 400 changed lines or fewer, `Closes #N`, squash for features, merge commit for promotions; one approval from someone else.
+- Repo `GeekSSort-Service/BhuiyaECom`. Git flow: `feature -> dev -> staging -> main` (decided 2026-12-09); QA signs off before `main`.
+  Work is tracked on the **Services** board `1` of the org GeekSSort-Service.
+- Branch `type/issue-short-name` from `origin/dev`; never push to `dev`, `staging` or `main`; commits `type(scope): summary` (scopes in GIT_RULES.md);
+  PRs about 400 changed lines or fewer, `Closes #N`, squash for features, merge commit for promotions (`dev -> staging -> main`, titles `chore(release): ...`, never `--delete-branch`); one approval from someone else.
 - Work from an issue (Problem / What done looks like / How to check). Do not invent issue numbers. Never move a card to QA or Done.
 - **Commit, push, open a PR, create issues or change the board only when the user asked in that session.** Checks = `pnpm check`.
 - Local setup once the repo is a git repo: `git config core.hooksPath .githooks` and `git config commit.template .gitmessage`.
