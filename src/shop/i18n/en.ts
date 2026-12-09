@@ -93,6 +93,16 @@ export const en = {
   "qty.less": "One less {name}",
   "qty.more": "One more {name}",
   "qty.remove": "Remove {name} from your bag",
+  "field.required": "Required",
+  "field.optional": "(optional)",
+  "field.error": "Error:",
+  "sheet.close": "Close",
+  "rating.value": "{value} out of 5",
+  "rating.one": "{value} out of 5 from 1 review",
+  "rating.many": "{value} out of 5 from {n} reviews",
+  "rating.none": "No reviews yet",
+  "rating.star": "1 star",
+  "rating.stars": "{n} stars",
 } as const
 
 export type TextKey = keyof typeof en

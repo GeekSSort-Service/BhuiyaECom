@@ -24,6 +24,8 @@ const paths = {
 } as const
 
 export type IconName = keyof typeof paths
+/** The raw path data, for a drawing that needs a filled shape (the rating stars). */
+export const iconPaths: Readonly<Record<IconName, readonly string[]>> = paths
 export const iconNames = Object.keys(paths) as IconName[]
 
 /** A decorative line icon, `size` px square (default 20). Colour it with the parent's `color`. */

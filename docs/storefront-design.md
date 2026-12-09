@@ -56,7 +56,7 @@ WCAG 2.x, measured with a script (sRGB relative luminance), not estimated. Text 
 | `fresh-deep` / `fresh-tint` | `#1E5C24` / `#E8F4E4` | "In stock" pill, "Top seller" badge, delivery words, tile tint 3 | 7.08 on the tint; white on deep 8.04 |
 | `leaf` | `#6CC04A` | the mark's leaf, drawings only | never text |
 | `plum` / `plum-tint` | `#86325E` / `#F9EAF1` | category-tile tint 4 | 6.87 |
-| `sale` | `#C40F3A` | discounted now-price, discount flag only | on white 6.04; white on it 6.04; on `surface` 5.66 |
+| `sale` | `#C40F3A` | discounted now-price, discount flag; errors (Alert, field errors) always with an icon and words | on white 6.04; white on it 6.04; on `surface` 5.66 |
 | `sale-soft` | `#FDECEF` | deal backgrounds | sale on it 5.30 |
 | `ink` (espresso) | `#241811` | text; dark fills on the bar (search button, bag button), wordmark | on white 17.30; on `surface` 16.22 |
 | `muted` | `#6A5A4F` | secondary text, old price, placeholder | on white 6.59; on `surface` 6.18 |
@@ -75,7 +75,7 @@ the only cue: a discount always has a struck-out old price ("Was ..." for screen
 espresso on the tangerine bar and around the search pill (6.35); white inside the espresso search button (17.30); white on the
 hero panel (4.66 at its lightest stop); `brand` on the footer (6.14).
 
-Rules: tangerine and honey are never text on white. Red means "money off" and nothing else. Green means fresh, in stock or
+Rules: tangerine and honey are never text on white. Red means "money off", or an error spelled out in words next to it. Green means fresh, in stock or
 done, sparingly, always with a word. Forced-colours mode: every component edge is a real (possibly transparent) border, so it
 survives; rings become `Highlight`. No dark mode yet (`color-scheme: light`); when added, map these tokens, do not add new
 ones. Shadows are warm (`rgb(52 28 12 / x)`).
@@ -236,7 +236,7 @@ Small, typed, server-safe unless marked "client". Each takes `className` (merged
   our own line icons (`IconName`), always decorative. **Spinner** `size`, `label` (only when it stands alone: a named
   `<progress>`); turns, or fades under reduced motion.
 - **Alert** `tone: info | success | warning | error`, `title?`, `action?`: inside the page; info/success are `role="status"`,
-  warning/error `role="alert"`; colour + icon + words. Field errors stay next to the field (forms, next pass).
+  warning/error `role="alert"`; colour + icon + words. Field errors stay next to the field (Field).
 - **EmptyState** `title, text?, action?, icon?` (default: the drawn bag): empty bag, no results, no orders.
 - **Skeleton** `shape: card | line | block (3:1), count`: hidden from screen readers; say "Loading" once elsewhere.
 - **Announcer** (client): `<AnnouncerProvider>` + one `<Announcer />` near the root; `useAnnounce()("Added Rice to your bag")`
@@ -251,6 +251,50 @@ Small, typed, server-safe unless marked "client". Each takes `className` (merged
   CSS; move them to ChipLink when those components are next touched.)
 - **Breadcrumb** `items: {label, href?}[]`, `label?`: the last item is the current page. **ProductImage** `src | null, alt, size,
   priority, framed`: the one place for the `<img>` vs `next/image` choice (why `<img>`: the file's header).
+
+**Forms** (all native controls with our look; gallery sections "Form fields", "Checkboxes and radio cards", "Rating").
+- **Field** `label, hint?, error?, required?, optional?, id?, children: (field) => control`. The render prop gets
+  `{id, aria-describedby, invalid, required}`: spread it onto the control (`{(f) => <TextInput {...f} name="phone" />}`), so the
+  label's `for`, the description (hint, then error) and `aria-invalid` are always wired. Order: label, hint, error, control (an
+  open phone keyboard or autofill list cannot cover the words). The error box is always in the page and `aria-live="polite"`
+  (hidden while empty), shown as an alert icon + words in `sale` red with a hidden "Error:" first; the control gets a doubled red
+  edge. Mark whichever is rarer in a form: `required` draws a "Required" tag (hidden from screen readers: the attribute already
+  says it), `optional` adds "(optional)" to the label (read out). Use a Field for every text input, textarea and select.
+- **TextInput / Textarea / Select** native props + `invalid`. 16 px text (no iOS zoom), 44 px tall, `line-strong` edge (3.48:1),
+  focus = the 3 px `brand-deep` ring + a `brand-deep` edge, read-only = dashed edge on cream, disabled = faint edge, muted words.
+  Pass `type`, `inputMode`, `autoComplete`, `enterKeyHint` for the right phone keyboard and autofill. Textarea grows with its
+  words where `field-sizing` exists. Select keeps the system's picker (no `base-select`: phones keep their native wheel); only
+  the box is ours, with a drawn chevron; its `className` sizes the outer box.
+- **Checkbox** `label, hint?, error?, invalid?` + native props: one yes/no (SMS updates, a filter). 24 px box in a 44 px row; the
+  label covers the row. Ticked = tangerine fill, `brand-deep` edge, espresso tick. Forced colours: the system checkbox returns.
+- **RadioGroup** `legend, name, options: {value, label, hint?, disabled?}[], hint?, error?, required?, defaultValue | value +
+  onChange`: pick one of a few (delivery, payment, a variant). A `<fieldset>`; each option a **RadioCard** (a real radio whose
+  label covers the card; arrows move as usual). Picked = filled ring + doubled `brand-deep` edge + apricot tint. Disabled =
+  dashed. Two columns once the group is 36rem wide. Its hint and error describe the fieldset. Over about 6 options use a Select.
+- **RatingStars** `value (0-5, halves), count?, size: sm | md`: a screen reader hears "4.5 out of 5 from 12 reviews" once; the
+  stars and "4.5 (12)" are hidden from it. `count={0}` says "No reviews yet". **RatingInput** `legend, name, defaultValue | value
+  + onChange, error?, required?`: five visually hidden radios "1 star" ... "5 stars"; each 44 px star is a label; picked = it and
+  the stars before it fill honey; the focus ring circles the star.
+
+**Sheet** (client) `open, onClose, side: end | bottom | center, title, children, footer?`. A modal `<dialog>` opened with
+`showModal()`: the browser makes the page inert, keeps and returns focus, closes on Esc and the back gesture; `closedby="any"`
+(plus a small pointer fallback for Safari) closes on a backdrop tap. The caller holds `open`; every way of closing ends in the
+`close` event, which calls `onClose`. The title is the dialog's `h1` (first heading in its scope, the dialog guide) and its name;
+a 44 px Close button; the content scrolls in its own focusable box (keyboard scrolling), the footer stays in view. The page does
+not scroll behind it through `overscroll-behavior` on the dialog and its backdrop, never `overflow: hidden` on `<html>` (no
+scrollbar jump). Fade in and out (shortened under reduced motion); the slide only under `motion-safe` (`@starting-style`,
+`transition-behavior: allow-discrete`; the exit plays where `display`/`overlay` transition, elsewhere it is instant). Safe-area
+padding top (end) and bottom (footer). **end**: the bag; full width on a phone, 26rem with a rounded start edge from 48rem.
+**bottom**: filters and choices on a phone; grab-bar (decorative), at most 85dvh, 40rem wide centred on a desktop. **center**: a
+short question or a small form (delivery area); at most 32rem wide. Backdrop: `ink` at 55%. Tests: `src/shop/testing/dialog.ts`
+stands in for `showModal()` in jsdom; the real behaviour (Esc, backdrop, focus return, scroll lock, axe with it open) is checked
+in a browser.
+
+**Disclosure** `summary, children, defaultOpen?, name?`: native `<details>` (no script; find-in-page opens it). A white card; the
+chevron disc sits before the words and points to the end when closed, down when open (turns only under motion-safe). No heading in
+the summary. Stack with a gap for an FAQ or product details; avoid `name` (one-open-at-a-time) unless really needed.
+
+Field errors use `sale` red like the error Alert, always with an icon and words (red is never the only cue).
 
 ## Checks for every new component
 

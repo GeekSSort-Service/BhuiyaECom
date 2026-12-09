@@ -31,6 +31,21 @@ describe("gallery sections", () => {
     expect(container.querySelector('nav [aria-current="page"]')).not.toBeNull()
   })
 
+  it("shows the form basics in their hard states: errors, required, disabled, read-only, picked, open, and a button per sheet side", () => {
+    const { container } = render(<>{gallerySections.map((s) => <div key={s.id}>{s.render()}</div>)}</>)
+    for (const tag of ["input", "textarea", "select"]) expect(container.querySelector(`${tag}[aria-invalid="true"]`), tag).not.toBeNull()
+    expect(container.querySelector("input:disabled")).not.toBeNull()
+    expect(container.querySelector("input[readonly]")).not.toBeNull()
+    expect(container.querySelector("input[required]")).not.toBeNull()
+    expect(container.querySelector('input[type="checkbox"]:checked')).not.toBeNull()
+    expect(container.querySelector('input[type="radio"]:checked')).not.toBeNull()
+    expect(container.querySelector('input[type="radio"]:disabled')).not.toBeNull()
+    expect(container.querySelector("details[open]")).not.toBeNull()
+    expect(container.querySelector("details:not([open])")).not.toBeNull()
+    expect(container.querySelector('[data-fill="half"]')).not.toBeNull()
+    for (const side of ["end", "bottom", "center"]) expect(container.querySelector(`dialog[data-side="${side}"]`), side).not.toBeNull()
+  })
+
   it("covers the states that are easy to get wrong: sold out, a sale, no picture", () => {
     const { container } = render(<>{gallerySections.map((s) => <div key={s.id}>{s.render()}</div>)}</>)
     expect(container.textContent).toContain("Sold out")
