@@ -27,7 +27,7 @@ serde = { version = "=1.0.229", features = ["derive"] }
 # It takes numbers only as f64, so money goes in as text taka plus a whole-number paisa column (see src/sheet.rs).
 rust_xlsxwriter = { version = "=0.104.0", default-features = false }
 # Not in CLAUDE.md's list: money must go out as a JSON number without a float; `raw_value` writes it as text-made digits.
-serde_json = { version = "=1.0.154", features = ["raw_value"] }
+serde_json = { version = "=1.0.156", features = ["raw_value"] }
 sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "uuid", "chrono"] }
 thiserror = "=2.0.21"
 tower-http = { version = "=0.7.1", features = ["cors"] }
