@@ -1,4 +1,4 @@
-/* The bag tab at the right edge of a wide screen. Component: src/shop/home/BagFloat */
+/* The bag tab at the right edge of a wide screen. Component: src/shop/bag/BagFloat */
 @layer components {
   /* -- the bag tab at the right edge of a wide screen (phones get the bottom bar instead) -- */
   .bag-float {
@@ -13,7 +13,8 @@
       translate: 0 -50%;
       display: flex;
       flex-direction: column;
-      inline-size: 5.25rem;
+      min-inline-size: 5.25rem; /* grows for a long total ("PGK 1,234.50") instead of cutting it */
+      white-space: nowrap;
       overflow: hidden;
       border: 1px solid transparent;
       border-inline-end: 0;

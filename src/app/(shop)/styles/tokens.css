@@ -48,6 +48,14 @@
 
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
+  /* the bag count's pop when it changes (src/shop/bag); used only under motion-safe: */
+  --animate-bump: bump 360ms var(--ease-out-soft);
+  @keyframes bump {
+    40% {
+      scale: 1.3;
+    }
+  }
+
   /* the loading sweep of a Skeleton (src/shop/ui); used only under motion-safe: */
   --animate-shimmer: shimmer 1.6s linear infinite;
   @keyframes shimmer {
@@ -73,6 +81,30 @@
     color-scheme: light;
     /* what stays of the sticky header, so a focused or linked element is never hidden under it (WCAG 2.4.11) */
     scroll-padding-block-start: 7.5rem;
+  }
+  /* the phone's bottom bar (src/shop/shell/MobileBottomNav): --bottom-nav-h is its height without the home-bar inset;
+     --bottom-nav-space is the room it really takes (0 when it is not on the page, or from 48rem); --fab-bottom is where
+     floating buttons and notices sit (above the bar, or 1rem off the edge). The bag bar should add --bottom-nav-space. */
+  :root {
+    --bottom-nav-h: 3.75rem;
+    --bottom-nav-space: 0px;
+    --fab-bottom: calc(var(--bottom-nav-space) + max(1rem, env(safe-area-inset-bottom, 0px)));
+  }
+  @media (width < 48rem) {
+    :root:has([data-bottom-nav]) {
+      --bottom-nav-space: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+      --fab-bottom: calc(var(--bottom-nav-space) + 0.75rem);
+      scroll-padding-block-end: var(--bottom-nav-space);
+    }
+    body:has([data-bottom-nav]) {
+      padding-block-end: var(--bottom-nav-space);
+    }
+  }
+  /* the phone's bag bar (src/shop/bag/BagBar) covers the bottom: a focused element is scrolled clear of it (WCAG 2.4.11) */
+  @media (width < 48rem) {
+    :root:has([data-bag-bar]) {
+      scroll-padding-block-end: calc(5rem + env(safe-area-inset-bottom, 0px));
+    }
   }
   body {
     min-height: 100dvh;

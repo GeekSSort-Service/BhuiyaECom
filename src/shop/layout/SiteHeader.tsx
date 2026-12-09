@@ -1,6 +1,7 @@
 import { connection } from "next/server"
 import { shopperAddress } from "@/shop/api/address"
 import { listCategories, type CategoryNode } from "@/shop/catalogue/categories"
+import { BagButton } from "@/shop/bag/BagButton"
 import { t } from "@/shop/i18n/t"
 import { BrandMark } from "./BrandMark"
 import { CategoryBar } from "./CategoryBar"
@@ -30,6 +31,7 @@ export async function SiteHeader() {
           <span className="brand-name">{t("shop.name")}</span>
         </a>
         <SearchForm />
+        <BagButton />
       </div>
       <CategoryBar categories={categories} />
     </header>

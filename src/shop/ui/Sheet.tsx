@@ -1,6 +1,6 @@
 "use client"
-// A panel over the page: the bag drawer (end), the filters on a phone (bottom), a short question (center). A native modal
-// <dialog> (the dialog guide): the browser makes the page inert, keeps the focus inside, puts the focus back on the opener
+// A panel over the page: the bag drawer (end), the category drawer (start), the filters on a phone (bottom), a short
+// question (center). A native modal <dialog> (the dialog guide): the browser makes the page inert, keeps the focus inside, puts the focus back on the opener
 // when it closes, and closes it on Esc or the phone's back gesture; closedby="any" adds a click on the backdrop (with a small
 // fallback for Safari, which lacks closedby). No role, aria-modal, focus trap or Esc handler of our own.
 // The caller holds `open`; every close (button, Esc, backdrop, back) ends in the dialog's "close" event, which calls onClose.
@@ -26,6 +26,10 @@ export const sheetSides = {
     "inset-y-0 start-auto end-0 h-dvh w-full pt-[env(safe-area-inset-top)] md:w-[26rem] md:rounded-s-xl " +
     "motion-safe:translate-x-full motion-safe:open:translate-x-0 motion-safe:starting:open:translate-x-full " +
     "rtl:motion-safe:-translate-x-full rtl:motion-safe:open:translate-x-0 rtl:motion-safe:starting:open:-translate-x-full",
+  start:
+    "inset-y-0 start-0 end-auto h-dvh w-[min(22rem,calc(100%-3rem))] pt-[env(safe-area-inset-top)] rounded-e-xl " +
+    "motion-safe:-translate-x-full motion-safe:open:translate-x-0 motion-safe:starting:open:-translate-x-full " +
+    "rtl:motion-safe:translate-x-full rtl:motion-safe:open:translate-x-0 rtl:motion-safe:starting:open:translate-x-full",
   bottom:
     "inset-x-0 top-auto bottom-0 mx-auto max-h-[85dvh] w-full rounded-t-xl md:max-w-[40rem] " +
     "motion-safe:translate-y-full motion-safe:open:translate-y-0 motion-safe:starting:open:translate-y-full",

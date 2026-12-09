@@ -18,7 +18,7 @@ type Props = {
   onChange: (next: number) => void
   /** The item's name, for the controls' names ("One more Rice"). */
   label: string
-  /** The bag is saving: says aria-busy and the number breathes; the buttons keep working (the last number wins). */
+  /** The bag is saving: says aria-busy and the number turns brand-deep, dotted underline (no fading: it must stay AA); the buttons keep working (the last number wins). */
   pending?: boolean
   disabled?: boolean
   className?: string
@@ -84,7 +84,7 @@ export function QuantityStepper({ value, min = 1, max, onChange, label, pending,
           onChange={(event) => setDraft(event.target.value.replace(/\D/g, "").slice(0, 4))}
           onBlur={commit}
           onKeyDown={onKeyDown}
-          className="h-9 w-12 rounded-md bg-transparent text-center text-base font-extrabold text-ink group-aria-busy:animate-pulse disabled:text-muted"
+          className="h-9 w-12 rounded-md bg-transparent text-center text-base font-extrabold text-ink group-aria-busy:text-brand-deep group-aria-busy:underline group-aria-busy:decoration-dotted group-aria-busy:decoration-2 group-aria-busy:underline-offset-4 disabled:text-muted"
         />
         <IconButton
           icon="plus"

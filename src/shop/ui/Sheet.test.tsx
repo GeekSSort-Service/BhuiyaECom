@@ -39,6 +39,12 @@ describe("Sheet", () => {
     expect(dialogOf(container)).toHaveAttribute("data-side", "bottom")
   })
 
+  it("can come from the start edge (a navigation drawer), full height", () => {
+    const { container } = render(sheet({ side: "start" }))
+    expect(dialogOf(container)).toHaveAttribute("data-side", "start")
+    expect(dialogOf(container).className).toContain("h-dvh")
+  })
+
   it("has a 44 px close button that closes it and tells the caller", async () => {
     const onClose = vi.fn()
     const { container } = render(sheet({ open: true, onClose }))

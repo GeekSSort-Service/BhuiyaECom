@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
-import { render, screen, within } from "@testing-library/react"
+import { render as renderPlain, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
+import { BagProviders } from "@/shop/bag/BagProviders"
+import { bagOf, memoryActions } from "@/shop/testing/bag-fixtures"
 import { ProductCard } from "./ProductCard"
 import type { CardData } from "./card"
+
+// the card's add button is the bag's: the card is always rendered inside the shop's bag
+const render = (ui: React.ReactElement) => renderPlain(ui, { wrapper: ({ children }) => <BagProviders initial={bagOf([])} actions={memoryActions(bagOf([]))}>{children}</BagProviders> })
 
 const card = (over: Partial<CardData> = {}): CardData => ({
   id: "prod_1", handle: "rice-1kg", title: "Rice 1kg", imageUrl: "http://img.test/rice.jpg", priceMinor: 12500, wasMinor: null,
@@ -37,9 +42,10 @@ describe("ProductCard", () => {
     expect(screen.getByText(/from/i)).toBeInTheDocument()
   })
 
-  it("says 'Sold out' in words, not only by colour", () => {
+  it("says 'Sold out' in words, not only by colour (on the add button, which cannot be pressed)", () => {
     render(<ProductCard product={card({ soldOut: true })} />)
-    expect(screen.getByText("Sold out")).toBeInTheDocument()
+    expect(screen.getByRole("article")).toHaveTextContent("Sold out")
+    expect(screen.getByRole("article")).toHaveAttribute("data-sold-out")
   })
 
   it("keeps room for the picture so the page does not jump: a size, lazy loading, and a text for the picture", () => {
@@ -62,5 +68,21 @@ describe("ProductCard", () => {
     render(<ProductCard product={card({ imageUrl: null })} />)
     expect(screen.queryByRole("img")).not.toBeInTheDocument()
     expect(document.querySelector(".media")).toHaveAttribute("aria-hidden", "true")
+  })
+
+  it("has the add button for the one variant it offers, named after the product", () => {
+    render(<ProductCard product={card()} />)
+    expect(within(screen.getByRole("article")).getByRole("button", { name: "Add to bag: Rice 1kg" })).toBeEnabled()
+  })
+
+  it("links to the product page to choose an option when the product has several", () => {
+    render(<ProductCard product={card({ hasChoice: true })} />)
+    expect(screen.getByRole("link", { name: "Choose options: Rice 1kg" })).toHaveAttribute("href", "/product/rice-1kg")
+    expect(screen.queryByRole("button", { name: /add to bag/i })).not.toBeInTheDocument()
+  })
+
+  it("cannot add a sold-out product, and says so on the button", () => {
+    render(<ProductCard product={card({ soldOut: true, variantId: null })} />)
+    expect(screen.getByRole("button", { name: /sold out/i })).toBeDisabled()
   })
 })

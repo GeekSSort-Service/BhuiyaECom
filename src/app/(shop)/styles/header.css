@@ -136,38 +136,7 @@
     outline-offset: -6px;
   }
 
-  /* slot for the header bag (bag slice): an espresso pill, the count on a tangerine dot, the total beside it from a tablet up */
-  .bag-button {
-    grid-area: actions;
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-block-size: 2.75rem;
-    padding-inline: 0.75rem 1rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-pill);
-    background: var(--color-ink);
-    color: white;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-  }
-  .bag-button:hover {
-    background: var(--color-brand-deep);
-  }
-  .bag-count {
-    display: grid;
-    place-items: center;
-    min-inline-size: 1.375rem;
-    block-size: 1.375rem;
-    padding-inline: 0.25rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-brand);
-    color: var(--color-ink);
-    font-size: 0.75rem;
-    font-weight: 800;
-  }
+  /* the header bag is BagButton (src/shop/bag), styled with utilities; it sits in the `actions` grid area */
 
   /* ---- category bar: the button that opens the panel, then a row of top-level categories that scrolls sideways ---- */
   .category-bar {

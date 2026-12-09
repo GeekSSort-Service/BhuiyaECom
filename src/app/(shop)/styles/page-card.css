@@ -125,8 +125,10 @@
       scale: 0.985;
     }
   }
+  /* the add control (button or stepper, src/shop/bag) sits above the title link's hit area */
   .card a:not(.card-link),
-  .card button {
+  .card button,
+  .card [data-state] {
     position: relative;
     z-index: 1;
   }
@@ -141,7 +143,7 @@
   .card p {
     margin: 0;
   }
-  .card:has(.sold-out) > :is(img, .media) {
+  .card[data-sold-out] > :is(img, .media) {
     opacity: 0.55;
     filter: grayscale(1);
   }

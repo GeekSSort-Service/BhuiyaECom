@@ -1,5 +1,5 @@
 import { toMinor } from "@/shop/money/money"
-import { isSoldOut } from "./stock"
+import { isSoldOut, maxQuantity } from "./stock"
 import type { StoreProduct } from "./types"
 
 /** What a product card shows. Money is in integer minor units; the currency is the region's. */
@@ -17,6 +17,10 @@ export type CardData = {
   soldOut: boolean
   /** The first variant that can be bought; null when none can. */
   variantId: string | null
+  /** More than one variant: the card links to the product page to choose instead of adding. */
+  hasChoice?: boolean
+  /** The most of `variantId` the shopper may have (stock, at most 100). */
+  maxQuantity?: number
 }
 
 export function toCard(product: StoreProduct): CardData {
@@ -39,5 +43,7 @@ export function toCard(product: StoreProduct): CardData {
     fromPrice: prices.size > 1,
     soldOut: buyable.length === 0,
     variantId: buyable[0]?.id ?? null,
+    hasChoice: variants.length > 1,
+    maxQuantity: buyable[0] ? maxQuantity(buyable[0]) : 0,
   }
 }

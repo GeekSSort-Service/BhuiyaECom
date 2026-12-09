@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND") } }))
+vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND") }, usePathname: () => "/design/components" }))
 
 import GalleryPage, { metadata } from "./page"
 import { gallerySections } from "@/shop/gallery/sections"

@@ -139,10 +139,6 @@ picture (square, white frame, `object-fit: contain`, 6% inset; no picture = tint
 and struck (and read as "Was ..." to screen readers). "From" in muted small type before a range.
 
 **Slots ready in CSS (to be built by later slices):**
-- Add to bag: a full primary `Button` (`full icon="plus"`); after adding, the `QuantityStepper` takes its place.
-- `.bag-button` (+ `.bag-count`, `.bag-total`): in the header `actions` area, espresso pill with a bag icon, tangerine count,
-  total. Announce changes with an `aria-live` region (RULES.md section 5). On a phone also show a sticky bottom bar
-  "View bag - 3 items - K 58.20" (espresso, 56 px, above the safe area) once the bag is not empty.
 - `.delivery-line`: small `fresh-deep` text with a green dot ("Delivery in 1-2 hours"), only when the server says so.
 - `.btn`: the older pages' primary button (not-found link, error retry); new code uses `Button`.
 
@@ -192,25 +188,31 @@ right (its name is "See all <title>").
    promo picture beside it (16rem, upload 480x880, words in `alt`). No countdowns: no fake urgency.
 5. **Promo banner** (`PromoBanner`; data: one banner, e.g. placement `strip`/`after_*`). A wide picture, radius `xl`, 4:1
    (upload 1600x400), phone 2:1 with `image_mobile`; lazy; a link when the banner has one; nothing without a picture.
-6. **Bag tab** (`BagFloat`; `{count, totalText, href?}`). From 64rem only: a tab fixed at the right edge, mid-height: tangerine top
-   with ink words (bag icon, "3 items"), `night` bottom with the total in tangerine (6.14). Hidden while the bag is empty; not a live region (the header
-   bag announces). Wired to the bag in the bag slice; phones get the bottom bar instead.
+6. **Bag tab**: moved to the bag (`src/shop/bag/BagFloat`, section "Bag" below); mounted once for every page by the layout.
 
 ## Catalogue pages (built: `ProductView.tsx`, `Pagination.tsx`, the category, search, not-found and error pages)
 
 **Trail** (`Breadcrumb`, the breadcrumbs guide). Plain `brand-deep` links with a drawn chevron between them, the product itself (current page)
 in ink and bold, underlined on hover, 44 px hit areas.
 
-**Product page** (`.product`). Phone: trail, gallery, then the facts. Gallery (`.product-gallery`): one picture fills the width
-(square, white frame, radius `xl`, `contain`); several make a sideways scroll-snap row with the next one peeking in (84%), and
-the row is then a named group ("Pictures of ...") the keyboard can focus and scroll. From 48rem two columns (1.1fr / 1fr):
-every picture in view, the first big and the rest two to a row; the facts (`.product-info`) are a white panel that sticks under
-the header (`top: 8.5rem`) while the pictures scroll. Facts in order: title (h1, the skip target), subtitle (muted), the price
-row (`.product-price`: now-price 2rem/800, red only beside a struck-out old price, then "In stock" as a green pill with a drawn
-tick, or the grey "Sold out" pill), the options (`.options`: boxes with the size bold and its price; a sold-out one dashed and
-muted with its pill; the bag slice turns them into radio buttons in the same boxes), then the description (`pre-line`, 65ch).
-No picture: the outline bag on cream. Sold out: pictures greyed.
-**Slot `.product-buy`** (bag slice): one row after the price row, `QuantityStepper` then a `Button` (`className="flex-1 min-h-13 text-base"`).
+**Product page** (`.product`, `ProductView` = `ProductGallery` + `BuyBox` + `ProductDetails`). Phone: trail, pictures, then the
+facts. From 48rem two columns (1.1fr / 1fr); the facts (`.product-info`) are a white panel that sticks under the header
+(`top: 8.5rem`). Facts in order: title (h1, the skip target), subtitle (muted), the buy box, then the words. No picture: the
+outline bag on cream. Sold out: pictures greyed.
+- **ProductGallery** (client; `images, title, soldOut?`; the carousel guide). One picture: a square white frame, radius `xl`,
+  `contain`. Several: a scroll-snap row, one in view, a named group ("Pictures of ...") the keyboard focuses (arrows, Home, End move
+  a picture), 64/72 px thumbnail buttons under it ("Show picture 2 of 4"; current = `brand-deep` edge + 2 px ring, full opacity:
+  shape, not colour alone), back/next round buttons over the edges from 48rem (they wrap), a polite "Picture 2 of 4" after the
+  shopper moves it. Smooth scrolling only without reduced motion. No zoom.
+- **BuyBox** (client; `product`). The price row (`.product-price`: now-price 2rem/800, red only beside a struck-out old price) with
+  a `StockNotice` (in / "Only N left" at 5 or fewer / out), the `VariantPicker` when there is a choice, then `AddToBagButton`
+  (`size="lg"`, 52 px, at most 24rem wide). It starts on the first option that can be bought; picking another changes the price,
+  stock words and what is added. Choosing a quantity before adding is not offered (the stepper appears after the first add).
+- **VariantPicker** (client; `variants, value, onChange, currencyCode`). A `<fieldset>` "Choose an option" of real radios drawn as
+  chip-cards (name bold, price under it, min 56 px tall); picked = apricot tint, doubled `brand-deep` edge and a tick disc; sold out
+  = dashed, muted, "Sold out" in words, disabled. One option: renders nothing.
+- **ProductDetails** (`description`). Up to 400 characters: the paragraph (`pre-line`, 65ch); longer: a closed `Disclosure`
+  "Product details" (find-in-page still opens it).
 
 **Category page.** Title, then `.subcategories`: white pills with a soft shadow (a sideways row on a phone, wrapping from
 48rem), tinted on hover. Then the grid and the pagination.
@@ -295,6 +297,143 @@ chevron disc sits before the words and points to the end when closed, down when 
 the summary. Stack with a gap for an FAQ or product details; avoid `name` (one-open-at-a-time) unless really needed.
 
 Field errors use `sale` red like the error Alert, always with an icon and words (red is never the only cue).
+
+## Shop shell (built: `src/shop/shell/`, gallery sections "Category menu" to "Notice, help...", not yet mounted)
+
+The parts around every page, shwapno-like in layout, ours in look. Props only, no data fetching; the layout passes the
+category tree (`MenuCategory`: any depth; the API's `CategoryNode` fits) and the counts. Text is under `shell.*` in `en.ts`.
+- **CategoryMegaMenu** (from 64rem) `categories, currentHandle?, id?`. The tinted "Shop by category" pill opens a native
+  `popover="auto"` right after it (the navbar guide: light dismiss, Esc and focus return are the browser's; links, no menu
+  roles), hung under it with `position-area` (implicit anchor), `flip-inline`, a fixed fallback. Inside (`MegaMenuContent`):
+  the top categories as a vertical tab list on cream (drawn glyph in an apricot disc; the chosen one is a white card with a
+  tangerine bar at its start and `brand-deep` words), the chosen one's sub-categories as bold links over their children
+  (muted) in balanced 12rem columns, and a "See all {name}" tint pill. Chosen by click, keys (arrows, Home, End; Right goes
+  into the links) or a pointer resting 140 ms (hover intent), never hover alone. Fixed height, so switching never jumps.
+  It sits beside the old `CategoryBar` popover until the header is rebuilt (CategoryBar's tests describe the flat panel).
+- **CategoryDrawer** `open, onClose, categories` (phones): `Sheet side="start"` (new: from the start edge, 22rem, rounded end
+  corners) with `CategoryBrowser` `categories, initialPath?`: 56 px rows (glyph discs at the top level), a row with children
+  drills in (its name says "Bakery, 3 sub-categories"); a level has a `brand-deep` Back row ("Back to ..."), the name as a
+  heading and a tinted "See all" row. Focus: the Back button on the way in, the row it came from on the way out; a polite
+  status says where you are. Starts again at the top each time it opens.
+- **TopBar** `deliveryArea?, phone?: {label, href}, trackHref?, helpHref?` (from 48rem): a 36 px `night` strip, pin + "Delivering
+  to **area**" at the start; Call, Track order, Help at the end (`night-text`, tangerine on hover; 44 px hit areas).
+- **MobileBottomNav** `onCategories, categoriesOpen?, current?, bagCount?, bagHref?` (under 48rem) and **PhoneNav**
+  `categories, current?, bagCount?` (it plus the drawer, one island to mount). White, blurred, `--bottom-nav-h` (3.75rem) +
+  home-bar inset. Current item: a tangerine pill behind the icon and bold ink words (`aria-current="page"`; Categories uses
+  `aria-expanded`). Bag count: an espresso badge (hidden from screen readers; the link says "Bag, 3 items"). While a text
+  field has the focus it slides away and is `inert`. Tokens (tokens.css): `--bottom-nav-h`; `--bottom-nav-space` (the room
+  really taken, else 0; the body is padded by it and `scroll-padding-block-end` keeps focus clear); `--fab-bottom` (where
+  floating things sit). The bag bar should add `--bottom-nav-space` to its `bottom` when both are on a page.
+- **RailTabs** `id, title, tabs: {id, label, products, seeAllHref?}[]`: ProductRail's section, cards, snap row and arrows with a
+  tab row under the title (text tabs, a 3 px `brand-deep` underline on the chosen one; size never changes). Roving tabindex,
+  arrows wrap, Home/End, choice follows focus; all panels are server HTML, inactive ones `hidden`; See all follows the tab.
+- **BrandRail** `id, brands: {name, imageUrl|null, href}[], title?, seeAllHref?`: 8:5 white logo tiles (2.6 in view on a phone
+  up to 7); no logo = the name on an apricot tile.
+- **RecentlyViewed** `exclude?` / **RecentRail** `items, onClear?` / **RecordView** `product` (`useRecordView`): a rail from
+  `recent.ts` (`bx_recent`, 12 newest, one per product, handle/title/price/picture only; safe with blocked or broken
+  storage and on the server). Client only, nothing until it has items; a quiet "Clear".
+- **ProductZoom** `src, largeSrc?, alt, width?, height?`: the picture is a button ("{alt} (enlarge picture)", an expand chip
+  at its corner; a 1.6x hover lens on fine pointers under motion-safe). Opens a large centred Sheet: the picture in a box that
+  pans both ways (drag, scroll, arrows), 1x/2x/3x by tap or the -/+ buttons, a status "Zoom 2x".
+- **BackToTop** `targetId?` (after 1200 px; inert while hidden; smooth only when motion is allowed; focus to `#content`),
+  **CookieNotice** (one OK, `bx_notice`; says the shop sets no tracking cookies: not a consent banner), **FloatingHelp**
+  `href, label?` (espresso pill, icon on a phone, words from 48rem; a chat link says it opens a new tab), **PaymentBadges**
+  `methods` and **AppBadges** `apps: {store, href}` (words, no logos; for the `night` footer). Floating things sit at
+  `--fab-bottom` (back to top 4.25rem above help).
+- **Price** got `unit?` ("per 100 g"): muted 0.8125rem after the price (and after an old price).
+
+## Checkout and orders (built: `src/shop/checkout/`, `src/shop/order/`, gallery sections "Checkout: ..." to "Track an order", not yet mounted)
+
+Props in, callbacks out: no component calls the API. View types: `checkout/types.ts` (`CheckoutSummary`, `SummaryLine`,
+`SummaryTotals`, `DeliveryOption`, `PaymentMethod`, `AddressChoices`, `CheckoutValues`, `FieldErrors`, `PlaceResult`, `PhoneRules`)
+and `order/types.ts` (`OrderView`, `OrderStatus`, `AddressView`, `TimelineStep`, `TrackedOrder`, `TrackQuery`, `TrackResult`).
+Money in integer minor units (toea) + `currencyCode`; times as ISO strings shown in the `timeZone` the page passes (settings).
+
+**Country rules are a prop.** `PhoneRules` is plain data (`countryCode`, `prefix`, `national` pattern source, `example`,
+`maxLength`) so a server page can hand it to a client form; `checkout/phone.ts` checks with it (`phoneError`, `toE164` -> E.164)
+and holds `pngPhoneRules` (+675, 8 digits starting 7: unverified, png plan risk 2). Changing country changes that object and
+`AddressChoices` (country code, provinces, towns), never a component. Addresses follow PNG use: house/lot/street or village,
+suburb or area, town or district, province, landmark note (300); no postcode. One "Full name" field (`splitName()` in
+`checkout/name.ts` gives the API's first and last name).
+
+- **PhoneField** `name, rules, label?, hint?, error?, required?, defaultValue?, id?, autoComplete?` (server-safe): one field,
+  `type=tel`, `inputmode=tel`, `autocomplete` `tel-national` (checkout: `shipping tel-national`); the prefix is a drawn chip
+  (`aria-hidden`), said in the hint. What was typed is kept; the digits are checked.
+- **ContactFields** `idPrefix, rules, defaults?, errors?`: Full name (`shipping name`, no pattern: any alphabet), PhoneField,
+  "Send me SMS updates" (`smsOk` = kc_sms_ok, unticked by default). **AddressFields** `idPrefix, choices, defaults?, errors?`:
+  `shipping address-line1/-line2/-level2/-level1`, towns a Select when given, hidden `countryCode`. Required is the common case,
+  so only optional fields are marked ("(optional)"). Ids are `<idPrefix>-<field>` for the error summary.
+- **DeliveryOptionPicker** (client) `options, currencyCode, value|defaultValue, onChange?, error?`: RadioCards with the price as a
+  pill beside the name, "Free" in green words, null price = "Price confirmed when we call"; one option = a statement with a truck (hidden input).
+- **PaymentMethodNote** `methods`: one (cash on delivery, `cashOnDelivery()`) = a green statement with a drawn note of money;
+  several = a RadioGroup.
+- **SummaryRows** `totals`: a `<dl>`: Items (n), Discount (code) in `fresh-deep`, Delivery ("Free", "Choose below"), Total in
+  display type. **OrderLines** `lines, currencyCode, label`: 56 px picture (decorative) with an espresso quantity badge, the
+  quantity said in words for screen readers, name (2 lines), size, line total. **OrderSummary** `summary`: below 64rem a closed
+  Disclosure whose summary line has the count and total; from 64rem an open panel with an h2 (two boxes shown by width, because
+  `::details-content` is not everywhere yet).
+- **CheckoutForm** (client) `summary, options, choices, rules, methods?, defaults?, onSubmit(values): Promise<PlaceResult>,
+  onDeliveryChange?, initialErrors?, initialMessage?, pending?`. Five numbered white sections (Contact, Delivery address,
+  Delivery, Payment, Review and place order; the number disc is drawn, the h2 is the name). Phone: summary first (closed), one
+  column; from 64rem form left, summary sticky right (`top-32`). Uncontrolled inputs (autofill, no lost words), `noValidate`
+  with our checks (`validate.ts`): typing only clears an error, leaving a typed field checks it, submit checks all and focuses
+  the **ErrorSummary** (error Alert, title "Check n details...", a link per field that focuses the field or the first radio).
+  Placing: fields `inert` and faded, the button `pending` ("Place order · K41.50", never sent twice); a refusal shows the server
+  message in an error Alert (focused) and field errors at their fields; `ok: true` keeps it busy while the page moves on. The
+  picked delivery price is added to the shown total only while the server has not priced delivery (`withDelivery`).
+- **OrderConfirmation** `order, timeZone, titleAs?, shopHref?, trackHref?`: header card (green tick disc, "Thank you, Mere"
+  h1, order number in display type with **CopyButton** (copy-button guide: status bubble beside it, never disabled) and
+  **PrintButton**, "Placed ..." `<time>`), "What happens next" (3 numbered steps, masked phone only), items + SummaryRows beside
+  the delivery details. Cancelled: red cross disc, "Order #n was cancelled", no next steps. Print: buttons hidden, no shadows.
+  **OrderUnavailable** `trackHref`: never says whether the order exists.
+- **OrderStatusTimeline** `steps, cancelled?, cancelledAt?, timeZone`: an `<ol>`; the latest done step `aria-current="step"`.
+  Done = tangerine disc + tick, now = + halo and a "Now" pill, not yet = empty ring + "Not yet", cancelled = red disc + cross;
+  state words for screen readers. Down on a phone, across in a box 42rem or wider (container query).
+- **TrackOrderForm** (client) `rules, timeZone, onSubmit(query): Promise<TrackResult>, initialResult?, defaults?`: order number
+  (`inputmode=numeric`, autocomplete off) + PhoneField. Not found = one sentence for a wrong number and a wrong phone, no field
+  marked; too many tries = warning Alert; found = **TrackedOrderCard** (heading takes the focus; first name and town only).
+
+## Bag (built: `src/shop/bag/`, mounted for every page by the layout; gallery sections "Add to bag" to "Promo code")
+
+**Wiring.** `src/app/(shop)/layout.tsx` reads the bag once per request with `pageBag()` (read-only: a page render may not write
+cookies; never throws, an unreadable bag shows empty) and wraps the page in `BagRoot` (client): `BagProviders` (announcer + its one
+live region, `BagProvider` with the Server Actions, `BagUiProvider` = drawer open state + which control made the last change), then
+the bag UI mounted once: `BagBar`, `BagFloat`, `BagDrawer`. Tests and the gallery use `BagProviders` with `memoryActions`
+(`src/shop/testing/bag-fixtures.ts`). Outside any provider `AddToBagButton` renders inert (a card shown alone in a test).
+**Refusals** ("out of stock", "the shop is having trouble") are spoken once by the announcer and shown in words with an alert icon
+beside the control that caused them only (`BagError`, sale red), never beside every "Add to bag" on the page.
+**Quantities** (`useLineQuantity`): a tap shows at once; the bag hears the last number after a 400 ms pause (one request per run of
+taps: the per-address limits); a waiting change is sent when the control goes away. The drawer does not open by itself after an add
+(owner decision): the count pops (motion-safe) and the announcer says "Added Rice to your bag".
+
+- **AddToBagButton** (client; `variantId|null, title, max?, soldOut?, chooseHref?, size: md|lg`). Look: `AddToBag` (props only, every
+  state in the gallery). Ready = full primary `Button` "+ Add to bag" (name "Add to bag: Rice": the words first, the product for
+  screen readers); adding = `pending`; in the bag = the line's `QuantityStepper` (`min 0`: at 1 the minus is "Remove Rice from your
+  bag"), full width; sold out = disabled "Sold out"; several options = secondary link "Choose options" to the product page. When the
+  focused control is swapped, the focus moves to the new one ("One more Rice" after adding, "Add to bag" after removing).
+- **BagButton** (header `actions` area). Espresso pill on the bar, bag icon with the count on a tangerine disc (ink 6.35), the
+  total from 48rem ("Bag" on a phone and when empty). A link to `/cart` (works without script, ctrl/cmd-click opens a new tab);
+  a plain click opens the drawer (`aria-haspopup="dialog"`). Name: "Your bag, 3 items, K58.20". Not a live region.
+- **BagBar** (phone, under 48rem). Once the bag holds something: an espresso pill floating 12 px above the bottom and the safe area,
+  56 px: bag disc with count, "View bag" + "3 items" (`night-text`), the total in a tangerine pill. Fades/slides in (motion-safe).
+  An in-flow `night` spacer after the footer keeps the footer's last row clear; `:root:has([data-bag-bar])` scroll padding keeps a
+  focused element clear of it (tokens.css). Hidden on `/cart` and `/checkout`.
+- **BagFloat** (64rem and up; `bag-float.css`). The tab at the right edge: tangerine top (icon, "3 items"), `night` bottom with the
+  total in tangerine (6.14); grows for a long total. Opens the drawer; hidden on `/cart` and `/checkout`.
+- **BagDrawer** (on `Sheet side="end"`). Title "Your bag (n)"; the lines in a divided list; footer (always in view): `Totals`, then
+  "View bag" (secondary, `/cart`) and "Checkout" (primary, `/checkout`). Empty: `EmptyState` "Your bag is empty" + "Start shopping".
+  A refusal from outside the drawer (a card's add) shows as an error `Alert` at the top; a line's own stays on the line.
+- **BagLine** (client; `line, currencyCode`) / **BagLineView** (props). 72 px framed picture (decorative, its link out of the tab
+  order: one stop per line), the name (2 lines, link), the option (not "Default"/"one"), "K24.50 each" + struck regular price ("Was
+  ..." for screen readers), "Only N left" at 5 or fewer, "Sold out" (stepper disabled; the X still removes), the stepper and the
+  line total (the server's), a 44 px X "Remove Rice from your bag". Saving: `aria-busy`, the picture fades to 50% (words keep AA contrast), the stepper's number turns `brand-deep` with a dotted underline.
+- **Totals** (`TotalsSummary.tsx`, server-safe; `totals: TotalsView` from `bagTotals(bag)` in `totals.ts`). A `<dl>`: "Items (n)",
+  "Discount (CODE)" as "−K5.00" in `fresh-deep`, "Delivery" ("Calculated at checkout" / "Free" / amount), then "Total so far" (or
+  "Total" once delivery is known) in display 800; a `fresh-tint` "You save K9.00" pill when regular prices exceed. File name: the
+  helper `totals.ts` and a `Totals.tsx` would be the same file on a case-insensitive disk.
+- **PromoCodeField** (client; `code|null, onApply(code) -> {ok}|{ok:false,message}, onRemove()`). Its own `<form>` (Enter applies):
+  a `Field` "Promo code" with an input (no autocomplete, capitals) and a secondary "Apply" (pending); an empty try says "Enter a
+  promo code"; the shop's refusal is the Field error. Applied: a `fresh-tint` row "Code SAVE10 applied" with "Remove". Not wired yet.
 
 ## Checks for every new component
 

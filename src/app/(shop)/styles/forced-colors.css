@@ -22,13 +22,10 @@
     .aisle-art {
       border: 1px solid CanvasText;
     }
-    .options li,
     .pagination-link,
-    .product-info,
-    .in-stock {
+    .product-info {
       border-color: CanvasText;
     }
-    .product-gallery:focus-visible,
     .search-form:has(.search-input:focus-visible) {
       outline-color: Highlight;
     }

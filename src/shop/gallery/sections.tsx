@@ -1,7 +1,6 @@
 import type { ReactNode } from "react"
 import { Price } from "@/shop/catalogue/Price"
 import { ProductGrid } from "@/shop/catalogue/ProductGrid"
-import { BagFloat } from "@/shop/home/BagFloat"
 import { CategoryTiles } from "@/shop/home/CategoryTiles"
 import { Hero } from "@/shop/home/Hero"
 import { ProductRail } from "@/shop/home/ProductRail"
@@ -10,8 +9,13 @@ import { TrustStrip, trustItems } from "@/shop/home/TrustStrip"
 import { Pagination } from "@/shop/layout/Pagination"
 import { banner, card, cards, sampleImage } from "@/shop/testing/fixtures"
 import { actionSections } from "./basics-actions"
+import { bagSections } from "./bag"
+import { buySections } from "./buy"
+import { checkoutSections } from "./checkout"
+import { orderSections } from "./order"
 import { displaySections } from "./basics-display"
 import { formSections } from "./forms"
+import { shellSections } from "./shell"
 
 export type GallerySection = { id: string; title: string; /** One line: what to look at. */ note?: string; render: () => ReactNode }
 
@@ -42,12 +46,14 @@ export const gallerySections: GallerySection[] = [
   {
     id: "price",
     title: "Price",
-    note: "Plain, with an old price (named for a screen reader), and from-price.",
+    note: "Plain, with an old price (named for a screen reader), from-price, and with a unit.",
     render: () => (
       <div style={{ display: "grid", gap: "0.75rem" }}>
         <Price minor={1250} currencyCode="pgk" />
         <Price minor={1000} currencyCode="pgk" wasMinor={1500} />
         <Price minor={990} currencyCode="pgk" from />
+        <Price minor={250} currencyCode="pgk" unit="per 100 g" />
+        <Price minor={1800} currencyCode="pgk" wasMinor={2200} unit="per kg" />
       </div>
     ),
   },
@@ -79,10 +85,16 @@ export const gallerySections: GallerySection[] = [
   { id: "category-tiles", title: "Category tiles", note: "Drawn tiles for categories with no picture.", render: () => <CategoryTiles categories={tiles} /> },
   { id: "trust-strip", title: "Trust strip", render: () => <TrustStrip items={trustItems()} /> },
   { id: "promo-banner", title: "Promo banner", render: () => <PromoBanner banner={banner({ placement: "after_hero", image: sampleImage("Cook something new", "#FFBE3D", 800) })} /> },
-  { id: "bag-float", title: "Bag tab", note: "Only on a wide screen (64rem and up).", render: () => <BagFloat count={3} totalText="K 58.20" href="/cart" /> },
   { id: "pagination", title: "Pagination", render: () => <Pagination page={2} pages={5} hrefFor={(n) => `#page-${n}`} /> },
   // the UI basics (src/shop/ui), in three files to keep each short
   ...actionSections,
   ...displaySections,
   ...formSections,
+  // the shop shell (src/shop/shell): menus, bars, rails, zoom, notices
+  ...shellSections,
+  ...bagSections,
+  ...buySections,
+  // checkout and orders (src/shop/checkout, src/shop/order)
+  ...checkoutSections,
+  ...orderSections,
 ]

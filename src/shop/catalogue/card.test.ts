@@ -54,6 +54,15 @@ describe("toCard", () => {
     expect(card.variantId).toBe("here")
   })
 
+  it("says when the shopper has a choice to make (more than one variant), so a card links to the product instead of adding", () => {
+    expect(toCard(product()).hasChoice).toBe(false)
+    expect(toCard(product({ variants: [variant("a", 5), variant("b", 5)] })).hasChoice).toBe(true)
+  })
+
+  it("passes on how many of the offered variant may be added", () => {
+    expect(toCard(product({ variants: [variant("a", 5, { inventory_quantity: 3 })] })).maxQuantity).toBe(3)
+  })
+
   it("copes with a product that has no variant (shown, not offered)", () => {
     expect(toCard(product({ variants: [] }))).toMatchObject({ priceMinor: 0, soldOut: true, variantId: null })
   })
