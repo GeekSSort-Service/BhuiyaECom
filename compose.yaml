@@ -1,7 +1,8 @@
 # The shop's supporting services, run with Kiri (docker's commands, on Kiri):
 #
-#   kiri compose up -d --wait                  everything but the app: run the app yourself with `pnpm dev`
-#   kiri compose --profile app up -d --build   the app too, in a container
+# Use the pnpm scripts (RULES.md section 9): `pnpm infra:up` starts the core (PostgreSQL, Redis, the Rust server, nginx);
+# `pnpm infra:obs` adds the monitoring (profile `obs`: collector, Jaeger, Prometheus, Grafana, exporters);
+# `pnpm app:up` runs the Next.js app in a container too (profile `app`). Run the app yourself with `pnpm dev` otherwise.
 #
 # nginx (http://localhost:8088) sits in front of the app either way. Settings and secrets come from .env.
 name: bhuiyaecom
@@ -21,7 +22,7 @@ services:
   # ---- data ----
   postgres:
     <<: *defaults
-    image: postgres:17
+    image: postgres:17.12-trixie
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-shop}
       POSTGRES_DB: ${POSTGRES_DB:-shop}
@@ -39,7 +40,7 @@ services:
   redis:
     <<: *defaults
     image: redis:8.12.0-alpine
-    # volatile-lru: only keys that have an expiry (cache) may be dropped when memory is full; sessions and carts stay
+    # volatile-lru: only keys that have an expiry (cache) may be dropped when memory is full. Nothing here must survive: carts and orders are in PostgreSQL
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     ports:
       - "127.0.0.1:${REDIS_PORT:-6390}:6379"
@@ -60,6 +61,13 @@ services:
       APP_UPSTREAM: ${APP_UPSTREAM:-host.docker.internal:3000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      api:
+        condition: service_healthy
+      # only when the app runs in a container (profile app); otherwise nginx reaches `pnpm dev` on your computer
+      app:
+        condition: service_healthy
+        required: false
     ports:
       - "127.0.0.1:${NGINX_PORT:-8088}:80"
     volumes:
@@ -79,13 +87,13 @@ services:
       target: app
     image: bhuiyaecom:local
     depends_on:
-      migrate:
-        condition: service_completed_successfully
+      api:
+        condition: service_healthy
       redis:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-shop}
       REDIS_URL: redis://redis:6379
+      API_INTERNAL_URL: http://api:9000
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       OTEL_SERVICE_NAME: bhuiyaecom
     healthcheck:
@@ -95,24 +103,50 @@ services:
       timeout: 3s
       retries: 5
 
-  # brings the database up to date, then stops (db/migrations, run by scripts/migrate.mjs)
+  # ---- the server: Rust (server/), the API for the admin screens and the shop ----
+  # brings the database up to date (migrations are built into the program), then stops
   migrate:
-    profiles: ["app"]
-    build:
-      context: .
-      target: migrate
-    image: bhuiyaecom-migrate:local
+    build: &api-build
+      context: ./server
+    image: bhuiyaecom-api:local
+    command: ["migrate"]
     restart: "no"
+    logging: *logging
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-shop}
 
-  # ---- observability ----
+  api:
+    <<: *defaults
+    build: *api-build
+    image: bhuiyaecom-api:local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-shop}
+      BIND_ADDR: 0.0.0.0:9000
+      UPLOAD_DIR: /data/uploads
+      # as a browser sees them: everything goes through nginx, the server under /api
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8088/api}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:-http://localhost:8088,http://localhost:3000}
+      STOREFRONT_URL: ${PUBLIC_SITE_URL:-http://localhost:8088}
+      # the server's own Swagger page at /docs ("on" or leave empty); not the same as API_DOCS of the Next.js app
+      API_DOCS: ${SERVER_API_DOCS:-}
+      PUBLISHABLE_KEY: ${PUBLISHABLE_KEY:-pk_local_development}
+    ports:
+      - "127.0.0.1:${API_PORT:-9100}:9000"
+    volumes:
+      - uploads:/data/uploads
+
+  # ---- observability (profile `obs`: `pnpm infra:obs`; off by default, it uses about 800 MB) ----
   # The app sends OpenTelemetry to the collector: traces on to Jaeger, metrics on to Prometheus.
   otel-collector:
     <<: *defaults
+    profiles: ["obs"]
     image: otel/opentelemetry-collector:0.166.0
     command: ["--config=/etc/otelcol/config.yaml"]
     ports:
@@ -127,12 +161,14 @@ services:
 
   jaeger:
     <<: *defaults
+    profiles: ["obs"]
     image: jaegertracing/jaeger:2.23.0
     ports:
       - "127.0.0.1:${JAEGER_PORT:-16690}:16686"
 
   prometheus:
     <<: *defaults
+    profiles: ["obs"]
     image: prom/prometheus:v3.16.0
     command:
       - --config.file=/etc/prometheus/prometheus.yml
@@ -149,6 +185,7 @@ services:
 
   postgres-exporter:
     <<: *defaults
+    profiles: ["obs"]
     image: prometheuscommunity/postgres-exporter:v0.21.1
     environment:
       DATA_SOURCE_NAME: postgresql://${POSTGRES_USER:-shop}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-shop}?sslmode=disable
@@ -158,6 +195,7 @@ services:
 
   redis-exporter:
     <<: *defaults
+    profiles: ["obs"]
     image: oliver006/redis_exporter:v1.99.0
     environment:
       REDIS_ADDR: redis://redis:6379
@@ -167,6 +205,7 @@ services:
 
   nginx-exporter:
     <<: *defaults
+    profiles: ["obs"]
     image: nginx/nginx-prometheus-exporter:1.5.4
     command: ["--nginx.scrape-uri=http://nginx:8081/nginx_status"]
     depends_on:
@@ -175,10 +214,13 @@ services:
 
   grafana:
     <<: *defaults
+    profiles: ["obs"]
     image: grafana/grafana:13.3.2
+    # an empty password would leave Grafana's default admin/admin: refuse to start instead
+    entrypoint: ["sh", "-c", "[ -n \"$$GF_SECURITY_ADMIN_PASSWORD\" ] || { echo 'set GRAFANA_PASSWORD in .env' >&2; exit 1; }; exec /run.sh"]
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?put GRAFANA_PASSWORD in .env, see .env.example}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-}
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
@@ -193,6 +235,7 @@ services:
       - jaeger
 
 volumes:
+  uploads:
   pgdata:
   redisdata:
   promdata:

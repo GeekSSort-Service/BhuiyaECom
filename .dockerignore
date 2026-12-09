@@ -8,3 +8,14 @@ infra
 compose.yaml
 *.md
 .DS_Store
+server
+tests
+e2e
+test-results
+playwright-report
+backups
+.github
+.claude
+scripts
+.mcp.json
+coverage

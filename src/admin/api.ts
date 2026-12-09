@@ -1,4 +1,4 @@
-// Talking to the server. Types come from the server's own description (`sh scripts/api-types.sh`).
+// Talking to the server. Types come from the server's own description (`pnpm server:openapi` rewrites the description).
 import type { components } from "./api-types"
 import { fileNameFrom, saveBlob } from "./logic/download"
 import type { FieldProblem } from "./logic/fields"

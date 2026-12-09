@@ -21,6 +21,12 @@ const config: NextConfig = {
     "@opentelemetry/resources",
     "@opentelemetry/semantic-conventions",
   ],
+  // Without nginx in front (plain `pnpm dev` on :3000) /api/* still reaches the Rust server. Pages and routes of this
+  // app (/api/health, /api/ready, /api/docs) are matched first.
+  async rewrites() {
+    const api = process.env.API_INTERNAL_URL ?? `http://localhost:${process.env.API_PORT ?? "9100"}`
+    return [{ source: "/api/:path*", destination: `${api}/:path*` }]
+  },
   async headers() {
     return [
       {
