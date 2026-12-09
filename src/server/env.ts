@@ -7,9 +7,6 @@ function need(name: string): string {
 }
 
 export const env = {
-  get databaseUrl() {
-    return need("DATABASE_URL")
-  },
   get redisUrl() {
     return need("REDIS_URL")
   },
