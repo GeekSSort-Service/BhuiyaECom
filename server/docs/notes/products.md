@@ -1,0 +1,16 @@
+# Products (wave 4): choices and questions
+
+- Default chosen: a barcode already on another product is refused when a product is added, a size or kind is added, or a barcode is changed. The words name that product ("This barcode is already on "Sample Soap""), under the barcode box (`variants[0].barcode` when adding a product, `barcode` on a size or kind). The check runs inside the same transaction, and two requests with the same code wait for each other, so only one can take it (tested with four at once).
+- Owner to decide: there is still no UNIQUE rule on barcodes in the database, because older data (from the till's "remember this barcode" and older variant edits) may already hold duplicates, and adding the rule would then stop the server from starting. If you want it, a later change can first list the duplicates for you to clear, then add the rule.
+- Default chosen: a removed product's barcode is free again.
+- Default chosen: the expiry month can be given when a product is added (under "More options"). It is stored the same way the Inventory screen stores it, and it counts as "typed by hand" for the batch rules.
+- Default chosen: on a new product the barcode box comes first and has the cursor, so a scanner (keyboard or serial) puts the code there and not into the name. Enter in that box moves the cursor on and does not save. If the address is `#/products/new?barcode=CODE`, the box is filled and the cursor starts in the name.
+- Default chosen: "Save and add another" keeps the categories and the website tick and clears the rest. The cursor goes back to the barcode box for the next pack. Enter in any other box means plain "Add product".
+- Default chosen: after "Add product" the screen opens the new product's edit page with "Product added. Add the details shoppers read (n of 9 missing)". Tapping it scrolls to the page details.
+- Default chosen: the profit line uses the same base as the list's Margin (profit as a share of the price). When the cost is above the price it says by how much.
+- Default chosen: up to 8 photos from this screen, by tapping or by dropping them on the photo area. The server still allows 20, so older products with more are not refused.
+- Default chosen: the quick drawer (`components/quick-product.tsx`, `QuickProduct`) puts the product on the website at once, because the till only finds products that are on the website. It is not yet wired into Counter, Inventory or Purchases: the main agent will do that.
+- Simplified: on a new product, "About this product", the old (crossed-out) price and the expiry are folded under "More options". On a size or kind, the old price and the barcode are folded. "Variant" is now "size or kind", "SKU" is now "code" and "Hidden" is now "Draft" (the list tabs say "Drafts").
+- Owner to decide: brands (collections). They do not exist anywhere yet. Do you want a brand on each product (a list to choose from, shown on the website)? Not built.
+- Owner to decide: the old admin sorted a pasted description into benefits, ingredients and the rest. Not built. Do you want it?
+- Not translated: the words under the barcode box come from the server with the product's name in them, so they stay in English in Bangla mode, like the server's other box messages.

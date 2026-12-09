@@ -1,0 +1,75 @@
+[package]
+name = "geekcommerce"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+# One package, one server binary (monolith). Versions are the ones in CLAUDE.md, pinned exactly.
+[dependencies]
+# Not in CLAUDE.md's list: blog posts are HTML from the editor; this keeps only an allow-list of tags, attributes and
+# link kinds. Parsing HTML by hand is how scripts get through.
+ammonia = "=4.2.5"
+anyhow = "=1.0.105"
+argon2 = "=0.6.0"
+# `multipart`: the website sends review photos as a form with files (spec/01 X6); it adds the `multer` crate.
+axum = { version = "=0.8.9", features = ["multipart"] }
+chrono = { version = "=0.4.45", default-features = false, features = ["clock", "std", "serde"] }
+# Not in CLAUDE.md's list: secure random bytes for session tokens and given-out passwords (argon2 already uses it).
+getrandom = "=0.4.3"
+# Calls to the couriers (CLAUDE.md lists it for outside services). `rustls`: TLS in Rust, no system OpenSSL.
+reqwest = { version = "=0.13.5", default-features = false, features = ["json", "form", "query", "rustls"] }
+# Not in CLAUDE.md's list, already in Cargo.lock (through sqlx): SHA-256 for the courier webhook secret check and the
+# hashed phone Meta asks for. No new crate.
+sha2 = { version = "=0.11.2", default-features = false }
+serde = { version = "=1.0.229", features = ["derive"] }
+# Not in CLAUDE.md's list: the Excel (.xlsx) downloads. Pure Rust, no C library, widely used, no default features.
+# It takes numbers only as f64, so money goes in as text taka plus a whole-number paisa column (see src/sheet.rs).
+rust_xlsxwriter = { version = "=0.104.0", default-features = false }
+# Not in CLAUDE.md's list: money must go out as a JSON number without a float; `raw_value` writes it as text-made digits.
+serde_json = { version = "=1.0.154", features = ["raw_value"] }
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "uuid", "chrono"] }
+thiserror = "=2.0.21"
+tower-http = { version = "=0.7.1", features = ["cors"] }
+# `signal`: to hear the request to stop (it adds the small `signal-hook-registry` crate, from tokio's own family).
+# `io-util`: a video is written to its file as it arrives and read back in pieces; no new crate.
+tokio = { version = "=1.54.1", features = ["fs", "io-util", "macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
+tracing = "=0.1.44"
+# Not in CLAUDE.md's list: `tracing` only records messages, this prints them.
+tracing-subscriber = "=0.3.23"
+utoipa = { version = "=6.0.0", features = ["chrono", "uuid"] }
+uuid = { version = "=1.29.3", features = ["v7", "serde"] }
+validator = { version = "=0.21.0", features = ["derive"] }
+
+[dev-dependencies]
+# the tests open the .xlsx files the reports make (the same zip reader rust_xlsxwriter writes with)
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
+# for the tests' stand-in "distant database"
+tokio = { version = "=1.54.1", features = ["io-util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# CLAUDE.md rules 1 and 8. Tests are exempt (clippy.toml and the top of each file in tests/).
+[lints.clippy]
+as_conversions = "deny"
+# a number whose type is not written down must not silently become a float
+default_numeric_fallback = "deny"
+# the float types are named in clippy.toml
+disallowed_types = "deny"
+expect_used = "deny"
+float_arithmetic = "deny"
+# the other ways of crashing: out-of-range access and the macros that panic
+indexing_slicing = "deny"
+panic = "deny"
+string_slice = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unwrap_used = "deny"
+
+# hashing a password is slow on purpose; unoptimised it makes the tests crawl
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
