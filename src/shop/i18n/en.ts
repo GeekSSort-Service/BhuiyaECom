@@ -38,6 +38,8 @@ export const en = {
   "category.empty": "No products in this category yet.",
   "product.options": "Options",
   "product.trail": "You are here",
+  "product.pictures": "Pictures of {name}",
+  "product.inStock": "In stock",
   "notFound.title": "Page not found",
   "notFound.home": "Back to the shop",
   // home page sections (docs/storefront-design.md, "Home page sections"). The hero, trust and footer wording waits for the

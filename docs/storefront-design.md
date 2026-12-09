@@ -6,42 +6,63 @@ then check at 1568 px. Tokens live in `@theme` in `globals.css`; this file says 
 
 ## Brand idea
 
-**"The garden market, at your door."** Fresh, generous and trustworthy: deep garden greens for trust and freshness, a warm
-saffron for appetite and the moments that matter (search, the bag, deals), white cards so the food is the colour on the page.
+**"The market stall, at your door."** Fresh, generous and trustworthy: a juicy **tangerine** for energy and appetite (the bar,
+the buttons, the moments that matter), a warm **espresso** for weight and trust (words, the search button, the bag, the
+footer), and a **leaf green** used sparingly for freshness and good news. White cards on a warm cream page, so the food is the
+colour. The orange is ours: shwapno is red `#DF0000` and lemon `#FFD814`; we use neither, and no red-and-yellow pairing.
 Premium through restraint: one strong colour per surface, soft depth and rounded shapes, not decoration.
 
-- **Mark:** a grocery bag with a leaf on a saffron rounded square (`src/shop/layout/BrandMark.tsx`, decorative, `aria-hidden`).
-  The wordmark is the shop name in the display face, weight 800. Until the owner supplies a logo (PLAN.md open question 5), this
-  is the logo.
+- **Mark:** a tangerine grocery bag with a green leaf and a cut-out smile on an espresso rounded square; on the dark footer the
+  tile turns tangerine and the bag espresso (`src/shop/layout/BrandMark.tsx`, decorative, `aria-hidden`). The wordmark is the
+  shop name in the display face, weight 800, espresso on the bar. Until the owner supplies a logo (PLAN.md open question 5),
+  this is the logo.
 - **Voice:** short, warm, plain English ("Add to bag", "Sold out", "See all"). Sentence case everywhere; no all-caps headings.
 
 ## Colour
 
-Ratios are WCAG 2.x, measured. Text needs 4.5:1, large text and UI edges 3:1.
+**Decision:** the brand tangerine is a **fill with dark words on it**, not a background for white words. White on an orange
+bright enough to look appetising fails (white on `#F7791F` is 2.72:1); a "burnt" orange that passes with white (about
+`#C2520B`, 4.66:1) looked rusty and dull next to food. So the bar, buttons and selected chips are tangerine with espresso words
+(6.35:1), and orange as words, links and focus rings on light backgrounds is `brand-deep` (7.37:1 on white). Ratios are
+WCAG 2.x, measured with a script (sRGB relative luminance), not estimated. Text needs 4.5:1, large text and UI edges 3:1.
 
-| Token | Hex | Use | Contrast |
+| Token | Hex | Use | Contrast (measured) |
 |---|---|---|---|
-| `brand` | `#0B7A45` | header bar, primary buttons, links, focus ring | white on it 5.41; on white 5.41; on surface 5.04 |
-| `brand-strong` | `#086637` | hover/pressed of brand | white on it 7.08 |
-| `brand-deep` | `#064D2A` | text on tints, "Top seller" badge, bag button | white 9.99; on `brand-tint` 8.98 |
-| `brand-forest` | `#05371F` | footer | white 13.35; `#C9E7D4` 10.1; saffron 7.61 |
-| `brand-tint` | `#E9F6EE` | category button, hovers, selected rows | muted text on it 5.73 |
-| `brand-tint-strong` | `#D3EEDD` | hover edges | `brand` text on it fails (4.39): use `brand-deep` |
-| `accent` (saffron) | `#FFB627` | search button, bag count, "Most picked", focus ring on green | ink on it 9.51; vs `brand` 3.08 (UI only) |
-| `accent-strong` | `#F29D00` | hover of accent | ink on it > 8 |
-| `accent-soft` / `accent-ink` | `#FFF3D6` / `#8A5300` | deal panels / saffron-family text | `accent-ink` on white 6.33, on soft 5.74 |
-| `sale` | `#C4161C` | discounted price, discount flag only | on white 6.04; white on it 6.04 |
-| `sale-soft` | `#FDECEC` | deal backgrounds | sale on it 5.29 |
-| `ink` | `#17201B` | text | 16.68 |
-| `muted` | `#56625B` | secondary text, old price, placeholder | 6.38 on white, 5.95 on surface |
-| `line` | `#E3EAE5` | card and divider lines (decorative) | - |
-| `line-strong` | `#8A968F` | field edges, dashed empty states, "Sold out" pill | 3.07 on white |
-| `surface` | `#F4F8F5` | page background, picture frames | - |
+| `brand` | `#F7791F` | header bar, primary buttons (`.btn`, `.btn-add`, Shop now), selected chips, tile names, bag count, section stroke | ink on it 6.35; on `night` 6.14; never text on white (2.72) |
+| `brand-strong` | `#EB6A12` | hover/press of `brand`, edge of selected chips | ink on it 5.44 |
+| `brand-deep` | `#923B06` | orange words and links, text on tints, focus ring on light, stepper signs | on white 7.37; on `surface` 6.91; on `brand-tint` 6.66; on `brand-tint-strong` 5.87; white on it 7.37 |
+| `brand-edge` | `#D9600D` | 1 px rim of the white search pill on the bar | 3.73 against the white field |
+| `brand-tint` | `#FFF1E6` | category button, hovers, See all, deal panel, quantity stepper, empty-state disc | ink 15.63, muted 5.95 on it |
+| `brand-tint-strong` | `#FFE0C6` | hover of tints, tint edges | `brand-deep` on it 5.87 |
+| `accent` (honey) | `#FFBE3D` | sparingly: "Most picked" badge, hero sun and art | ink on it 10.45; never text |
+| `accent-soft` / `accent-ink` | `#FFF5DB` / `#7A4E00` | category-tile tint 2 | 6.63 |
+| `fresh` (leaf) | `#2E7D32` | sparingly: "New" badge, delivery dot, success | white on it 5.13; on white 5.13 |
+| `fresh-deep` / `fresh-tint` | `#1E5C24` / `#E8F4E4` | "In stock" pill, "Top seller" badge, delivery words, tile tint 3 | 7.08 on the tint; white on deep 8.04 |
+| `leaf` | `#6CC04A` | the mark's leaf, drawings only | never text |
+| `plum` / `plum-tint` | `#86325E` / `#F9EAF1` | category-tile tint 4 | 6.87 |
+| `sale` | `#C40F3A` | discounted now-price, discount flag only | on white 6.04; white on it 6.04; on `surface` 5.66 |
+| `sale-soft` | `#FDECEF` | deal backgrounds | sale on it 5.30 |
+| `ink` (espresso) | `#241811` | text; dark fills on the bar (search button, bag button), wordmark | on white 17.30; on `surface` 16.22 |
+| `muted` | `#6A5A4F` | secondary text, old price, placeholder | on white 6.59; on `surface` 6.18 |
+| `line` | `#EFE4DA` | card and divider lines (decorative) | - |
+| `line-strong` | `#9C8576` | field and pagination edges, option boxes, "Sold out" pill | on white 3.48; on `surface` 3.26 |
+| `surface` | `#FBF7F2` | page background (warm cream), picture frames | - |
+| `night` | `#2A1A12` | footer, bag-tab total, hero panel start | white 16.73; `night-text` 12.89; `brand` 6.14 |
+| `night-text` | `#F1DFCD` | footer text | 12.89 on `night` |
 
-Rules: saffron is never text on white (1.75:1). Red means "money off" and nothing else; it always comes with a struck-out old
-price or a written flag, never colour alone. On the green bar focus rings are saffron, on white they are brand green, on the
-footer saffron. Forced-colours mode: every component edge is a real (possibly transparent) border, so it survives.
-No dark mode yet (`color-scheme: light`); when added, map these tokens, do not add new ones.
+**Sale red vs the orange** (OKLab distance x100, about 10 or more reads as clearly different; colour-blind views simulated with
+Machado 2009): sale vs `brand` 21.5 (protan 24.5, deutan 19.8, tritan 14.1); sale vs `brand-deep` 12.0 (protan 5.7, deutan 6.6,
+tritan 10.9). The red leans crimson and `brand-deep` was darkened so the two also differ in lightness. Still, colour is never
+the only cue: a discount always has a struck-out old price ("Was ..." for screen readers) or a written flag ("K5 OFF").
+
+**Focus rings** (3 px, each 3:1 or more against what is behind it): `brand-deep` on white, cream and tints (6.66 to 7.37);
+espresso on the tangerine bar and around the search pill (6.35); white inside the espresso search button (17.30); white on the
+hero panel (4.66 at its lightest stop); `brand` on the footer (6.14).
+
+Rules: tangerine and honey are never text on white. Red means "money off" and nothing else. Green means fresh, in stock or
+done, sparingly, always with a word. Forced-colours mode: every component edge is a real (possibly transparent) border, so it
+survives; rings become `Highlight`. No dark mode yet (`color-scheme: light`); when added, map these tokens, do not add new
+ones. Shadows are warm (`rgb(52 28 12 / x)`).
 
 ## Type
 
@@ -61,7 +82,7 @@ No dark mode yet (`color-scheme: light`); when added, map these tokens, do not a
 - **Spacing:** 4 px steps (0.25rem); common: 0.5, 0.75, 1, 1.5, 2, 3rem.
 - **Radius:** `sm` 0.5 (rows) · `md` 0.75 (picture frames) · `lg` 1 (cards, empty states) · `xl` 1.25 (panels, sheets) ·
   `pill` (buttons, chips, search, badges).
-- **Shadow:** `card` (rest) · `raised` (hover) · `overlay` (popover panel, drawers). Shadows are green-tinted black, never grey.
+- **Shadow:** `card` (rest) · `raised` (hover) · `overlay` (popover panel, drawers). Shadows are warm brown-black, never grey.
 - **Motion:** `--duration-fast` 120ms (press, colour) · `--duration-base` 180ms (hover lift, panel) · `--ease-out-soft`.
   Animate only `opacity`, `translate`, `scale`, `rotate`. Under `prefers-reduced-motion: reduce` nothing moves; fades stay.
 - **Targets:** every link and button at least 44 px tall on touch (`min-block-size: 2.75rem`). A chip can look smaller (the
@@ -69,20 +90,22 @@ No dark mode yet (`color-scheme: light`); when added, map these tokens, do not a
 
 ## Components (built)
 
-**Header** (`.site-header`, sticky). Green bar, then the white category bar.
+**Header** (`.site-header`, sticky). Tangerine bar, then the white category bar.
 - Phone: row 1 brand + actions slot (bag), row 2 the search full width. The header sticks at `top: -3.125rem`, so the brand
   row scrolls away and search + categories stay (about 104 px). From 48rem: one row, brand | search (centred, max 46rem) |
   actions, and the whole header sticks (about 112 px). `scroll-padding-block-start: 7.5rem` keeps focused items clear of it.
 - Grid areas `brand`, `search`, `actions`: later items (bag, sign-in, delivery-slot chip) go in `actions`, not new rows.
 
-**Search** (`.search-form`, `.search-input`, `.search-submit`). White pill with a soft shadow; the saffron round button sits
-inside its end (44x44 phone, 64x44 desktop). The ring is drawn on the pill (`:has(:focus-visible)`), saffron. Suggestions
+**Search** (`.search-form`, `.search-input`, `.search-submit`). White pill with a `brand-edge` rim and a soft shadow; the espresso
+round button with a white icon sits inside its end (44x44 phone, 64x44 desktop). The ring is drawn on the pill
+(`:has(:focus-visible)`), espresso. Suggestions
 (later) open as a popover anchored under the pill, same panel style as the category panel.
 
 **Category bar** (`.category-bar`, `.category-button`, `.category-chips`). Phone: the tinted "Shop by category" pill, then the
 top-level categories as a sideways-scrolling row of pills (snap, edge fade, no scrollbar). Desktop: the same button with a
-chevron, then the categories as plain text links with a tinted hover. Open state: the button turns solid green, chevron flips.
-`aria-current="page"` on a chip makes it solid green (the shape changes too, not only the colour).
+chevron, then the categories as plain text links with a tinted hover. Open state: the button turns solid tangerine with ink
+words, chevron flips. `aria-current="page"` on a chip makes it solid tangerine and bold (the shape changes too, not only the
+colour).
 
 **Category panel** (`.category-panel`, native `popover="auto"`). Anchored with `anchor()` under the bar, with a fixed-offset
 fallback. Phone: full-width sheet from under the bar to at most the screen bottom, one section per category (bold row with a
@@ -90,7 +113,7 @@ chevron, children as pills). Desktop: rounded panel under the button, up to 4 ba
 fewer than 4 categories), children as a plain list. Light tinted backdrop; fade + 8 px drop in.
 
 **Product card** (`.card`, the card guide). White, radius `lg`, line border, `card` shadow; hover: lift 2 px, `raised`
-shadow, title turns `brand-deep`; press: scale 0.985; keyboard: 3 px green ring on the whole card. Regions in order:
+shadow, title turns `brand-deep`; press: scale 0.985; keyboard: 3 px `brand-deep` ring on the whole card. Regions in order:
 picture (square, white frame, `object-fit: contain`, 6% inset; no picture = tinted frame with the outline bag), then
 `.delivery-line` (optional), title (2 lines kept, clamped), then the content `div` (price, sold-out, `.btn-add`). Corner slots:
 `.discount-flag` top-left, `.badge` top-right. Sold out: picture greyed, a "Sold out" pill in words.
@@ -99,20 +122,22 @@ picture (square, white frame, `object-fit: contain`, 6% inset; no picture = tint
 and struck (and read as "Was ..." to screen readers). "From" in muted small type before a range.
 
 **Slots ready in CSS (to be built by later slices):**
-- `.btn-add`: full-width green pill, "+ Add to bag", 44 px; hover `brand-strong`; press scale 0.97; `:disabled` = surface with
-  muted text. The quantity stepper that replaces it after adding: same pill size, `-` qty `+`, `brand-tint` background.
-- `.bag-button` (+ `.bag-count`, `.bag-total`): in the header `actions` area, deep-green pill with a bag icon, saffron count,
+- `.btn-add`: full-width tangerine pill with ink words, "+ Add to bag", 44 px; hover `brand-strong`; press scale 0.97; `:disabled` = surface with
+  muted text. The quantity stepper (`.qty-stepper`: button, output, button) that replaces it after adding: same pill size, `-` qty `+`,
+  `brand-tint` background, `brand-deep` signs.
+- `.bag-button` (+ `.bag-count`, `.bag-total`): in the header `actions` area, espresso pill with a bag icon, tangerine count,
   total. Announce changes with an `aria-live` region (RULES.md section 5). On a phone also show a sticky bottom bar
-  "View bag - 3 items - K 58.20" (green, 56 px, above the safe area) once the bag is not empty.
-- `.badge` with `data-tone`: default `brand` ("New"), `top` deep green ("Top seller"), `picked` saffron with ink ("Most picked").
-- `.discount-flag`: red pennant hanging from the picture's top edge, two short lines ("K5" / "OFF").
-- `.delivery-line`: small `brand-deep` text with a green dot ("Delivery in 1-2 hours"), only when the server says so.
+  "View bag - 3 items - K 58.20" (espresso, 56 px, above the safe area) once the bag is not empty.
+- `.badge` with `data-tone`: default `fresh` ("New"), `top` `fresh-deep` ("Top seller"), `picked` honey with ink ("Most picked").
+- `.discount-flag`: sale-red pennant hanging from the picture's top edge, two short lines ("K5" / "OFF").
+- `.delivery-line`: small `fresh-deep` text with a green dot ("Delivery in 1-2 hours"), only when the server says so.
 - `.btn`: the general primary button (also used by the error notice).
 
-**Empty and error states** (`.empty`, `.notice`): white, dashed `line-strong` border, centred muted text, a primary button
+**Empty and error states** (`.empty`, `.notice`): white, dashed `line-strong` border, the outline bag on a `brand-tint`
+disc, centred muted text (the error's sentence in ink), a primary button
 when there is an action.
 
-**Footer** (`.site-footer`, `SiteFooter.tsx`). Forest green. Brand mark + name + tagline, then Shop (Home, Search, All
+**Footer** (`.site-footer`, `SiteFooter.tsx`). Espresso `night`, cream `night-text`, tangerine rings. Brand mark + name + tagline, then Shop (Home, Search, All
 categories), Help (Track an order), About (one line); 4 columns from 48rem, 2 on a phone (About full width). Thin base row:
 copyright, a white "Cash on delivery" chip, "Staff sign-in" outlined pill. Links only to `/`, `/search`, `/category`, `/track`,
 `/admin` (a test checks it). Slots for the help-line, e-mail, address, social links and other payment marks are listed in a
@@ -123,38 +148,68 @@ comment in the component: they appear only once the owner gives the real ones.
 Each is a server component with typed props and its own test; each renders nothing when it has no data (the hero shows the
 brand panel instead), so the page never has a hole. The only client code is `ScrollControls.tsx` (buttons for a scroll-snap
 track); without it every row still scrolls by swipe, trackpad and keyboard. CSS: the "home page sections" block in
-`globals.css`. Section heads: title (display 800, sentence case, a short saffron stroke before it) left, "See all" tinted pill
+`globals.css`. Section heads: title (display 800, sentence case, a short tangerine stroke before it) left, "See all" tinted pill
 right (its name is "See all <title>").
 
 1. **Hero** (`Hero`; data: `banners` placement `slide`, optional top `categories`). The carousel guide: a region
    `aria-roledescription="carousel"` named "Highlights", slides labelled "n of N", native scroll-snap, previous/next buttons
    that wrap (hidden under a 40rem-wide carousel: swipe and the dots there), one dot button per slide (the current one is
    longer, not only darker), a polite status "Slide n of N" after the shopper moves it. No autoplay. First picture
-   `fetchpriority="high"`, the others `lazy` + `low`. A slide with a `link` is one link with a saffron CTA pill
+   `fetchpriority="high"`, the others `lazy` + `low`. A slide with a `link` is one link with a tangerine CTA pill
    (`button_label` or "Shop now"). Pictures 3:1 (upload 1500x500); phone 2:1 (upload 800x400) only when `image_mobile` exists,
    a wide picture is never cropped to a phone shape. From 64rem the categories list (7 rows with their drawings) sits left,
-   16rem, and the slides take its height. **No banners:** the brand panel: forest-to-green gradient with faint leaves, eyebrow
-   pill, headline (`titleAs` h2, or h1 when the page has no other title), one line, saffron "Shop now" to `#products`, and a
-   drawn grocery bag (`HeroArt.tsx`). The page must give its product section `id="products"`.
-2. **Category tiles** (`CategoryTiles`; data `{id, name, handle, imageUrl|null}`). Round tiles with a saffron name pill over
+   16rem, and the slides take its height. **No banners:** the brand panel: espresso to burnt-orange gradient (white words
+   4.66:1 or more everywhere) with a tangerine glow and faint leaves, eyebrow
+   pill, headline (`titleAs` h2, or h1 when the page has no other title), one line, tangerine "Shop now" to `#products`, and a
+   drawn grocery bag under a honey sun (`HeroArt.tsx`). The page must give its product section `id="products"`.
+2. **Category tiles** (`CategoryTiles`; data `{id, name, handle, imageUrl|null}`). Round tiles with a tangerine name pill over
    their bottom edge; a sideways row (6.25rem tiles on a phone, 8.25rem from 48rem). No picture (today, always): a drawing picked
    from the name (`glyphs.tsx`: fruit, veg, fish, egg, milk, bread, grain, drink, baby, clean, care, snack) or the first letter,
    on one of four soft tints in turn, with a dashed inner ring so it looks like a stamp, not a missing photo. Tile tints:
-   `brand-tint`, `accent-soft`, `#FDEBE0`/`#8F3D12`, `#EEF5D9`/`#4A5C0C` (drawing colour 4.5:1 or more on its tint).
+   apricot `brand-tint`/`brand-deep` 6.66, butter `accent-soft`/`accent-ink` 6.63, leaf `fresh-tint`/`fresh-deep` 7.08,
+   plum `plum-tint`/`plum` 6.87 (drawing colour 4.5:1 or more on its tint).
 3. **Trust strip** (`TrustStrip` + `trustItems()`; static words in `en.ts`, **owner to approve**). Four white cards (2x2 on a
    phone, a row from 48rem), each a `brand-tint` circle with a line icon, a title and a muted line. No times, numbers or
    guarantees until the owner confirms them.
 4. **Product rails** (`ProductRail`; data `CardData[]`, e.g. a collection). A sideways snap row of `ProductCard`s: 2.2 in view
    on a phone (the cut-off card says "more"), 3.3 / 4.3 / 5 / 6 as the row gets wider (container queries). Round back/more
    buttons over the row edges only when it overflows and the row is 40rem or wider; a press moves a page of whole cards; at an
-   end the button is `aria-disabled` and fades (never `disabled`, which would drop the focus). `variant="deal"`: a saffron
-   (`accent-soft`) panel, optional category link chips (`aria-current="page"` = solid green) and, from 64rem, an optional tall
+   end the button is `aria-disabled` and fades (never `disabled`, which would drop the focus). `variant="deal"`: an apricot
+   (`brand-tint`) panel with a tangerine glow, optional category link chips (`aria-current="page"` = solid tangerine) and, from 64rem, an optional tall
    promo picture beside it (16rem, upload 480x880, words in `alt`). No countdowns: no fake urgency.
 5. **Promo banner** (`PromoBanner`; data: one banner, e.g. placement `strip`/`after_*`). A wide picture, radius `xl`, 4:1
    (upload 1600x400), phone 2:1 with `image_mobile`; lazy; a link when the banner has one; nothing without a picture.
-6. **Bag tab** (`BagFloat`; `{count, totalText, href?}`). From 64rem only: a tab fixed at the right edge, mid-height: green top
-   (bag icon, "3 items"), forest bottom with the total in saffron. Hidden while the bag is empty; not a live region (the header
+6. **Bag tab** (`BagFloat`; `{count, totalText, href?}`). From 64rem only: a tab fixed at the right edge, mid-height: tangerine top
+   with ink words (bag icon, "3 items"), `night` bottom with the total in tangerine (6.14). Hidden while the bag is empty; not a live region (the header
    bag announces). Wired to the bag in the bag slice; phones get the bottom bar instead.
+
+## Catalogue pages (built: `ProductView.tsx`, `Pagination.tsx`, the category, search, not-found and error pages)
+
+**Trail** (`.trail`, the breadcrumbs guide). Plain `brand-deep` links with a drawn chevron between them, the deepest category
+in ink and bold, underlined on hover, 44 px hit areas.
+
+**Product page** (`.product`). Phone: trail, gallery, then the facts. Gallery (`.product-gallery`): one picture fills the width
+(square, white frame, radius `xl`, `contain`); several make a sideways scroll-snap row with the next one peeking in (84%), and
+the row is then a named group ("Pictures of ...") the keyboard can focus and scroll. From 48rem two columns (1.1fr / 1fr):
+every picture in view, the first big and the rest two to a row; the facts (`.product-info`) are a white panel that sticks under
+the header (`top: 8.5rem`) while the pictures scroll. Facts in order: title (h1, the skip target), subtitle (muted), the price
+row (`.product-price`: now-price 2rem/800, red only beside a struck-out old price, then "In stock" as a green pill with a drawn
+tick, or the grey "Sold out" pill), the options (`.options`: boxes with the size bold and its price; a sold-out one dashed and
+muted with its pill; the bag slice turns them into radio buttons in the same boxes), then the description (`pre-line`, 65ch).
+No picture: the outline bag on cream. Sold out: pictures greyed.
+**Slot `.product-buy`** (bag slice): one row after the price row, `.qty-stepper` then `.btn-add` (52 px tall, fills the rest).
+
+**Category page.** Title, then `.subcategories`: white pills with a soft shadow (a sideways row on a phone, wrapping from
+48rem), tinted on hover. Then the grid and the pagination.
+
+**Search page.** Title, `.result-count` (muted, after a tangerine dot), the grid; no query or no result = the empty state.
+
+**Pagination** (`.pagination`). Above a thin rule: "Page 2 of 5" (muted, tabular) centred over the two links on a phone, between
+them from 36rem. "Previous page" is a white outlined pill with a back chevron, "Next page" a tangerine pill with ink words and a
+forward chevron (the way on is the stronger one). Each keeps its column when the other is missing.
+
+**Not found** (`.lost`). Centred: a drawn tangerine bag with a question mark and a green leaf on an apricot disc, the title, and
+"Back to the shop" as the primary button.
 
 ## Checks for every new component
 

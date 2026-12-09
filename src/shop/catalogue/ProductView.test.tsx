@@ -30,6 +30,21 @@ describe("ProductView", () => {
     expect(pictures[1]).toHaveAttribute("loading", "lazy")
   })
 
+  it("names the pictures and lets the keyboard scroll them when there are several (they swipe sideways on a phone)", () => {
+    const { rerender } = render(<ProductView product={detail()} />)
+    const gallery = screen.getByRole("group", { name: "Pictures of Basmati rice" })
+    expect(gallery).toHaveAttribute("tabindex", "0")
+    rerender(<ProductView product={detail({ images: [{ id: "i1", url: "https://x/a.jpg" }] })} />)
+    expect(screen.queryByRole("group", { name: "Pictures of Basmati rice" })).not.toBeInTheDocument()
+  })
+
+  it("says 'In stock' in words when it can be bought, and not when it is sold out", () => {
+    const { rerender } = render(<ProductView product={detail()} />)
+    expect(screen.getByText("In stock")).toBeInTheDocument()
+    rerender(<ProductView product={detail({ soldOut: true })} />)
+    expect(screen.queryByText("In stock")).not.toBeInTheDocument()
+  })
+
   it("keeps the layout when there is no picture", () => {
     const { container } = render(<ProductView product={detail({ images: [] })} />)
     expect(screen.queryByRole("img")).not.toBeInTheDocument()
