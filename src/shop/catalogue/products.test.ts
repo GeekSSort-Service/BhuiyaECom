@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { listProducts } from "./products"
+import { findProduct, listProducts } from "./products"
 
 const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
@@ -42,5 +42,23 @@ describe("listProducts", () => {
   it("fails when the catalogue cannot be read, so the page shows an error and never an empty shop", async () => {
     const fetchImpl = vi.fn().mockImplementation(async () => answer({ message: "An unknown error occurred." }, 500))
     await expect(listProducts({ limit: 24, offset: 0 }, { fetchImpl })).rejects.toMatchObject({ kind: "unavailable" })
+  })
+})
+
+describe("findProduct", () => {
+  beforeEach(() => vi.stubEnv("PUBLISHABLE_KEY", "pk_test"))
+  afterEach(() => vi.unstubAllEnvs())
+  const product = { id: "prod_1", handle: "rice", title: "Rice", thumbnail: null, images: [], variants: [{ id: "v", title: "v", manage_inventory: false, allow_backorder: false, calculated_price: { calculated_amount: 3, original_amount: 3, currency_code: "xyz", calculated_price: { price_list_type: null } } }] }
+
+  it("asks for exactly that handle, encoded, and gives the product's detail", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(answer({ count: 1, products: [{ ...product, handle: "fresh milk&x" }] }))
+    const found = await findProduct("fresh milk&x", { fetchImpl })
+    expect(fetchImpl.mock.calls[0][0]).toContain("handle=fresh%20milk%26x")
+    expect(found).toMatchObject({ handle: "fresh milk&x", title: "Rice" })
+  })
+
+  it("gives null when there is no such product, and ignores a different one the server might send", async () => {
+    expect(await findProduct("nope", { fetchImpl: vi.fn().mockResolvedValue(answer({ count: 0, products: [] })) })).toBeNull()
+    expect(await findProduct("other", { fetchImpl: vi.fn().mockResolvedValue(answer({ count: 1, products: [product] })) })).toBeNull()
   })
 })

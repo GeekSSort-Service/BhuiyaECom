@@ -19,6 +19,9 @@ export type StoreProduct = {
   id: string
   handle: string
   title: string
+  subtitle?: string | null
+  description?: string | null
+  categories?: Array<{ id: string; name: string; handle: string }>
   thumbnail: string | null
   images: Array<{ id: string; url: string }>
   variants: StoreVariant[]

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { buildCategoryTree, listCategories } from "./categories"
+import { buildCategoryTree, findCategory, listCategories } from "./categories"
 import type { StoreCategory } from "./types"
 
 const ref = (id: string, name: string, rank = 0) => ({ id, name, handle: name.toLowerCase().replace(/ /g, "-"), rank })
@@ -36,5 +36,25 @@ describe("listCategories", () => {
   it("fails when the categories cannot be read (the caller decides what to show)", async () => {
     const fetchImpl = vi.fn().mockImplementation(async () => new Response("{}", { status: 503 }))
     await expect(listCategories({ fetchImpl })).rejects.toMatchObject({ kind: "unavailable" })
+  })
+})
+
+describe("findCategory", () => {
+  beforeEach(() => vi.stubEnv("PUBLISHABLE_KEY", "pk_test"))
+  afterEach(() => vi.unstubAllEnvs())
+  const reply = (list: StoreCategory[]) => vi.fn().mockImplementation(async () => new Response(JSON.stringify({ product_categories: list })))
+
+  it("finds a top-level category by its handle, with its children", async () => {
+    const fetchImpl = reply([cat("a", "Food", { category_children: [ref("r", "Rice")] })])
+    expect(await findCategory("food", { fetchImpl })).toEqual({ id: "a", name: "Food", handle: "food", children: [{ id: "r", name: "Rice", handle: "rice" }] })
+  })
+
+  it("finds a child category too (the API lists children inside their parent)", async () => {
+    const fetchImpl = reply([cat("a", "Food", { category_children: [ref("r", "Rice")] })])
+    expect(await findCategory("rice", { fetchImpl })).toEqual({ id: "r", name: "Rice", handle: "rice", children: [] })
+  })
+
+  it("gives null for a handle nobody has", async () => {
+    expect(await findCategory("nope", { fetchImpl: reply([cat("a", "Food")]) })).toBeNull()
   })
 })
