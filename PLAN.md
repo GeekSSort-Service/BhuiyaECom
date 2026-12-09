@@ -1,8 +1,64 @@
 # PLAN.md: BhuiyaECom storefront and backend
 
 Status (2026-12-09): infra, admin copy, migrations, telemetry and API docs are done. The storefront and every real API endpoint
-are still to build. Next step: **M0 + M1** (waiting for the owner's go-ahead). Plan written by an Opus-class planning agent from the
+are still to build. M0 harness is done. Next: the PNG conversion PR0 (docs/png-conversion-plan.md), then M1. Plan written by an Opus-class planning agent from the
 real repo plus a live survey of shwapno.com.
+
+## ARCHITECTURE DECISION (2026-12-09): the backend is the Rust server (supersedes the TypeScript API plan below)
+The owner's intent was to take the whole "admin side" of `rust-shop-plan`: the **Rust server** (axum + sqlx, ~51k lines, 69 test files) plus its React admin.
+It is copied into `server/` (committed files only, no secrets). Consequences:
+- **Process layout:** PostgreSQL <- Rust server `api` (`/admin/*`, `/store/*`) <- nginx -> `/api/*` to Rust, everything else to Next.js (storefront, `/admin` screens).
+  The browser calls `/api/...`; nginx drops the `/api` prefix. Next.js keeps `/api/health`, `/api/ready`, `/api/docs` (Scalar) for itself; without nginx, Next rewrites `/api/*` to the server.
+- **Migrations are owned by the Rust server** (`server/migrations`, built into the binary, `kiri compose run --rm migrate`, `pnpm db:migrate`). The old Node runner and `db/migrations` were removed.
+  New migrations continue at **0037** in `server/migrations`.
+- **Already built in Rust (do not rebuild in TypeScript):** all admin endpoints (~122 paths: orders, products, stock, categories, counter/till, couriers, discounts, reviews,
+  reports...), store endpoints (`/store/products`, `product-categories`, `collections`, `carts` + `line-items` + `complete`, `orders/{id}`, `regions`, `banners`, `popups`,
+  `blog-posts`, `bundles`, `reviews/summary`, `kc/delivery|loyalty|popular|shop-details|stock-alerts|tax|track`, `support-tickets`), idempotent checkout, stock rules, SMS/e-mail/Telegram,
+  couriers (Steadfast, Pathao, CarryBee), Meta ads, backups scripts, CI workflow (done: `.github/workflows/ci.yml` at the repo root).
+  The store wire format is the old Medusa-compatible contract (`server/spec/01-storefront-contract.md`, `server/openapi/store-phase1.yaml`). **Direction (2026-12-09, awaiting the owner's yes): replace it with a lean store API, see `docs/png-conversion-plan.md`, section "The store API".**
+- **Gaps to build (in Rust, test-first, as migrations 0037+ and new routes):** customer accounts with phone OTP, saved addresses, wishlist; delivery zones/areas/slots and the location gate API;
+  brands and "deal" collections with start/end times (countdown); search (tsvector + trigram, suggestions); bilingual (`_bn`) catalogue columns; product badges, unit label, min quantity;
+  bKash/online payments; abandoned-bag SMS.
+- **Next.js role:** storefront (`src/app/(shop)`), admin mount (`src/app/admin`), thin server-side helpers that call the Rust API. Sections "Backend decisions" and the TypeScript-specific
+  parts of the milestones below describe ideas and rules that still apply, but their implementation language is now Rust (`server/src/http`, `server/src/db`, `server/src/domain`).
+- **Milestones, revised:** M0 = test harness for both sides (`cargo test` baseline with the server's tests, Playwright, vitest for Next); M1 = storefront thin slice on the existing `/store` API
+  (browse -> bag -> COD checkout -> order in admin; mostly Next.js work); M2 = (admin catalogue already exists) wire uploads/static through nginx and check every admin screen against the server;
+  M3-M5 storefront shell, category/search, product page (search and bilingual columns need Rust work); M6 location/slots (Rust + Next); M7 accounts/OTP (Rust + Next); M8-M9 as before.
+- The Rust server's own docs: `server/docs/` (design, plans, notes), `server/README.md` (commands), `server/spec/` (behaviour per area).
+
+## Papua New Guinea (owner, 2026-12-09): the project is for PNG, not Bangladesh. Open decisions
+The Rust server and admin were built for Bangladesh. Measured spread (lines): `Dhaka` 181 rust / 171 admin, `BDT|taka` 477 / 207, `paisa` 1750 / 762 (generic minor unit: same as toea),
+couriers 222 / 33, bKash/SSLCommerz/Nagad 119 / 72, `bn` language 75 / 168, `bulksmsbd` 11, phone rules 27 / 12.
+**Answered 2026-12-09:** plan first, convert after; languages = English only. Still open: the rest below.
+Decisions needed (ask the owner before converting; do not guess): (1) currency PGK + toea and time zone Pacific/Port_Moresby: confirm, then make currency/zone settings instead of literals;
+(2) ~~languages~~ answered: English only (the admin's Bangla set is removed or replaced); (3) phone format (+675) and OTP/SMS provider for PNG;
+(4) payments: cash on delivery first, then which PNG card/mobile-money gateway (replaces bKash/SSLCommerz); (5) delivery: own riders or which PNG couriers
+(replaces Steadfast/Pathao/CarryBee) and the address model (province / district / LLG / ward) instead of division/upazila; (6) layout reference: shwapno.com is a Bangladesh site, keep its UI/UX patterns but choose PNG branding, products and photos.
+Two risks found while setting up tests: the admin sign-in screen falls back to the name "GeekCommerce" when the shop name is empty; nginx allows about 10 pages or store calls a second per IP (burst 40, then 429),
+which can block many real customers behind one mobile-carrier address: decide the limits before launch.
+
+## Rendering strategy per page (2026-12-09; from the SSR/SSG/ISR/CSR question, applied to this shop)
+Two questions per page: **is it the same for every visitor?** If yes: how often does it change? If no: does Google need it?
+(SSG = built once at deploy; ISR = static, rebuilt after a time or when told; SSR = fresh HTML per request; CSR = browser fills an empty shell.)
+
+| Page | Same for all? | Changes | Google? | Render | Notes |
+|---|---|---|---|---|---|
+| About, FAQ, delivery info, returns, terms, privacy, contact | yes | rarely | yes | **SSG** | content from `/store/...` pages or files; rebuilt at deploy |
+| Home | yes | deals, banners, popups, countdowns | yes | **ISR** (about 60 s) + on-demand | the countdown ticks in the browser (CSR island), not on the server |
+| Category / brand / collection (base page) | yes | prices, stock, new items | yes | **ISR** + on-demand revalidation | indexable; one URL per category |
+| Category with filters, sort, page > 1 | no (query) | | no | **SSR** (or client), `noindex` + canonical to base | avoids duplicate pages (SEO plan) |
+| Product page | yes | price, stock, reviews | yes | **ISR** + on-demand revalidation when admin edits | a stale page can never charge a stale price: the Rust server prices the bag (RULES 3) |
+| Search results | no (per query) | | **no: `noindex`** (differs from the post, which wants them indexed: thin, endless, duplicate pages hurt a shop) | **SSR** (fast first paint) + CSR suggestions as you type | |
+| Blog / guides | yes | rarely | yes | **ISR** | Rust has blog posts |
+| Delivery coverage by province or area | yes | rarely | yes | **SSG/ISR** | local SEO pages |
+| Bag drawer, location gate | no (per visitor) | | no | **CSR** | state in the browser, prices from the server |
+| Checkout, order confirmation, order tracking | no | | no (`noindex`) | **SSR shell + CSR form**, always fresh | never cached |
+| Account, addresses, order history | no (login) | | no | **CSR** behind sign-in | |
+| `/admin` | no | | no | **CSR** (already: client-only SPA) | |
+
+- **Freshness path:** admin changes a price or stock -> Rust server tells Next.js (a secret-protected revalidate call from the server's outbox/jobs) -> only that product, its category and the home rail are rebuilt. Needs a small Rust job and a Next.js route; not built yet.
+- **Cost:** SSR spends server time on every request (the VPS is one machine); SSG/ISR pages can be served from nginx's cache or a CDN. PNG visitors are far from a Contabo data centre: a CDN with a nearby edge (for example in Australia or Singapore) is worth testing before launch (`app/guides/cdn-caching.md`).
+- **Decision needed before M3:** Next 16 has two models. **Cache Components** (`cacheComponents: true`, `"use cache"`, the default for new apps) or the **previous model** (`export const revalidate`, `generateStaticParams`, `revalidateTag`). We use neither yet (`next.config.ts`). Read `node_modules/next/dist/docs/app/getting-started/caching.md`, `guides/incremental-static-regeneration.md`, `guides/how-revalidation-works.md` and `guides/cdn-caching.md`, build a one-day spike on the product page, then pick one and record it in RULES.md. Do not mix the two.
 
 ## What shwapno.com does (survey, 2026-12-09, desktop)
 - Header: red bar with logo, delivery-slot chip, wide search + yellow button, app badge, Bangla toggle, sign in. Second row: "Shop by
@@ -34,13 +90,13 @@ New migrations (never edit copied ones):
 - **0037_storefront_catalogue**: brands, collections (+ products; kind manual|deal; starts_at/ends_at for countdowns), `name_bn` /
   `title_bn`, `categories.icon`, `products.badges`, `variants.unit_label` + `min_qty`, banner placement `tile` (update `src/admin/screens/Banners.tsx`).
 - **0038_search**: generated `search_doc` tsvector (`simple` config) + GIN; pg_trgm index on title.
-- **0039_customers**: customers (phone UNIQUE, `^01[3-9]\d{8}$`), customer_sessions, addresses, wishlist; `carts.customer_id`, `orders.customer_id`.
+- **0039_customers**: customers (phone UNIQUE, E.164 `^\+[1-9][0-9]{6,14}$` (PNG +675; the old `^01[3-9]\d{8}$` is Bangladesh)), customer_sessions, addresses, wishlist; `carts.customer_id`, `orders.customer_id`.
 - **0040_delivery_areas_slots**: delivery_zones (fee, free_over, min_order, eta), delivery_areas, delivery_slots (+capacity), slot_bookings
   (conditional UPDATE); area/slot on carts and orders; migrate inside/outside Dhaka into two zones.
 - **0041_payments** (later): bKash, `payments` table.
 
 ## Backend decisions
-- **Carts live in PostgreSQL**, not Redis (orders FK to carts; `orders_one_per_cart` + `completed_order_id` give idempotent checkout).
+- (superseded by the Rust decision above; the Rust server already stores carts in PostgreSQL) **Carts live in PostgreSQL**, not Redis (orders FK to carts; `orders_one_per_cart` + `completed_order_id` give idempotent checkout).
   Guest cart = random cookie token, hash stored. On sign-in merge into the customer's cart, quantities capped by stock.
 - Domain code in `src/server/{catalogue,pricing,cart,checkout,orders,auth,delivery,search,uploads}`; server components call it directly;
   client mutations use `src/app/api/store/*` (JSON, `{message, fields[]}` errors). Shared `src/server/http.ts` (zod, errors, rate limit).
@@ -73,9 +129,12 @@ filters in a bottom sheet, sticky Add to Bag on the product page. A11y: `<dialog
 `aria-live` bag updates, 44 px targets. SEO: metadata + hreflang, JSON-LD (Product/Offer BDT, BreadcrumbList, WebSite SearchAction).
 CWV: hero image as LCP (priority), fixed aspect ratios, small islands, optimistic bag updates.
 
-## Milestones (each shippable alone)
-- **M0 Foundations** (~1 day): vitest config, Playwright, zod, argon2, sharp, uuid v7; `src/server/{http,ids,money}.ts`,
-  `src/shop/lib/phone.ts`; `scripts/seed.mjs`; `shop_test` database + `pnpm test:db`. Verify: `pnpm check`, seed on a fresh DB.
+## Milestones (each shippable alone; all built test-first, see RULES.md section 6)
+Each milestone starts by turning its "What done looks like" into failing tests, then makes them pass.
+- **M0 Foundations + test harness** (~1 day, first because TDD needs it; stack in RULES.md section 6: vitest, real PostgreSQL `shop_test`, Testing Library, Playwright + axe-core, Lighthouse CI, k6): vitest config for server tests (node environment, `@/` alias, `server-only` stubbed),
+  `shop_test` database + `pnpm test:db` (migrate, isolate per test), factories/seed helpers, Playwright + `pnpm test:e2e`, zod, argon2, sharp, uuid v7;
+  `src/server/{http,ids,money}.ts`, `src/shop/lib/phone.ts` (each written test-first); retro tests for `/api/health`, `/api/ready` (down cases), `/api/docs` (404 when off),
+  lazy db/redis (no env at import), migration idempotency; `scripts/seed.mjs`. Verify: `pnpm check` green, seed on a fresh DB.
 - **M1 Thin slice**: browse, add to bag, COD checkout, order visible in admin. Storefront basics (home grid, product page,
   AddToBagButton, BagDrawer, /checkout, /order/[id]); store API session/cart/checkout; admin API login/logout/me/settings/orders
   list+one/confirm/cancel; `scripts/create-owner.mjs`. Tests: pricing/totals/phone units; integration on real Postgres (20 parallel
@@ -126,7 +185,7 @@ up to several hundred; `api-types.ts` is 13k generated lines) and stays as is.
 BhuiyanEcom/
   CLAUDE.md  AGENTS.md  PLAN.md  README.md
   compose.yaml  compose.vps.yaml (to add)  Dockerfile  .env.example
-  db/migrations/            0001..0036 copied (never edit) + 0037.. ours
+  server/                   Rust server: src/ tests/ migrations/ (0001..0036 copied, never edit; 0037.. ours) spec/ docs/ openapi/
   docs/openapi/             admin.json (copied) + store.json (ours)
   infra/                    nginx/ otel/ prometheus/ grafana/ postgres/ (postgresql.conf) backup/
   scripts/                  migrate.mjs seed.mjs create-owner.mjs backup.sh restore.sh
@@ -181,7 +240,7 @@ Verified today: the app image and the migrate image build; the app container sta
 1. **HTTPS.** nginx listens on 80 only and is bound to 127.0.0.1. Need a domain, DNS, certificates (nginx + certbot, or Caddy as the front door like the Rust plan), HTTP -> HTTPS redirect, HSTS, HTTP/2, publish 80/443 only.
 2. **`compose.vps.yaml` override:** no published ports for Postgres, Redis, Prometheus, Grafana, Jaeger, collector; only nginx public; `APP_UPSTREAM=app:3000`; `API_DOCS=false`; `restart: unless-stopped` (already set).
 3. **Firewall + SSH:** ufw allow 22/80/443 only, key-only SSH, fail2ban, unattended security upgrades, a swap file. Reach Grafana/Jaeger/Prometheus through an SSH tunnel (or nginx basic auth + HTTPS).
-4. **Backups (none yet).** Nightly `pg_dump -Fc` + the uploads volume, off the VPS (another provider or Contabo object storage), 14-30 day retention, a restore script and a tested restore (the Rust plan's `scripts/backup.sh`/`restore.sh` are a template). Consider WAL archiving later.
+4. **Backups: `pnpm backup` / `pnpm restore` exist (local dump + pictures). Missing: a nightly schedule, a copy off the VPS, a tested restore.** Target: Nightly `pg_dump -Fc` + the uploads volume, off the VPS (another provider or Contabo object storage), 14-30 day retention, a restore script and a tested restore (the Rust plan's `scripts/backup.sh`/`restore.sh` are a template). Consider WAL archiving later.
 5. **Postgres config** for the box (section C.8); `pg_stat_statements`; strong generated passwords (done in local `.env`, regenerate on the server).
 6. **Resource limits** (`mem_limit`/`cpus`) per container so Grafana or Jaeger cannot starve Postgres; Jaeger is in-memory (traces vanish on restart) and unbounded by default: set a max-traces cap and `OTEL_TRACES_SAMPLER=parentbased_traceidratio` with `OTEL_TRACES_SAMPLER_ARG=0.1`; Prometheus retention 15 d is fine.
 7. **Alerting (none).** Add Prometheus/Grafana alerts (app down, `/api/ready` failing, disk > 80%, Postgres connections, 5xx at nginx) to Telegram/email; an external uptime check.
