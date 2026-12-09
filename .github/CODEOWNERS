@@ -1,0 +1,9 @@
+# Who is asked to review changes here. Enforced only on GitHub Team,
+# but it also tells everyone whom to ask.
+*                  @jubayer17
+/docs/             @siraajul
+/.github/          @siraajul
+/mobile/           @siraajul
+/tests/            @siraajul
+# MVP scope
+/src/mvp/          @baizidkhan

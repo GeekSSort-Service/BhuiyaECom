@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# generated files: collapsed in PRs, left out of language stats
+openapi.yaml          linguist-generated=true
+package-lock.json     linguist-generated=true
+*.lock                linguist-generated=true
