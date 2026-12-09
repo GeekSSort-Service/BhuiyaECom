@@ -3,3 +3,242 @@
 @source "../../";
 @source not "../../admin";
 @source not "../admin";
+
+/* Placeholder palette (PLAN.md), not shwapno's red and yellow. Sale red is for prices only. Contrast on white: ink 16:1,
+   muted 5.9:1, brand 5.4:1, sale 4.8:1 (all above the 4.5:1 text minimum). */
+@theme {
+  --color-brand: #0f7a4a;
+  --color-brand-dark: #0a5a37;
+  --color-accent: #f5b400;
+  --color-sale: #d92d20;
+  --color-ink: #1a1d21;
+  --color-muted: #5b6470;
+  --color-line: #e3e6ea;
+  --color-surface: #f6f7f8;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: inherit;
+  }
+  /* one visible focus ring everywhere; it is never removed without a replacement */
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  /* the skip link lands here by script: no ring for a heading nobody tabbed to */
+  h1[tabindex="-1"]:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  /* a skip link is out of sight until the keyboard reaches it */
+  .skip-link {
+    position: absolute;
+    left: 0.5rem;
+    top: -4rem;
+    z-index: 50;
+    padding: 0.75rem 1rem;
+    background: var(--color-brand);
+    color: white;
+    border-radius: 0.5rem;
+  }
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: white;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .site-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 0.5rem 1rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-brand);
+    text-decoration: none;
+  }
+  .site-header nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-header nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem; /* touch target of 44 px */
+    padding-inline: 0.75rem;
+    text-decoration: none;
+  }
+  .site-header nav a:hover {
+    text-decoration: underline;
+  }
+
+  .site-main {
+    flex: 1;
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .page-title {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 1rem;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  /* as many columns as fit, never narrower than 9.5rem: 2 on a phone, 5 or 6 on a wide screen */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  @media (min-width: 48rem) {
+    .product-grid {
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  /* the card guide: the title is the one link and its hit area covers the card; other controls (the add button, later) sit above */
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: white;
+  }
+  .card > img,
+  .card > .media {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+  }
+  .card h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .card a.card-link {
+    text-decoration: none;
+  }
+  .card a.card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .card a.card-link:focus-visible {
+    outline: none; /* drawn on the card instead */
+  }
+  .card:has(a.card-link:focus-visible) {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  .card:has(a.card-link:hover) {
+    border-color: var(--color-brand);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+  }
+  .card a:not(.card-link),
+  .card button {
+    position: relative;
+    z-index: 1;
+  }
+  .card > div {
+    margin-top: auto;
+  }
+  .card p {
+    margin: 0;
+  }
+
+  .price {
+    font-weight: 700;
+    color: var(--color-sale);
+  }
+  .price-from {
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  .price s {
+    font-weight: 400;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .sold-out {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .empty,
+  .notice {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--color-muted);
+  }
+  .notice button {
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    padding-inline: 1.25rem;
+    border-radius: 0.5rem;
+    background: var(--color-brand);
+    color: white;
+    font-weight: 600;
+  }
+}

@@ -7,6 +7,19 @@ export const en = {
   "error.invalid": "Please check your details and try again.",
   "error.unavailable": "The shop is having trouble right now. Please try again in a moment.",
   "bag.added": "Added {name} to your bag",
+  "shop.name": "BhuiyaECom",
+  "nav.skip": "Skip to content",
+  "nav.main": "Main",
+  "nav.home": "Home",
+  "footer.staff": "Staff sign-in",
+  "home.title": "All products",
+  "catalogue.empty": "No products to show yet.",
+  "price.from": "From",
+  "price.was": "Was {price}",
+  "card.soldOut": "Sold out",
+  "error.retry": "Try again",
+  "notFound.title": "Page not found",
+  "notFound.home": "Back to the shop",
 } as const
 
 export type TextKey = keyof typeof en

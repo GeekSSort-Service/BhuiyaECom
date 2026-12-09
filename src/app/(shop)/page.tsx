@@ -1,11 +1,20 @@
-export default function Home() {
+import { connection } from "next/server"
+import { shopperAddress } from "@/shop/api/address"
+import { listProducts } from "@/shop/catalogue/products"
+import { ProductGrid } from "@/shop/catalogue/ProductGrid"
+import { t } from "@/shop/i18n/t"
+import { PageTitle } from "@/shop/layout/PageTitle"
+
+const PAGE_SIZE = 24
+
+// Read at request time (never while `next build` runs: the build has no API), so prices and stock are always the server's.
+export default async function Home() {
+  await connection()
+  const { products } = await listProducts({ limit: PAGE_SIZE, offset: 0 }, { clientIp: await shopperAddress() })
   return (
-    <main className="mx-auto max-w-5xl px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">BhuiyaECom</h1>
-      <p className="mt-3 text-neutral-600">The storefront starts here. Catalogue, cart and checkout are built next.</p>
-      <p className="mt-8 text-sm text-neutral-500">
-        Staff: <a className="underline" href="/admin">open the admin</a>
-      </p>
-    </main>
+    <>
+      <PageTitle>{t("home.title")}</PageTitle>
+      <ProductGrid products={products} label={t("home.title")} />
+    </>
   )
 }

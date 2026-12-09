@@ -1,16 +1,24 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
+import { t } from "@/shop/i18n/t"
+import { SiteFooter } from "@/shop/layout/SiteFooter"
+import { SiteHeader } from "@/shop/layout/SiteHeader"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: { default: "BhuiyaECom", template: "%s · BhuiyaECom" },
+  title: { default: t("shop.name"), template: `%s · ${t("shop.name")}` },
   description: "Online store",
 }
 
+// No cookies or headers are read here: the shell must stay static. Anything that depends on the visitor is a page or an island.
 export default function ShopLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-white text-neutral-900 antialiased">{children}</body>
+      <body>
+        <SiteHeader />
+        <main className="site-main">{children}</main>
+        <SiteFooter />
+      </body>
     </html>
   )
 }

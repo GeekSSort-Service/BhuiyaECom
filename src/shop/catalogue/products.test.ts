@@ -1,0 +1,28 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { listProducts } from "./products"
+
+const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+
+describe("listProducts", () => {
+  beforeEach(() => vi.stubEnv("PUBLISHABLE_KEY", "pk_test"))
+  afterEach(() => vi.unstubAllEnvs())
+
+  it("asks for one page and gives cards and the real total", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      answer({
+        count: 30,
+        products: [{ id: "prod_1", handle: "a", title: "A", thumbnail: null, images: [], variants: [{ id: "v", title: "v", manage_inventory: false, allow_backorder: false, calculated_price: { calculated_amount: 3, original_amount: 3, currency_code: "xyz", calculated_price: { price_list_type: null } } }] }],
+      }),
+    )
+    const page = await listProducts({ limit: 24, offset: 24 }, { fetchImpl })
+    expect(fetchImpl.mock.calls[0][0]).toContain("/store/products?limit=24&offset=24")
+    expect(page.total).toBe(30)
+    expect(page.products).toHaveLength(1)
+    expect(page.products[0]).toMatchObject({ handle: "a", priceMinor: 300 })
+  })
+
+  it("fails when the catalogue cannot be read, so the page shows an error and never an empty shop", async () => {
+    const fetchImpl = vi.fn().mockImplementation(async () => answer({ message: "An unknown error occurred." }, 500))
+    await expect(listProducts({ limit: 24, offset: 0 }, { fetchImpl })).rejects.toMatchObject({ kind: "unavailable" })
+  })
+})
