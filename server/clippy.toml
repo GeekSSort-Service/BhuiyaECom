@@ -1,0 +1,10 @@
+allow-expect-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+allow-unwrap-in-tests = true
+
+# CLAUDE.md rule 1: no floats anywhere. Money is `domain::money::Money`.
+disallowed-types = [
+    { path = "f32", reason = "no floats: money is whole paisa (CLAUDE.md rule 1)" },
+    { path = "f64", reason = "no floats: money is whole paisa (CLAUDE.md rule 1)" },
+]

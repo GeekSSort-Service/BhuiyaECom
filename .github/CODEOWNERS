@@ -1,5 +1,5 @@
-# Who is asked to review changes here. Enforced only on GitHub Team,
-# but it also tells everyone whom to ask. Confirm these with the lead (template defaults).
+# Who is asked to review changes here. This repo is public, so it is enforced once branch protection
+# "require review from Code Owners" is switched on (owner's setting); until then it tells everyone whom to ask. Confirm these with the lead (template defaults).
 *                  @jubayer17
 /docs/             @siraajul
 /.github/          @siraajul

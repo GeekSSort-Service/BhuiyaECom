@@ -1,5 +1,6 @@
 # The shop as a container image. Build with Kiri: `kiri compose --profile app build`
-# Stages: deps -> build -> app (the server), and migrate (brings the database up to date, then exits).
+# The Next.js app. The Rust server (API, migrations) has its own Dockerfile in server/.
+# Stages: deps -> build -> app.
 
 ARG NODE=24.23-bookworm-slim
 
@@ -26,12 +27,3 @@ COPY --from=build --chown=node:node /srv/public ./public
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
-
-# ---- migrate ----
-FROM node:${NODE} AS migrate
-WORKDIR /srv
-RUN npm install --no-save --no-audit --no-fund pg@8.23.1
-COPY scripts/migrate.mjs scripts/migrate.mjs
-COPY db/migrations db/migrations
-USER node
-CMD ["node", "scripts/migrate.mjs"]

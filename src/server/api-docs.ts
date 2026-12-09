@@ -14,8 +14,7 @@ export async function adminSpec(): Promise<string> {
     ...spec.info,
     title: "BhuiyaECom admin API",
     description:
-      "The contract the admin screens (src/admin) call. Endpoints are built milestone by milestone; any path without its own " +
-      "route file answers 501 `{ \"message\": \"Not built yet: ...\" }`.",
+      "The contract the admin screens (src/admin) call. The Rust server (server/) answers every path; nginx sends /api/* to it.",
   }
   spec.servers = [{ url: "/api", description: "this app" }]
   // the tags carry the old server's module paths ("super::admin::orders"): show plain names

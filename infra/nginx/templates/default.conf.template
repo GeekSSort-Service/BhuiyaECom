@@ -1,6 +1,12 @@
 # nginx in front of the Next.js app. This file is a template: the container fills in ${APP_UPSTREAM} when it starts
 # (nginx's own $variables are left alone).
 
+# the Rust server (API for the admin screens and the shop)
+upstream api {
+    server api:9000;
+    keepalive 16;
+}
+
 upstream app {
     server ${APP_UPSTREAM};
     keepalive 32;
@@ -35,8 +41,13 @@ server {
 
     proxy_http_version 1.1;
     proxy_set_header Host $host;
+    # The Rust server counts limits per client address and believes these headers from our own proxy, so nginx must say the
+    # address IT saw and never pass on what a caller sent (a caller could otherwise claim a new address on every request).
+    # Behind a CDN later: keep these three lines and add `set_real_ip_from <the CDN's ranges>; real_ip_header CF-Connecting-IP;`
+    # in this server block. Never set real_ip_header without set_real_ip_from.
     proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header CF-Connecting-IP "";
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;
@@ -46,11 +57,23 @@ server {
     proxy_connect_timeout 5s;
     proxy_read_timeout 60s;
 
-    # the sign-in: a few tries a minute per address
+    # the sign-in: a few tries a minute per address (the server sees /admin/login: the /api prefix is dropped)
     location = /api/admin/login {
         limit_req zone=login burst=5 nodelay;
         limit_req_status 429;
+        proxy_pass http://api/admin/login;
+    }
+
+    # these three /api pages belong to the Next.js app (health, readiness, API docs page)
+    location ~ ^/api/(health|ready|docs)(/|$) {
         proxy_pass http://app;
+    }
+
+    # everything else under /api is the Rust server; the trailing slash drops the /api prefix
+    location /api/ {
+        limit_req zone=general burst=40 nodelay;
+        limit_req_status 429;
+        proxy_pass http://api/;
     }
 
     # built files carry a fingerprint in their names: kept for a year, by browsers and by nginx's proxy

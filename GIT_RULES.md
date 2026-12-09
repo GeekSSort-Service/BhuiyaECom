@@ -14,8 +14,8 @@ Why so strict: GitHub Free does not protect branches on our private repos. Nothi
 | LINEUP | `products` (flow with a `dev` branch; the board is the org's Services board, see TEAM_BOARD.md) |
 | BASE (where feature PRs go) | `dev` |
 | FLOW | `feature -> dev -> staging -> main` (QA signs off before main) |
-| SCOPES | `shop, admin, api, db, cart, checkout, search, auth, delivery, infra, deploy, docs, deps, release` |
-| CHECKS | `pnpm check` (tsc + vitest + next build) |
+| SCOPES | `shop, admin, api, server, db, cart, checkout, search, auth, delivery, infra, deploy, docs, deps, release` |
+| CHECKS | `pnpm check:all` (tsc + vitest + next build + cargo fmt, clippy, tests); add `pnpm test:db` when the database is touched |
 
 If a value is missing, ask the user. Do not guess.
 

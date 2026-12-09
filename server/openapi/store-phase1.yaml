@@ -1,0 +1,1934 @@
+openapi: 3.1.0
+info:
+  title: GeekCommerce storefront API (Phase 1)
+  version: 0.1.0
+  description: |
+    What the existing Next.js storefront calls in Phase 1: browse, cart, cash-on-delivery order, thank-you page.
+    The admin API and /health are not part of this file.
+    Companion notes (Bangla): store-phase1.md.
+
+    Transport rules, for every operation:
+    - Bodies are JSON. Unknown request fields are accepted and ignored. In particular no price, charge or total sent by a client is ever read.
+    - Every non-2xx answer, including an unknown path and a server error, is JSON with a `message` string.
+    - Money is a JSON number in taka with at most two decimals (inside the server it is i64 paisa). Never a string.
+    - `authorization`, `x-medusa-locale` and `x-forwarded-for` may be present and must not make a request fail.
+    - Array query parameters arrive as `name[0]=a&name[1]=b`. Also accept `name=a&name=b` and `name[]=a`.
+    - A GET must be safe to repeat (the storefront retries it once on a dropped connection or 502/503/504).
+    - A catalogue that cannot be read is an error status, never 200 with an empty list.
+    - A cart id is a secret (it gives access to the cart and to its order). Redact it from logs, including URL paths.
+
+    Calls of the old storefront that Phase 1 does not provide answer
+    404 {"type":"not_found","message":"Not available yet"}.
+    Every call and its outcome is listed in section 6 of store-phase1.md.
+
+    `x-who-may-call` states who may call an operation. `x-phase1: stub` marks a fixed empty answer that only keeps a page quiet.
+    `x-unverified` marks behaviour that was not confirmed against a running old system.
+servers:
+  - url: http://localhost:9000
+security:
+  - publishableKey: []
+tags:
+  - name: shop
+  - name: catalogue
+  - name: videos
+    description: |
+      Shoppable videos. There is no separate list of videos: each product carries its own in `videos`.
+      For a row of videos, ask `GET /store/products?has_video=true` and read `products[].videos[].url`,
+      then play that address with a video tag.
+  - name: cart
+  - name: checkout
+  - name: order
+  - name: stub
+
+paths:
+  /static/{file}:
+    get:
+      tags: [videos]
+      operationId: getFile
+      summary: Plays a video (or shows a picture) uploaded to this server.
+      description: |
+        Do not build this address yourself: use the `url` the product gives. A video can be asked for in pieces
+        (`Range`), so it starts at once and can be jumped about in; a video tag does this by itself.
+      x-who-may-call: anyone; no key
+      security: []
+      parameters:
+        - { name: file, in: path, required: true, schema: { type: string }, description: "The last part of a `url`, ending .mp4, .mov, .webm or a picture ending." }
+        - { name: Range, in: header, required: false, schema: { type: string }, description: "Videos only, e.g. bytes=0-999999." }
+      responses:
+        "200":
+          description: The whole file.
+          content:
+            video/mp4: { schema: { type: string, format: binary } }
+            video/quicktime: { schema: { type: string, format: binary } }
+            video/webm: { schema: { type: string, format: binary } }
+            image/*: { schema: { type: string, format: binary } }
+        "206": { description: "The piece of a video that was asked for." }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "416": { description: "The piece asked for is past the end of the video." }
+
+  /store/regions:
+    get:
+      tags: [shop]
+      operationId: listRegions
+      summary: The one region. A failure here breaks every page.
+      x-who-may-call: anyone with the publishable key
+      responses:
+        "200":
+          description: Always at least one region.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [regions, count, offset, limit]
+                properties:
+                  regions: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Region" } }
+                  count: { type: integer }
+                  offset: { type: integer }
+                  limit: { type: integer }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/regions/{id}:
+    get:
+      tags: [shop]
+      operationId: getRegion
+      summary: Used by the home, categories and product pages.
+      x-who-may-call: anyone with the publishable key
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The region.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [region]
+                properties:
+                  region: { $ref: "#/components/schemas/Region" }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/products:
+    get:
+      tags: [catalogue, videos]
+      operationId: listProducts
+      summary: Every product read (lists, one product, search, sitemap), each with its videos.
+      description: |
+        Only published, not deleted products. One response shape for every caller; `fields` is accepted and ignored.
+        Filters combine with AND; several values of one filter combine with OR.
+        `count` is the total number of matches, not the page size: the storefront pages until it reaches it.
+        Default order is newest first, with the id as a tie break so that pages never overlap.
+      x-who-may-call: anyone with the publishable key
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 12, minimum: 1 }, description: "Values above 100 are treated as 100." }
+        - { name: offset, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+        - { name: region_id, in: query, schema: { type: string }, description: "Optional: the sitemap does not send it." }
+        - { name: fields, in: query, schema: { type: string }, description: "Ignored." }
+        - { name: handle, in: query, style: form, explode: true, schema: { type: array, items: { type: string } } }
+        - { name: id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } } }
+        - { name: category_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } } }
+        - { name: has_video, in: query, schema: { type: boolean }, description: "true: only products that have a video (for a row of shoppable videos). Anything else: all products." }
+        - { name: collection_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } }, description: "No collections in Phase 1: any value matches nothing. It must not be ignored." }
+        - { name: tag_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } }, description: "No tags in Phase 1: any value matches nothing. It must not be ignored." }
+        - { name: q, in: query, schema: { type: string }, description: "Case-insensitive substring of title, description, handle or a variant's SKU." }
+        - { name: order, in: query, schema: { type: string, enum: [created_at, -created_at], default: -created_at } }
+      responses:
+        "200":
+          description: A page of products.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [products, count, offset, limit]
+                properties:
+                  products: { type: array, items: { $ref: "#/components/schemas/Product" } }
+                  count: { type: integer, description: "Total matches." }
+                  offset: { type: integer }
+                  limit: { type: integer }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/product-categories:
+    get:
+      tags: [catalogue]
+      operationId: listCategories
+      summary: Active categories, one level of children.
+      x-who-may-call: anyone with the publishable key
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 100, minimum: 1 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+        - { name: handle, in: query, schema: { type: string }, description: "Exact match. No match is an empty list (the page then shows 404)." }
+        - { name: fields, in: query, schema: { type: string }, description: "Ignored." }
+      responses:
+        "200":
+          description: Parents and children, both as list entries, ordered by rank.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [product_categories, count, offset, limit]
+                properties:
+                  product_categories: { type: array, items: { $ref: "#/components/schemas/Category" } }
+                  count: { type: integer }
+                  offset: { type: integer }
+                  limit: { type: integer }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/delivery:
+    get:
+      tags: [shop]
+      operationId: getDelivery
+      summary: The delivery charges that are printed. They must equal what checkout charges.
+      x-who-may-call: anyone with the publishable key
+      responses:
+        "200":
+          description: Current charges from settings, in whole taka.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [delivery]
+                properties:
+                  delivery:
+                    type: object
+                    required: [inside_fee, outside_fee, free_over]
+                    properties:
+                      inside_fee: { type: integer, minimum: 0 }
+                      outside_fee: { type: integer, minimum: 0 }
+                      free_over: { type: integer, minimum: 0, description: "0 = no free delivery. Otherwise delivery is free when the items total is at least this." }
+              example: { delivery: { inside_fee: 60, outside_fee: 120, free_over: 0 } }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/tax:
+    get:
+      tags: [shop]
+      operationId: getTax
+      summary: What the website needs to show prices. The tax country and number stay private.
+      x-who-may-call: anyone with the publishable key
+      responses:
+        "200":
+          description: Tax off gives rate 0. `rate` is a percent, such as 7.5. `included` says the printed prices already hold the tax.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tax]
+                properties:
+                  tax:
+                    type: object
+                    required: [on, name, rate, included]
+                    properties: { "on": { type: boolean }, name: { type: string }, rate: { type: number }, included: { type: boolean } }
+
+  /store/carts:
+    post:
+      tags: [cart]
+      operationId: createCart
+      summary: New cart, optionally with items (all of them or none).
+      x-who-may-call: anyone with the publishable key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [region_id]
+              properties:
+                region_id: { type: string }
+                locale: { type: string, description: "Accepted and ignored." }
+                items:
+                  type: array
+                  maxItems: 50
+                  items: { $ref: "#/components/schemas/LineInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400": { $ref: "#/components/responses/CartRefused" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/carts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/CartId"
+    get:
+      tags: [cart]
+      operationId: getCart
+      summary: Read a cart. Prices and totals are computed now, on the server.
+      description: |
+        A cart expires 7 days after its last change. A cart that became an order is not deleted (its id gives access to the order).
+        404 only when the cart does not exist or has expired. A temporary failure must not be a 404, or the shopper's bag is replaced.
+        A cart that became an order is still returned, with `completed_at` set.
+      x-who-may-call: whoever holds the cart id
+      parameters:
+        - { name: fields, in: query, schema: { type: string }, description: "Ignored." }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+    post:
+      tags: [cart]
+      operationId: updateCart
+      summary: Save delivery details (or the region).
+      description: |
+        `shipping_address.phone` is stored as given and checked when the order is placed.
+        `metadata` is merged. Only kc_note, kc_sms_ok, kc_phone, kc_source (web or app) and kc_attr are kept; other keys are dropped silently.
+        `promo_codes` is the whole set of codes wanted (Medusa): `[]` takes the code off, `["CODE"]` puts it on (trimmed, any case).
+        At most one code per order; the same code twice counts once. An unknown, switched-off or deleted code, or two different
+        codes, is refused with a message containing "invalid" (or "Only one"), and the cart is left unchanged.
+        The discount is worked out by the server every time the cart is read (`discount_total`, `items[].discount_total`).
+      x-who-may-call: whoever holds the cart id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                region_id: { type: string }
+                locale: { type: string }
+                email: { type: string, maxLength: 254, description: "May be <phone>@phone.invalid, which must be accepted." }
+                shipping_address: { $ref: "#/components/schemas/Address" }
+                billing_address: { $ref: "#/components/schemas/Address", description: "Accepted and not stored." }
+                metadata: { $ref: "#/components/schemas/CartMetadata" }
+                promo_codes: { type: array, items: { type: string } }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400":
+          description: Invalid input, completed cart, or a promo code that cannot be used.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                promo: { value: { type: invalid_data, message: "The promotion code SAMPLE is invalid" } }
+                two_codes: { value: { type: invalid_data, message: "Only one promotion code can be used on an order" } }
+                minimum: { value: { type: invalid_data, message: "The promotion code SAMPLE needs items worth at least ৳500" } }
+                completed: { value: { type: invalid_data, message: "Cart is already completed." } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/carts/{id}/line-items:
+    parameters:
+      - $ref: "#/components/parameters/CartId"
+    post:
+      tags: [cart]
+      operationId: addLine
+      summary: Add a variant. The same variant again raises that line's quantity.
+      description: |
+        Refused when the new quantity is more than the stock that is free, more than 100, or would make a 51st line.
+        Adding does not hold stock. A prescription medicine (product `metadata.kc_restricted`) is refused with 400
+        `{type: not_allowed, message: "This medicine cannot be ordered online. Please call or message the shop."}`; so
+        is a new cart with one among its `items`.
+      x-who-may-call: whoever holds the cart id
+      parameters:
+        - { name: fields, in: query, schema: { type: string }, description: "Ignored. The full cart is always returned." }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LineInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400": { $ref: "#/components/responses/CartRefused" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/carts/{id}/line-items/{line_id}:
+    parameters:
+      - $ref: "#/components/parameters/CartId"
+      - { name: line_id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [cart]
+      operationId: updateLine
+      summary: Set a line's quantity. 0 removes the line (a bundle's line takes its whole bundle out; any other quantity on it is refused).
+      x-who-may-call: whoever holds the cart id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 0, maximum: 100 }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400": { $ref: "#/components/responses/CartRefused" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+    delete:
+      tags: [cart]
+      operationId: deleteLine
+      summary: Remove a line. A bundle's line takes its whole bundle out.
+      x-who-may-call: whoever holds the cart id
+      responses:
+        "200":
+          description: Removed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, object, deleted, parent]
+                properties:
+                  id: { type: string }
+                  object: { type: string, const: line-item }
+                  deleted: { type: boolean }
+                  parent: { $ref: "#/components/schemas/Cart" }
+        "400": { $ref: "#/components/responses/CartRefused" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/shipping-options:
+    get:
+      tags: [checkout]
+      operationId: listShippingOptions
+      summary: The two delivery choices, priced for this cart now.
+      description: |
+        The storefront finds them by the words "inside" and "outside" in `name`. Inside means the district is exactly "Dhaka City".
+        `amount` is 0 when the free-delivery rule applies to this cart.
+      x-who-may-call: whoever holds the cart id
+      parameters:
+        - { name: cart_id, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Both options.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [shipping_options, count, offset, limit]
+                properties:
+                  shipping_options: { type: array, items: { $ref: "#/components/schemas/ShippingOption" } }
+                  count: { type: integer }
+                  offset: { type: integer }
+                  limit: { type: integer }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/carts/{id}/shipping-methods:
+    parameters:
+      - $ref: "#/components/parameters/CartId"
+    post:
+      tags: [checkout]
+      operationId: setShippingMethod
+      summary: Choose a delivery option (replaces the earlier one).
+      description: |
+        The storefront calls this as soon as a district is picked, before the address is saved, so the option is NOT compared
+        with a saved district here. It is compared when the order is placed.
+      x-who-may-call: whoever holds the cart id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [option_id]
+              properties:
+                option_id: { type: string, enum: [so_inside_dhaka, so_outside_dhaka] }
+      responses:
+        "200": { $ref: "#/components/responses/Cart" }
+        "400": { $ref: "#/components/responses/CartRefused" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/payment-providers:
+    get:
+      tags: [checkout]
+      operationId: listPaymentProviders
+      summary: Cash on delivery only.
+      x-who-may-call: anyone with the publishable key
+      parameters:
+        - { name: region_id, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: One provider.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [payment_providers, count, offset, limit]
+                properties:
+                  payment_providers:
+                    type: array
+                    items:
+                      type: object
+                      required: [id]
+                      properties:
+                        id: { type: string, const: pp_system_default }
+                  count: { type: integer }
+                  offset: { type: integer }
+                  limit: { type: integer }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/payment-collections:
+    post:
+      tags: [checkout]
+      operationId: createPaymentCollection
+      summary: A step the storefront takes before every order. Stores nothing in Phase 1.
+      description: The same cart always gets the same collection id. That id does not contain the cart id.
+      x-who-may-call: whoever holds the cart id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cart_id]
+              properties:
+                cart_id: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/PaymentCollection" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/payment-collections/{id}/payment-sessions:
+    post:
+      tags: [checkout]
+      operationId: createPaymentSession
+      summary: Choose the payment method. Only cash on delivery is accepted.
+      x-who-may-call: whoever holds the collection id (given only to the cart's holder)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider_id]
+              properties:
+                provider_id: { type: string, const: pp_system_default }
+      responses:
+        "200": { $ref: "#/components/responses/PaymentCollection" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/carts/{id}/complete:
+    parameters:
+      - $ref: "#/components/parameters/CartId"
+    post:
+      tags: [checkout]
+      operationId: completeCart
+      summary: Place the order (cash on delivery).
+      description: |
+        One database transaction: order, items, stock reservation, history, outbox, cart marked completed.
+        Idempotent per cart: a cart that already is an order answers 200 with that same order, also for two requests at the same moment.
+        No request body and no Idempotency-Key header (the storefront sends neither).
+
+        Requires: at least one item, every item still on sale and in stock; shipping_address with first_name, address_1, city
+        and a valid mobile number; a delivery option that matches the district.
+        A promotion code on the cart is checked again: if the owner switched it off or deleted it since, it ended, its uses
+        ran out, or the items no longer reach its minimum, the order is refused
+        once, the code is taken off the cart (the cart then shows the new total), and the next press places the order without it.
+
+        The storefront never retries this call by itself.
+      x-who-may-call: whoever holds the cart id
+      responses:
+        "200":
+          description: The order. (Phase 1 reports every refusal as a non-2xx, so `type` is always "order".)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [type, order]
+                properties:
+                  type: { type: string, const: order }
+                  order: { $ref: "#/components/schemas/Order" }
+        "400":
+          description: Refused. Nothing was created and no stock is held. The message is shown to the shopper as it is.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                phone: { value: { type: invalid_data, message: "A valid Bangladeshi mobile number (01XXXXXXXXX) is needed to place an order" } }
+                stock: { value: { type: not_allowed, message: "Some variant does not have the required inventory" } }
+                address: { value: { type: invalid_data, message: "Please give your name, address and district" } }
+                delivery: { value: { type: invalid_data, message: "Please choose the delivery option for your district" } }
+                empty: { value: { type: invalid_data, message: "Your bag is empty" } }
+                gone: { value: { type: invalid_data, message: "An item in your bag is no longer available" } }
+                code: { value: { type: invalid_data, message: "The promotion code SAMPLE is invalid now; the total of your bag has changed" } }
+                code_minimum: { value: { type: invalid_data, message: "The promotion code SAMPLE needs items worth at least ৳500; the total of your bag has changed" } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/orders/{id}:
+    get:
+      tags: [order]
+      operationId: getOrder
+      summary: The thank-you page.
+      description: |
+        Allowed only when `x-kc-order-cart` is the id of the cart this order came from. A missing or wrong header, and an
+        unknown order, give the same 404, so order ids cannot be probed. Answer with `Cache-Control: private, no-store`.
+      x-who-may-call: whoever holds the order's cart id
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, pattern: "^order_\\w+$" } }
+        - { name: x-kc-order-cart, in: header, schema: { type: string }, description: "Without it the answer is 404." }
+        - { name: fields, in: query, schema: { type: string }, description: "Ignored." }
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [order]
+                properties:
+                  order: { $ref: "#/components/schemas/Order" }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        "404":
+          description: Unknown order or no access.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { type: not_found, message: "Order not found" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/track:
+    post:
+      tags: [order]
+      operationId: trackOrder
+      x-who-may-call: anyone with the publishable key who knows the order's number and phone; 20 tries per address in 10 minutes
+      summary: Guest order tracking (spec/02 E14, spec/01 X1).
+      description: |
+        `phone` in any Bangladeshi form (+88, 88, spaces, dashes, Bangla digits); `order` as a number or text (`#123`:
+        only its digits count). A wrong phone and an unknown number give the same 404, so neither can be probed. The
+        answer never carries the phone or the street address; `name` is the first name and `city` the district. A
+        test parcel (booked while the courier was not connected) shows no tracking code. A returned parcel shows step
+        3 done and step 4 not done, with `cancelled: false`. Answered with `Cache-Control: private, no-store`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone: { type: string }
+                order: { oneOf: [{ type: integer }, { type: string }] }
+            example: { phone: "01712-345678", order: "#1024" }
+      responses:
+        "200":
+          description: The order's steps.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [order]
+                properties:
+                  order:
+                    type: object
+                    required: [display_id, name, city, total, currency_code, cancelled, steps, courier, items]
+                    properties:
+                      display_id: { type: integer }
+                      name: { type: string }
+                      city: { type: string }
+                      total: { type: number, description: Taka. }
+                      currency_code: { type: string, const: bdt }
+                      cancelled: { type: boolean }
+                      steps:
+                        type: array
+                        minItems: 4
+                        maxItems: 4
+                        items:
+                          type: object
+                          required: [key, label, at, done]
+                          properties:
+                            key: { type: string, enum: [placed, confirmed, shipped, delivered] }
+                            label: { type: string, description: "Order placed, Confirmed, With <courier> or Handed to courier, Delivered" }
+                            at: { type: [string, "null"], format: date-time }
+                            done: { type: boolean }
+                      courier:
+                        type: [object, "null"]
+                        required: [name, tracking_code, tracking_url, status]
+                        properties:
+                          name: { type: string }
+                          tracking_code: { type: [string, "null"] }
+                          tracking_url: { type: [string, "null"] }
+                          status: { type: string, description: "The courier's last word, else the order's status." }
+                      items:
+                        type: array
+                        items: { type: object, required: [title, quantity, thumbnail], properties: { title: { type: string }, quantity: { type: integer }, thumbnail: { type: [string, "null"] } } }
+        "400":
+          description: Phone or number missing or not valid, or a wrong publishable key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { type: invalid_data, message: "Enter your mobile number and order number" }
+        "404":
+          description: No such order with that phone.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { type: not_found, message: "No order found with that phone and order number" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  # ---- stubs: fixed empty answers ----
+  /store/collections:
+    get:
+      tags: [stub]
+      operationId: listCollections
+      x-phase1: stub
+      x-who-may-call: anyone with the publishable key
+      summary: No collections (brands) in Phase 1.
+      responses:
+        "200":
+          description: Empty.
+          content:
+            application/json:
+              schema: { type: object, required: [collections, count, offset, limit], properties: { collections: { type: array, maxItems: 0 }, count: { type: integer }, offset: { type: integer }, limit: { type: integer } } }
+              example: { collections: [], count: 0, offset: 0, limit: 100 }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+
+  /store/product-tags:
+    get:
+      tags: [stub]
+      operationId: listProductTags
+      x-phase1: stub
+      x-who-may-call: anyone with the publishable key
+      summary: No tags in Phase 1.
+      responses:
+        "200":
+          description: Empty.
+          content:
+            application/json:
+              schema: { type: object, required: [product_tags, count, offset, limit], properties: { product_tags: { type: array, maxItems: 0 }, count: { type: integer }, offset: { type: integer }, limit: { type: integer } } }
+              example: { product_tags: [], count: 0, offset: 0, limit: 50 }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+
+  /store/kc/shop-details:
+    get:
+      tags: [shop]
+      operationId: getShopDetails
+      x-who-may-call: anyone with the publishable key
+      summary: The shop's contact details for the contact page and footer, set by the owner in Settings.
+      responses:
+        "200":
+          description: Every key, always. "" = not set, so the storefront shows its built-in wording. Links always start https://.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [shop_details]
+                properties:
+                  shop_details:
+                    type: object
+                    required: [phone, alt_phone, whatsapp, email, address, area_en, area_bn, map_url, hours_en, hours_bn, facebook, instagram, youtube, tiktok, tagline_en, tagline_bn, about_en, about_bn]
+                    properties: { phone: { type: string }, alt_phone: { type: string }, whatsapp: { type: string }, email: { type: string }, address: { type: string }, area_en: { type: string }, area_bn: { type: string }, map_url: { type: string }, hours_en: { type: string }, hours_bn: { type: string }, facebook: { type: string }, instagram: { type: string }, youtube: { type: string }, tiktok: { type: string }, tagline_en: { type: string }, tagline_bn: { type: string }, about_en: { type: string }, about_bn: { type: string } }
+              example: { shop_details: { phone: "01700-000000", whatsapp: "", facebook: "https://facebook.com/sample", hours_en: "10 am to 8 pm" } }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/display:
+    get:
+      tags: [shop]
+      operationId: getDisplay
+      x-who-may-call: anyone with the publishable key
+      summary: The shop window, set by the owner in Settings → Website words.
+      responses:
+        "200":
+          description: >-
+            `discount_pill` is true only when the owner switched the "% off" sticker on. `hero_image` is the first slide
+            of the home banner as a full address, "" when the owner chose none (the storefront keeps its own).
+          content:
+            application/json:
+              schema: { type: object, required: [display], properties: { display: { type: object, required: [discount_pill, hero_image], properties: { discount_pill: { type: boolean }, hero_image: { type: string } } } } }
+              example: { display: { discount_pill: true, hero_image: "https://api.shop.test/static/0123456789abcdef0123456789abcdef.jpg" } }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/product-page:
+    get:
+      tags: [shop]
+      operationId: getProductPageSettings
+      x-who-may-call: anyone with the publishable key
+      summary: The owner's words on every product page, set in Settings → Website words.
+      description: >-
+        Always complete. Every text is `{en, bn}`; "" = the storefront's built-in wording. A block with `on: false` is
+        left out of the page. `strip.lines` has exactly 3. `compare.rows` (at most 6) is empty when the owner kept the
+        standard rows. `packs.options` is 1 to 5 whole numbers from 1 to 10, sorted, [1, 2, 3] by default. The
+        storefront fills in {dhaka}, {request_days}, {return_days} and {hours}.
+      responses:
+        "200":
+          description: The words.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [product_page]
+                properties:
+                  product_page:
+                    type: object
+                    required: [strip, compare, help, packs]
+                    properties:
+                      strip: { type: object, required: [on, lines], properties: { on: { type: boolean }, lines: { type: array, minItems: 3, maxItems: 3, items: { $ref: "#/components/schemas/WordsPair" } } } }
+                      compare: { type: object, required: [on, title, rows], properties: { on: { type: boolean }, title: { $ref: "#/components/schemas/WordsPair" }, rows: { type: array, maxItems: 6, items: { type: object, required: [q, us, them], properties: { q: { $ref: "#/components/schemas/WordsPair" }, us: { $ref: "#/components/schemas/WordsPair" }, them: { $ref: "#/components/schemas/WordsPair" } } } } } }
+                      help: { type: object, required: [on, title, text], properties: { on: { type: boolean }, title: { $ref: "#/components/schemas/WordsPair" }, text: { $ref: "#/components/schemas/WordsPair" } } }
+                      packs: { type: object, required: [on, options], properties: { on: { type: boolean }, options: { type: array, minItems: 1, maxItems: 5, items: { type: integer, minimum: 1, maximum: 10 } } } }
+              example: { product_page: { strip: { on: true, lines: [{ en: "Delivery in {dhaka}", bn: "" }, { en: "", bn: "" }, { en: "", bn: "" }] }, compare: { on: true, title: { en: "", bn: "" }, rows: [] }, help: { on: false, title: { en: "", bn: "" }, text: { en: "", bn: "" } }, packs: { on: true, options: [1, 2, 3] } } }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/banners:
+    get:
+      tags: [shop]
+      operationId: listBanners
+      x-who-may-call: anyone with the publishable key
+      summary: The banners showing now, set by the owner on the Banners screen.
+      description: >-
+        Live = switched on, and now is inside its start and stop (both counted; no date = no limit). At most 100, lower
+        rank first, then newest. `placement` is one of after_hero, after_best_sellers, after_why, after_categories,
+        after_reviews, after_trending, after_shelves, after_order_story, after_new_arrivals, after_faq, after_blog, strip,
+        deals, brands, offers, concerns, app, pill, slide. No cache header.
+      responses:
+        "200":
+          description: Pictures are full addresses; a pill (menu words) has `image` "".
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [banners]
+                properties:
+                  banners:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, image, image_mobile, link, placement, button_label]
+                      properties:
+                        id: { type: string }
+                        title: { type: string }
+                        image: { type: string }
+                        image_mobile: { type: [string, "null"] }
+                        link: { type: [string, "null"], description: "/categories/x, /products/x, /store or https://..." }
+                        placement: { type: string }
+                        button_label: { type: [string, "null"], description: "only for a slide; null = the storefront's own words" }
+              example: { banners: [{ id: "0193a1b2-0000-7000-8000-000000000001", title: "Winter sale", image: "https://api.example.test/static/0192f0c6a1b27c3d8e4f5a6b7c8d9e0f.jpg", image_mobile: null, link: "/categories/winter", placement: "slide", button_label: "See the sale" }] }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/popups:
+    get:
+      tags: [shop]
+      operationId: listPopups
+      x-who-may-call: anyone with the publishable key
+      summary: The popups showing now, set by the owner on the Popups screen. The storefront picks which to show.
+      description: >-
+        Live = switched on, and now is inside its start and stop (both counted). At most 50, newest first. `code` is
+        shown only. No cache header.
+      responses:
+        "200":
+          description: Every key is always there.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [popups]
+                properties:
+                  popups:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, trigger, delay_seconds, pages, frequency_days, headline, body, image, code, cta_label, cta_url, theme, style]
+                      properties:
+                        id: { type: string }
+                        trigger: { type: string, enum: [delay, exit_intent, after_order] }
+                        delay_seconds: { type: integer, minimum: 0, maximum: 600 }
+                        pages: { type: array, minItems: 1, items: { type: string, enum: [all, home, product, category, blog] } }
+                        frequency_days: { type: integer, minimum: 0, maximum: 365, description: "0 = every visit" }
+                        headline: { type: string }
+                        body: { type: [string, "null"] }
+                        image: { type: [string, "null"], description: a full address }
+                        code: { type: [string, "null"] }
+                        cta_label: { type: [string, "null"] }
+                        cta_url: { type: [string, "null"] }
+                        theme: { type: string, enum: [green, lime, ink, white] }
+                        style:
+                          type: object
+                          required: [picture, align, button]
+                          properties:
+                            picture: { type: string, enum: [top, side] }
+                            align: { type: string, enum: [left, center] }
+                            button: { type: string, enum: [filled, outline] }
+              example: { popups: [{ id: "0193a1b2-0000-7000-8000-000000000002", trigger: delay, delay_seconds: 6, pages: [all], frequency_days: 7, headline: "10% off your first order", body: null, image: null, code: "WELCOME10", cta_label: "Shop now", cta_url: "/store", theme: green, style: { picture: top, align: left, button: filled } }] }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/popular:
+    get:
+      tags: [stub]
+      operationId: listPopular
+      x-phase1: stub
+      x-who-may-call: anyone with the publishable key
+      summary: No sales ranking yet.
+      responses:
+        "200":
+          description: Empty.
+          content:
+            application/json:
+              schema: { type: object, required: [product_ids], properties: { product_ids: { type: array, maxItems: 0 } } }
+              example: { product_ids: [] }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+
+  /store/kc/products/{id}/together:
+    get:
+      tags: [stub]
+      operationId: listBoughtTogether
+      x-phase1: stub
+      x-who-may-call: anyone with the publishable key
+      summary: Nothing bought together yet.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Empty.
+          content:
+            application/json:
+              schema: { type: object, required: [product_ids, sold], properties: { product_ids: { type: array, maxItems: 0 }, sold: { type: integer } } }
+              example: { product_ids: [], sold: 0 }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+
+  /store/bundles:
+    get:
+      tags: [shop]
+      operationId: listBundles
+      x-who-may-call: anyone with the publishable key
+      summary: The bundles on offer now (spec/01 S11, spec/04 4.12).
+      description: |
+        Live bundles (switched on, inside their dates), smallest rank first, then newest. Left out: a bundle with a
+        product removed or unpublished, one with a medicine not sold online (`restricted`), one that saves nothing
+        against its products' regular prices, and one that an automatic sale makes no cheaper than buying the products
+        one by one. Prices are worked out now from the regular prices (a sale does not lower a bundle further):
+        `bundle_unit_price` is each piece's share of the bundle price, and the pieces add up to `bundle_total`.
+        An unknown `region_id` gives an empty list; `product_id` keeps bundles with that product; `handle` one bundle.
+      parameters:
+        - { name: region_id, in: query, schema: { type: string } }
+        - { name: product_id, in: query, schema: { type: string } }
+        - { name: handle, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: The list.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [bundles]
+                properties:
+                  bundles:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, handle, description, image, badge, theme, discount_type, discount_value, lines, original_total, bundle_total, saving, saving_percent, available]
+                      properties:
+                        id: { type: string, pattern: "^bnd_[0-9a-f]{32}$" }
+                        title: { type: string }
+                        handle: { type: string }
+                        description: { type: [string, "null"] }
+                        image: { type: [string, "null"] }
+                        badge: { type: [string, "null"] }
+                        theme: { type: string, enum: [green, lime, rose, sky, sun, cobalt, ink] }
+                        discount_type: { type: string, enum: [percent, fixed_price] }
+                        discount_value: { type: number, description: "A whole percent, or the bundle's price in taka." }
+                        lines:
+                          type: array
+                          items:
+                            type: object
+                            required: [product_id, variant_id, quantity, title, variant_title, handle, thumbnail, unit_price, bundle_unit_price, in_stock]
+                            properties:
+                              product_id: { type: string }
+                              variant_id: { type: string }
+                              quantity: { type: integer, minimum: 1, maximum: 20 }
+                              title: { type: string }
+                              variant_title: { type: string }
+                              handle: { type: string }
+                              thumbnail: { type: [string, "null"] }
+                              unit_price: { $ref: "#/components/schemas/Money" }
+                              bundle_unit_price: { $ref: "#/components/schemas/Money" }
+                              in_stock: { type: boolean }
+                        original_total: { $ref: "#/components/schemas/Money" }
+                        bundle_total: { $ref: "#/components/schemas/Money" }
+                        saving: { $ref: "#/components/schemas/Money" }
+                        saving_percent: { type: integer }
+                        available: { type: boolean, description: "Every product has enough for one bundle now." }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+
+  /store/bundles/{id}/add:
+    post:
+      tags: [cart]
+      operationId: addBundle
+      x-who-may-call: anyone with the publishable key who holds the cart id; 30 per address in a minute
+      summary: Puts one bundle in the bag as a new group of lines (spec/01 X10).
+      description: |
+        Each add is a new group: adding the same bundle twice puts it in the bag twice. The lines carry
+        `metadata.kc_bundle_id`, `kc_bundle_title` and `kc_bundle_group`, their bundle `unit_price` and the regular
+        price as `compare_at_unit_price`. A bundle line's quantity cannot be changed alone (400 not_allowed); quantity
+        0 or deleting one line takes the whole group out. The price is worked out again whenever the bag is read; if the
+        bundle is switched off, changed or can no longer be sold before the order, its lines show as unavailable and
+        completing the bag answers 400 once, after taking the bundle out.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { cart_id: { type: string } } }
+      responses:
+        "200":
+          description: Added.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, group, bundle_total]
+                properties:
+                  ok: { type: boolean, const: true }
+                  group: { type: string }
+                  bundle_total: { $ref: "#/components/schemas/Money" }
+        "400": { description: "No cart_id; an item out of stock (\"Sorry, an item in this bundle is out of stock\"); a medicine not sold online (type not_allowed).", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: "\"Cart not found\" (also a completed cart), or \"This bundle is no longer available\".", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { $ref: "#/components/responses/TooMany" }
+
+  /store/reviews:
+    get:
+      tags: [shop]
+      operationId: listReviews
+      x-who-may-call: anyone with the publishable key
+      summary: A product's published reviews, its stars and its customers' pictures (spec/01 S12).
+      description: |
+        Only reviews the owner published. `limit` default 10, at most 50. `sort`: recent (default), helpful, high, low.
+        `rating` 1-5 filters the list; `with_photos=true` keeps reviews with a picture. `summary` and `photos` are of
+        the whole product, whatever the filter: `average` is rounded to one decimal; `photos` lists up to 24 pictures from
+        the newest 200 reviews. The phone a review came from is never shown. An id that is not a product gives an empty answer.
+      parameters:
+        - { name: product_id, in: query, required: true, schema: { type: string } }
+        - { name: rating, in: query, schema: { type: integer, minimum: 1, maximum: 5 } }
+        - { name: with_photos, in: query, schema: { type: string, enum: ["true"] } }
+        - { name: sort, in: query, schema: { type: string, enum: [recent, helpful, high, low] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reviews, count, summary, photos]
+                properties:
+                  reviews: { type: array, items: { $ref: "#/components/schemas/Review" } }
+                  count: { type: integer, description: How many match the filters. }
+                  summary:
+                    type: object
+                    required: [average, count, histogram, photos]
+                    properties:
+                      average: { type: number }
+                      count: { type: integer }
+                      histogram: { type: object, required: ["1", "2", "3", "4", "5"], additionalProperties: { type: integer } }
+                      photos: { type: integer, description: Reviews with at least one picture. }
+                  photos:
+                    type: array
+                    maxItems: 24
+                    items: { type: object, required: [url, review_id, rating, name], properties: { url: { type: string }, review_id: { type: string }, rating: { type: integer }, name: { type: string } } }
+              example: { reviews: [], count: 0, summary: { average: 0, count: 0, histogram: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 }, photos: 0 }, photos: [] }
+        "400":
+          description: No product_id, a wrong rating or a wrong publishable key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { type: invalid_data, message: "product_id is required" }
+    post:
+      tags: [shop]
+      operationId: writeReview
+      x-who-may-call: anyone with the publishable key; 5 per address in 10 minutes
+      summary: A shopper's review (spec/01 X7). It waits for the owner, so `published` is false.
+      description: |
+        One review per phone and product. The same review sent again answers 200 with the first one; a different one
+        from that phone is refused. `rating` may be a number or text. `images` are kept only when they are pictures
+        uploaded to this server (`<server>/static/...`, from `POST /store/reviews/uploads`); others are dropped.
+        No review is marked verified: the website has no signed-in customers to prove a purchase.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id, name, phone, rating, body]
+              properties:
+                product_id: { type: string }
+                name: { type: string, minLength: 2, maxLength: 60 }
+                phone: { type: string, description: "Any Bangladeshi mobile form: +88, 88, spaces, Bangla digits." }
+                rating: { oneOf: [{ type: integer, minimum: 1, maximum: 5 }, { type: string }] }
+                title: { type: [string, "null"], maxLength: 120 }
+                body: { type: string, minLength: 10, maxLength: 2000 }
+                images: { type: array, maxItems: 4, items: { type: string } }
+      responses:
+        "200":
+          description: Saved (or the same review sent again).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [review, published]
+                properties:
+                  review: { $ref: "#/components/schemas/Review" }
+                  published: { type: boolean }
+        "400":
+          description: Refused; the message is shown to the shopper.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                phone: { value: { type: invalid_data, message: "Please enter a valid Bangladeshi mobile number" } }
+                body: { value: { type: invalid_data, message: "Please write at least a sentence" } }
+                again: { value: { type: invalid_data, message: "You've already reviewed this product" } }
+        "404": { description: Not a product on sale., content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { type: not_found, message: "Product not found" } } } }
+        "429": { $ref: "#/components/responses/TooMany" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/reviews/summary:
+    get:
+      tags: [shop]
+      operationId: reviewSummaries
+      x-who-may-call: anyone with the publishable key
+      summary: The stars of up to 100 products (spec/01 S13). Only products with published reviews appear.
+      parameters:
+        - { name: product_ids, in: query, required: true, schema: { type: string }, description: "Comma list: prod_a,prod_b" }
+      responses:
+        "200":
+          description: Stars by product id.
+          content:
+            application/json:
+              schema: { type: object, required: [summaries], properties: { summaries: { type: object, additionalProperties: { type: object, required: [average, count], properties: { average: { type: number }, count: { type: integer } } } } } }
+              example: { summaries: { prod_0198f3a0aaaabbbbccccddddeeeeffff: { average: 4.3, count: 3 } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /store/reviews/uploads:
+    post:
+      tags: [shop]
+      operationId: uploadReviewPhotos
+      x-who-may-call: anyone with the publishable key; 10 uploads per address in 10 minutes and 20 a day
+      summary: Up to 4 photos for a review (spec/01 X6, spec/06 3.8). Send the `url`s as the review's `images`.
+      description: |
+        A form (`multipart/form-data`, let the browser set the boundary) with the photos in the field `files`; other
+        fields and empty file inputs are skipped. Each at most 6 MB. The kind is decided by the file's first bytes (JPG,
+        PNG or WEBP), never by its name or the type the browser claims; each is kept under a new name. If any file is
+        refused, none is kept. HEIC is not taken: most browsers cannot show it.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files: { type: array, maxItems: 4, items: { type: string, format: binary } }
+      responses:
+        "200":
+          description: The kept photos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [files]
+                properties:
+                  files:
+                    type: array
+                    items: { type: object, required: [id, url], properties: { id: { type: string }, url: { type: string } } }
+              example: { files: [{ id: 0198f3a0aaaabbbbccccddddeeeeffff.jpg, url: "https://api.example/static/0198f3a0aaaabbbbccccddddeeeeffff.jpg" }] }
+        "400":
+          description: No photo, not a photo, too many, or a wrong publishable key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                none: { value: { type: invalid_data, message: "No photo received" } }
+                kind: { value: { type: invalid_data, message: "Only JPG, PNG or WEBP photos" } }
+                many: { value: { type: invalid_data, message: "At most 4 photos at a time" } }
+        "413":
+          description: A photo is larger than 6 MB.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { type: invalid_data, message: "A photo can be at most 6 MB" }
+        "429":
+          description: Too many uploads from this address (10 in 10 minutes, or 20 today).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                minutes: { value: { type: not_allowed, message: "Too many attempts. Please wait a few minutes." } }
+                day: { value: { type: not_allowed, message: "Too many uploads from this address today. Try again tomorrow." } }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/reviews/{id}/helpful:
+    post:
+      tags: [shop]
+      operationId: reviewHelpful
+      x-who-may-call: anyone with the publishable key; 30 per address in 10 minutes
+      summary: Says a published review was helpful (spec/01 X8). Counted once per address; a repeat answers the count.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The new count.
+          content:
+            application/json:
+              schema: { type: object, required: [helpful], properties: { helpful: { type: integer } } }
+        "404": { description: Not a published review., content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { type: not_found, message: "Not found" } } } }
+        "429": { $ref: "#/components/responses/TooMany" }
+
+  /store/support-tickets:
+    post:
+      tags: [shop]
+      operationId: sendSupportTicket
+      x-who-may-call: anyone with the publishable key; 5 per address in 30 minutes
+      summary: The Contact page's message (spec/01 X4). Answers the ticket number and the promised reply time.
+      description: |
+        The number is `T-<yymmdd of the Dhaka day>-<4 hex>`. The same message from the same phone while the first is open
+        answers the first number. A filled-in `website` (a hidden box only robots fill) answers `T-000000-0000` and
+        keeps nothing. A receipt SMS is queued (at most 2 per phone in 24 hours); it is sent once an SMS provider is
+        connected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, message]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 80 }
+                phone: { type: string }
+                email: { type: [string, "null"], description: An e-mail address, or empty. }
+                order_number: { type: [string, "null"], description: "A leading # is removed; at most 30 letters." }
+                topic: { type: string, enum: [order, delivery, product, refund, other], default: other }
+                message: { type: string, minLength: 10, maxLength: 3000 }
+                website: { type: [string, "null"] }
+      responses:
+        "200":
+          description: Received.
+          content:
+            application/json:
+              schema: { type: object, required: [number, reply_hours], properties: { number: { type: string }, reply_hours: { type: integer, const: 72 } } }
+              example: { number: "T-261130-0A1F", reply_hours: 72 }
+        "400":
+          description: Refused; the message is shown to the customer.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                phone: { value: { type: invalid_data, message: "Please enter a valid Bangladeshi mobile number" } }
+                short: { value: { type: invalid_data, message: "Please tell us a little more" } }
+        "429": { $ref: "#/components/responses/TooMany" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/products/{id}/size-guide:
+    get:
+      tags: [catalogue]
+      operationId: getSizeGuide
+      x-who-may-call: anyone with the publishable key
+      summary: The measurement table of a product, set by the owner for its category.
+      description: |
+        `size_guide` is null when the product has none (also for an unknown id): show nothing then. `columns` has 2 to 8
+        headings; every row has one value for each, which may be "". Show it as a table that can scroll sideways.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string }, description: "prod_ followed by 32 hex characters" }
+      responses:
+        "200":
+          description: The guide, or null.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [size_guide]
+                properties:
+                  size_guide:
+                    type: [object, "null"]
+                    required: [title, columns, rows, note]
+                    properties:
+                      title: { type: string }
+                      columns: { type: array, items: { type: string } }
+                      rows: { type: array, items: { type: array, items: { type: string } } }
+                      note: { type: string }
+              example: { size_guide: { title: "Shirts", columns: ["Size", "Chest (in)"], rows: [["M", "40"]], note: "" } }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/stock-alerts:
+    post:
+      tags: [shop]
+      operationId: askWhenBack
+      x-who-may-call: anyone with the publishable key; 10 per address in 10 minutes
+      summary: "Tell me when it is back": a mobile number kept against a sold-out variant.
+      description: |
+        Show this only for a variant that is sold out. The number gets one SMS when there is stock again (when the shop
+        has SMS connected; otherwise the shop sees the number and rings). Asking twice is the same as asking once, and
+        the answer does not say which it was.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variant_id, phone]
+              properties:
+                variant_id: { type: string, description: "variant_ followed by 32 hex characters" }
+                phone: { type: string }
+      responses:
+        "200":
+          description: Kept.
+          content:
+            application/json:
+              schema: { type: object, required: [ok], properties: { ok: { type: boolean, const: true } } }
+              example: { ok: true }
+        "400":
+          description: Refused; the message is shown to the customer.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                phone: { value: { type: invalid_data, message: "Please enter a valid Bangladeshi mobile number" } }
+                stocked: { value: { type: invalid_data, message: "This item is in stock" } }
+        "404": { description: "No such item on sale.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { $ref: "#/components/responses/TooMany" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/analytics:
+    post:
+      tags: [shop]
+      operationId: reportVisits
+      x-who-may-call: anyone with the publishable key; 120 reports per address a minute, at most 64 KB each
+      summary: What visitors do, for the owner's live view (spec/07 3.11, spec/01 X13).
+      description: |
+        At most the first 50 events are read. An event with an unknown `type` or a missing or odd `session_id` is
+        skipped, not refused. Kept: the page without its query or anchor, the referrer's host name, the utm words and a
+        two-letter country (the event's own, else Cloudflare's `cf-ipcountry`). Not kept: IP address, city, position
+        and any amount (orders and money are read from the orders). Events are kept 90 days. Send `session_id` as a
+        random id made for one visit, never a phone or e-mail.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              properties:
+                events:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [session_id, type]
+                    properties:
+                      session_id: { type: string, pattern: "^[A-Za-z0-9_-]{8,64}$" }
+                      type: { type: string, enum: [page_view, product_view, add_to_cart, checkout_start, order_complete] }
+                      path: { type: string, description: "Starts with /; the query is dropped." }
+                      product_id: { type: string, maxLength: 100 }
+                      referrer: { type: string, description: "document.referrer; only its host name is kept." }
+                      utm_source: { type: string, maxLength: 200 }
+                      utm_medium: { type: string, maxLength: 200 }
+                      utm_campaign: { type: string, maxLength: 200 }
+                      country_code: { type: string, description: Two letters. }
+      responses:
+        "200":
+          description: Saved; `count` is how many events were kept.
+          content:
+            application/json:
+              schema: { type: object, required: [success, count], properties: { success: { type: boolean, const: true }, count: { type: integer } } }
+              example: { success: true, count: 3 }
+        "400":
+          description: No events.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { type: invalid_data, message: "events array required" }
+        "413":
+          description: Larger than 64 KB.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/kc/loyalty:
+    get:
+      tags: [shop]
+      operationId: loyaltyBalance
+      x-who-may-call: a signed-in customer whose phone is proven; nobody yet (there is no customer sign-in)
+      summary: The signed-in customer's points (spec/01 X11). Answers 401 until the website has customer sign-in.
+      description: |
+        Points are kept against a mobile number. Showing or spending them on a number anyone can type would let a
+        stranger spend someone's points (spec/06 8.4), so this waits for a signed-in customer with a proven phone.
+        Until then a customer's points are redeemed at the shop: the owner makes a one-use voucher code (`KCL-…`) on
+        the Loyalty page, and the customer types it in the promo code box like any discount code.
+
+        Once sign-in exists the answer is `{ on, reason?, balance, value_taka, can_redeem, settings{earn_per_taka,
+        point_taka, min_redeem}, entries[≤30]{id, kind, phone, points, taka, code, note, created_at} }`; a customer
+        without a proven phone gets `{ on: false, reason: "no_phone", balance: 0, entries: [] }`.
+      responses:
+        "401":
+          description: Not signed in. The website then shows nothing.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { type: unauthorized, message: "Sign in to see your points" } } }
+
+  /store/kc/loyalty/redeem:
+    post:
+      tags: [shop]
+      operationId: loyaltyRedeem
+      x-who-may-call: a signed-in customer whose phone is proven; nobody yet (there is no customer sign-in)
+      summary: Turns the signed-in customer's whole balance into a one-use voucher code (spec/01 X12). Answers 401 until the website has customer sign-in.
+      description: |
+        Once sign-in exists: `{ ok: true, code, points, taka }`; 400 `{ message }` under the minimum or with the
+        programme off. The server side is built (`db::loyalty::redeem`, with an idempotency key and the balance held
+        so two presses spend the points once); only the customer check is missing.
+      responses:
+        "401":
+          description: Not signed in.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { type: unauthorized, message: "Sign in to redeem your points" } } }
+
+  /store/blog-posts:
+    get:
+      tags: [shop]
+      operationId: listBlogPosts
+      x-who-may-call: anyone with the publishable key
+      summary: Published blog posts whose date has come, newest date first, without their text.
+      parameters:
+        - { name: tag, in: query, schema: { type: string }, description: "Exact, case-sensitive topic." }
+        - { name: lang, in: query, schema: { type: string }, description: "en or bn; anything else is no filter." }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, default: 12 }, description: "More than 50 counts as 50." }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200":
+          description: The page asked for; `count` is every match.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [posts, count, limit, offset]
+                properties:
+                  posts: { type: array, items: { $ref: "#/components/schemas/BlogPost" } }
+                  count: { type: integer }
+                  limit: { type: integer }
+                  offset: { type: integer }
+              example: { posts: [{ id: "post_0193f0c2a1b27c3d8e4f5a6b7c8d9e0f", title: "Caring for dry skin in winter", slug: "caring-for-dry-skin-in-winter", excerpt: "Five small habits.", cover_image: "https://api.example.test/static/cover.jpg", tags: ["skin"], author: "Sample Shop", lang: en, published_at: "2026-11-30T04:00:00Z", updated_at: "2026-11-30T04:00:00Z", seo_title: null, seo_description: null, reading_minutes: 3 }], count: 1, limit: 12, offset: 0 }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/blog-posts/{slug}:
+    get:
+      tags: [shop]
+      operationId: getBlogPost
+      x-who-may-call: anyone with the publishable key
+      summary: One published post with its text. The slug may hold Bangla letters; send it URL-encoded.
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: >-
+            The post. `content` is HTML (not Markdown as in the old shop): the server keeps only p, div, br, h2-h4, strong, b,
+            em, i, u, s, a (href, title), ul, ol, li, blockquote, hr, img (src, alt, title, width, height), figure,
+            figcaption, table parts, code and pre; links are http, https, mailto or inside the shop, and get
+            rel="noopener noreferrer". The website may show it as it is.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [post]
+                properties:
+                  post:
+                    allOf:
+                      - { $ref: "#/components/schemas/BlogPost" }
+                      - type: object
+                        required: [content, status, created_at]
+                        properties:
+                          content: { type: string }
+                          status: { type: string, enum: [published] }
+                          created_at: { type: string, format: date-time }
+        "400": { $ref: "#/components/responses/BadPublishableKey" }
+        "404":
+          description: No such post, a draft, or one whose date has not come.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { type: not_found, message: "Post not found" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+components:
+  securitySchemes:
+    publishableKey:
+      type: apiKey
+      in: header
+      name: x-publishable-api-key
+      description: Required on every /store call. It identifies the storefront; it is not a secret and grants no personal data.
+
+  parameters:
+    CartId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+      description: "cart_ followed by 64 random hex characters. The database stores only its hash. Anything unknown or malformed is 404."
+
+  responses:
+    Cart:
+      description: The whole cart.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [cart]
+            properties:
+              cart: { $ref: "#/components/schemas/Cart" }
+    PaymentCollection:
+      description: The collection.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [payment_collection]
+            properties:
+              payment_collection:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string }
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { type: not_found, message: "Cart not found" }
+    BadPublishableKey:
+      description: Missing or wrong publishable key (checked before anything else on /store).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { type: not_allowed, message: "A valid publishable key is required to proceed with the request" }
+    BadRequest:
+      description: Invalid input, or a missing or wrong publishable key.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { type: invalid_data, message: "Invalid request" }
+    CartRefused:
+      description: Refused; the cart is unchanged.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            stock: { value: { type: not_allowed, message: "Some variant does not have the required inventory" } }
+            completed: { value: { type: invalid_data, message: "Cart is already completed." } }
+    TooMany:
+      description: Too many from this address; try again in a few minutes.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { type: not_allowed, message: "Too many attempts. Please wait a few minutes." }
+    ServerError:
+      description: Server error. No internal detail in the message.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { type: unknown_error, message: "An unknown error occurred." }
+
+  schemas:
+    WordsPair:
+      type: object
+      required: [en, bn]
+      properties: { en: { type: string, maxLength: 200 }, bn: { type: string, maxLength: 200 } }
+    BlogPost:
+      type: object
+      required: [id, title, slug, excerpt, cover_image, tags, author, lang, published_at, updated_at, seo_title, seo_description, reading_minutes]
+      properties:
+        id: { type: string, description: "post_ followed by 32 hex characters" }
+        title: { type: string }
+        slug: { type: string }
+        excerpt: { type: string, nullable: true }
+        cover_image: { type: string, nullable: true }
+        tags: { type: array, items: { type: string } }
+        author: { type: string, nullable: true }
+        lang: { type: string, enum: [en, bn] }
+        published_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        seo_title: { type: string, nullable: true }
+        seo_description: { type: string, nullable: true }
+        reading_minutes: { type: integer, minimum: 1, description: "words / 200, rounded, at least 1" }
+    Error:
+      type: object
+      required: [message]
+      properties:
+        type: { type: string, enum: [invalid_data, not_found, not_allowed, unknown_error] }
+        message: { type: string }
+
+    Review:
+      type: object
+      description: A published review as anyone may see it. Never the phone or the order.
+      required: [id, name, rating, title, body, images, helpful, verified, reply, created_at]
+      properties:
+        id: { type: string, description: "rev_<32 hex>" }
+        name: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        title: { type: [string, "null"] }
+        body: { type: string }
+        images: { type: array, items: { type: string } }
+        helpful: { type: integer }
+        verified: { type: boolean }
+        reply: { type: [string, "null"], description: The shop's public reply. }
+        created_at: { type: string, format: date-time }
+
+    Money:
+      type: number
+      minimum: 0
+      description: Taka, at most two decimals.
+
+    Region:
+      type: object
+      required: [id, name, currency_code, countries]
+      properties:
+        id: { type: string, const: reg_bd }
+        name: { type: string }
+        currency_code: { type: string, const: bdt }
+        countries:
+          type: array
+          items:
+            type: object
+            required: [iso_2]
+            properties:
+              iso_2: { type: string, const: bd }
+
+    CategoryRef:
+      type: object
+      required: [id, name, handle]
+      properties:
+        id: { type: string, pattern: "^pcat_[0-9a-f]{32}$" }
+        name: { type: string }
+        handle: { type: string }
+        rank: { type: integer }
+
+    Category:
+      type: object
+      required: [id, name, handle, description, rank, parent_category_id, parent_category, category_children, metadata, updated_at]
+      properties:
+        id: { type: string, pattern: "^pcat_[0-9a-f]{32}$" }
+        name: { type: string }
+        handle: { type: string }
+        description: { type: string, description: "Empty in Phase 1." }
+        rank: { type: integer }
+        parent_category_id: { type: [string, "null"] }
+        parent_category:
+          anyOf:
+            - { $ref: "#/components/schemas/CategoryRef" }
+            - { type: "null" }
+        category_children: { type: array, items: { $ref: "#/components/schemas/CategoryRef" } }
+        metadata:
+          type: object
+          description: The category's pictures as full addresses, each only when the owner set it.
+          properties: { kc_image: { type: string, description: "Small picture on the home page" }, kc_hero_image: { type: string, description: "Big picture in the home banner" } }
+        updated_at: { type: string, format: date-time }
+
+    Image:
+      type: object
+      required: [id, url]
+      properties:
+        id: { type: string }
+        url: { type: string, format: uri }
+
+    Video:
+      type: object
+      required: [id, url]
+      properties:
+        id: { type: string, pattern: "^vid_[0-9a-f]{32}$" }
+        url: { type: string, format: uri, description: "An mp4, mov or webm file. Play it with a video tag; it can be jumped about in." }
+
+    Product:
+      type: object
+      required: [id, handle, title, subtitle, description, thumbnail, created_at, updated_at, collection_id, collection, categories, tags, images, videos, options, variants, metadata]
+      properties:
+        id: { type: string, pattern: "^prod_[0-9a-f]{32}$" }
+        handle: { type: string }
+        title: { type: string }
+        subtitle: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        thumbnail: { type: [string, "null"], description: "The first image. A product without one is left out of the home page rows." }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        collection_id: { type: "null" }
+        collection: { type: "null" }
+        categories: { type: array, items: { $ref: "#/components/schemas/CategoryRef" } }
+        tags: { type: array, maxItems: 0 }
+        images: { type: array, items: { $ref: "#/components/schemas/Image" } }
+        videos: { type: array, items: { $ref: "#/components/schemas/Video" }, description: "The product's videos in the owner's order; empty when it has none." }
+        options:
+          type: array
+          maxItems: 1
+          description: "Empty for a product with one variant. Otherwise one option whose values are the variant titles (the buy box needs this to select a variant)."
+          items:
+            type: object
+            required: [id, title, values]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              values:
+                type: array
+                items:
+                  type: object
+                  required: [id, value]
+                  properties:
+                    id: { type: string }
+                    value: { type: string }
+        variants: { type: array, items: { $ref: "#/components/schemas/Variant" } }
+        metadata:
+          type: object
+          description: >-
+            The product page details the owner filled in (admin product page), only the parts with something in them;
+            `kc_restricted` (true) only for a prescription medicine, which cannot be added to a cart.
+          properties:
+            kc_highlights: { type: string, description: "One per line; a line may be `Title | sentence`" }
+            kc_who: { type: string }
+            kc_how_to_use: { type: string }
+            kc_ingredients: { type: string, description: "One per line; a line may be `Name: what it does`" }
+            kc_warnings: { type: string }
+            kc_origin: { type: string }
+            kc_importer: { type: string }
+            kc_net_qty: { type: string }
+            kc_batch: { type: string }
+            kc_refill_days: { type: integer }
+            kc_faq: { type: array, items: { type: object, required: [q, a], properties: { q: { type: string }, a: { type: string } } } }
+            kc_videos: { type: array, items: { type: object, required: [url, title], properties: { url: { type: string }, title: { type: string } } } }
+            kc_restricted: { type: boolean }
+
+    Variant:
+      type: object
+      required: [id, title, sku, manage_inventory, allow_backorder, options, images, calculated_price]
+      properties:
+        id: { type: string, pattern: "^variant_[0-9a-f]{32}$" }
+        title: { type: string }
+        sku: { type: [string, "null"] }
+        manage_inventory: { type: boolean, description: "Whether stock is counted." }
+        allow_backorder: { type: boolean, const: false }
+        inventory_quantity: { type: integer, minimum: 0, description: "on_hand - reserved. Present only when manage_inventory is true." }
+        options:
+          type: array
+          description: "Always an array (empty when the product has no option)."
+          items:
+            type: object
+            required: [id, option_id, value]
+            properties:
+              id: { type: string }
+              option_id: { type: string }
+              value: { type: string }
+        images: { type: array, items: { $ref: "#/components/schemas/Image" }, description: "Empty: the page then shows the product's images." }
+        calculated_price:
+          type: object
+          required: [calculated_amount, original_amount, currency_code, calculated_price]
+          properties:
+            calculated_amount: { $ref: "#/components/schemas/Money", description: "What is charged: the variant's price, or the lowest live automatic sale's price (spec/04 4.8). 0 would make the variant look priceless." }
+            original_amount: { $ref: "#/components/schemas/Money", description: "During an automatic sale, the regular price; else the compare_at price when it is higher; else the same as calculated_amount." }
+            currency_code: { type: string, const: bdt }
+            calculated_price:
+              type: object
+              required: [price_list_type]
+              properties:
+                price_list_type: { type: [string, "null"], enum: [sale, null], description: "sale during an automatic sale, or when compare_at is higher than the price." }
+
+    LineInput:
+      type: object
+      required: [variant_id, quantity]
+      properties:
+        variant_id: { type: string }
+        quantity: { type: integer, minimum: 1, maximum: 100 }
+
+    Address:
+      type: object
+      properties:
+        first_name: { type: string, maxLength: 100 }
+        last_name: { type: string, maxLength: 100 }
+        phone: { type: string, maxLength: 30 }
+        address_1: { type: string, maxLength: 250 }
+        address_2: { type: string, maxLength: 120, description: "Area." }
+        city: { type: string, maxLength: 60, description: "District. \"Dhaka City\" is inside Dhaka." }
+        province: { type: string, maxLength: 60, description: "Division." }
+        postal_code: { type: string, maxLength: 20 }
+        country_code: { type: string, maxLength: 2 }
+
+    CartMetadata:
+      type: object
+      properties:
+        kc_note: { type: string, maxLength: 300 }
+        kc_sms_ok: { type: boolean }
+        kc_phone: { type: string, maxLength: 30 }
+        kc_source: { type: string, enum: [web, app] }
+        kc_attr:
+          type: object
+          description: "Which advertisement brought the visitor."
+          additionalProperties: { type: string, maxLength: 200 }
+
+    ShippingOption:
+      type: object
+      required: [id, name, amount]
+      properties:
+        id: { type: string, enum: [so_inside_dhaka, so_outside_dhaka] }
+        name: { type: string, enum: [Inside Dhaka, Outside Dhaka] }
+        amount: { $ref: "#/components/schemas/Money" }
+
+    CartItem:
+      type: object
+      required: [id, title, thumbnail, quantity, unit_price, compare_at_unit_price, total, discount_total, is_tax_inclusive, tax_lines, metadata, product_id, product_title, product_handle, variant_id, variant_title, variant, created_at]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        thumbnail: { type: [string, "null"] }
+        quantity: { type: integer, minimum: 1 }
+        unit_price: { $ref: "#/components/schemas/Money" }
+        compare_at_unit_price: { type: [number, "null"], description: "During an automatic sale or in a bundle, the regular price (unit_price is the sale or bundle price); else the old price when it is higher." }
+        total: { $ref: "#/components/schemas/Money", description: "unit_price x quantity, before the discount." }
+        discount_total: { $ref: "#/components/schemas/Money", description: "This line's share of the code's discount (in proportion to the line)." }
+        is_tax_inclusive: { type: boolean }
+        tax_lines: { type: array, maxItems: 0 }
+        metadata: { type: object, description: "A bundle's line: kc_bundle_id, kc_bundle_title, kc_bundle_group. Otherwise empty." }
+        product_id: { type: string }
+        product_title: { type: string }
+        product_handle: { type: string }
+        variant_id: { type: string }
+        variant_title: { type: string }
+        variant:
+          type: object
+          required: [id, title, manage_inventory, allow_backorder]
+          properties:
+            id: { type: string }
+            title: { type: string }
+            manage_inventory: { type: boolean }
+            allow_backorder: { type: boolean }
+            inventory_quantity: { type: integer, description: "Limits the quantity stepper." }
+        created_at: { type: string, format: date-time, description: "Lines are shown newest first by this." }
+
+    Cart:
+      type: object
+      required: [id, region_id, currency_code, region, email, customer_id, completed_at, items, item_subtotal, subtotal, discount_total, shipping_total, tax_total, total, metadata, promotions, shipping_methods, shipping_address, payment_collection]
+      properties:
+        id: { type: string, pattern: "^cart_[0-9a-f]{64}$" }
+        region_id: { type: string }
+        currency_code: { type: string, const: bdt }
+        region: { $ref: "#/components/schemas/Region" }
+        email: { type: [string, "null"] }
+        customer_id: { type: "null" }
+        completed_at: { type: [string, "null"], format: date-time }
+        items: { type: array, items: { $ref: "#/components/schemas/CartItem" } }
+        item_subtotal: { $ref: "#/components/schemas/Money", description: "Sum of unit_price x quantity. Drives the free-delivery bar." }
+        subtotal: { $ref: "#/components/schemas/Money", description: "item_subtotal + shipping_total. No Phase 1 screen depends on it.", x-unverified: true }
+        discount_total: { $ref: "#/components/schemas/Money", description: "What the promotion code takes off the items (never the delivery, never more than the items). Free delivery counts the items after it." }
+        shipping_total: { $ref: "#/components/schemas/Money" }
+        tax_total: { $ref: "#/components/schemas/Money", description: "0 in Phase 1." }
+        total: { $ref: "#/components/schemas/Money", description: "item_subtotal - discount_total + shipping_total (+ tax_total when tax is added on top). Tax is on each line after its share of the discount." }
+        metadata: { $ref: "#/components/schemas/CartMetadata" }
+        promotions:
+          type: array
+          maxItems: 1
+          description: The code on the cart while it can be used.
+          items:
+            type: object
+            required: [id, code, is_automatic, application_method]
+            properties:
+              id: { type: string, pattern: "^promo_[0-9a-f]{32}$" }
+              code: { type: string }
+              is_automatic: { type: boolean, const: false }
+              application_method:
+                type: object
+                required: [type, value, currency_code]
+                properties:
+                  type: { type: string, enum: [percentage, fixed] }
+                  value: { type: number, description: "A whole percent, or taka." }
+                  currency_code: { type: string, const: bdt }
+        shipping_methods:
+          type: array
+          maxItems: 1
+          items:
+            type: object
+            required: [shipping_option_id, name, amount]
+            properties:
+              shipping_option_id: { type: string }
+              name: { type: string }
+              amount: { $ref: "#/components/schemas/Money" }
+        shipping_address:
+          anyOf:
+            - { $ref: "#/components/schemas/Address" }
+            - { type: "null" }
+        payment_collection: { type: "null", description: "Cash on delivery is the only method, so nothing is remembered." }
+
+    OrderItem:
+      type: object
+      required: [id, title, product_title, product_handle, product_id, variant_id, thumbnail, quantity, unit_price, compare_at_unit_price, is_tax_inclusive, tax_lines, metadata]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        product_title: { type: string, description: "As it was at the time of the order, like the prices." }
+        product_handle: { type: string }
+        product_id: { type: string }
+        variant_id: { type: string }
+        thumbnail: { type: [string, "null"] }
+        quantity: { type: integer }
+        unit_price: { $ref: "#/components/schemas/Money" }
+        compare_at_unit_price: { type: [number, "null"], description: "During an automatic sale, the regular price (unit_price is the sale price); else the old price when it is higher." }
+        is_tax_inclusive: { type: boolean }
+        tax_lines: { type: array, maxItems: 0 }
+        metadata: { type: object }
+
+    Order:
+      type: object
+      required: [id, display_id, created_at, status, currency_code, item_subtotal, discount_total, shipping_total, tax_total, total, customer_id, metadata, shipping_address, shipping_methods, payment_collections, items]
+      properties:
+        id: { type: string, pattern: "^order_[0-9a-f]{32}$" }
+        display_id: { type: integer, minimum: 1, description: "orders.number, shown as #N." }
+        created_at: { type: string, format: date-time }
+        status: { type: string, enum: [pending, canceled], description: "American spelling. A confirmed, shipped or delivered order is still \"pending\" here: the stage is in metadata (kc_confirmation, kc_courier)." }
+        currency_code: { type: string, const: bdt }
+        item_subtotal: { $ref: "#/components/schemas/Money" }
+        discount_total: { $ref: "#/components/schemas/Money" }
+        shipping_total: { $ref: "#/components/schemas/Money" }
+        tax_total: { $ref: "#/components/schemas/Money" }
+        total: { $ref: "#/components/schemas/Money" }
+        customer_id: { type: "null" }
+        metadata:
+          type: object
+          required: [kc_confirmation]
+          properties:
+            kc_confirmation: { type: string, enum: [pending, confirmed, cancelled] }
+            kc_advance:
+              description: "Present only when the delivery charge was paid in advance. paid: what the shop received; to_pay: what is left to pay on delivery (total less paid)."
+              type: object
+              required: [paid, to_pay]
+              properties:
+                paid: { $ref: "#/components/schemas/Money" }
+                to_pay: { $ref: "#/components/schemas/Money" }
+            kc_courier:
+              description: "Present once the order has left the shop (booked, on the way, delivered or returned); absent before, and for a cancelled order. The website shows delivered for status delivered, else on the way."
+              type: object
+              required: [name, status, tracking_code, tracking_url]
+              properties:
+                name: { type: [string, "null"], description: "The courier as a customer reads it; null when no parcel was recorded." }
+                status: { type: string, enum: [booked, in_transit, delivered, returned] }
+                tracking_code: { type: [string, "null"] }
+                tracking_url: { type: [string, "null"] }
+        shipping_address: { $ref: "#/components/schemas/Address" }
+        shipping_methods:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              amount: { $ref: "#/components/schemas/Money" }
+        payment_collections:
+          type: array
+          items:
+            type: object
+            required: [payments]
+            properties:
+              payments:
+                type: array
+                items:
+                  type: object
+                  required: [provider_id]
+                  properties:
+                    provider_id: { type: string, const: pp_system_default }
+        items: { type: array, items: { $ref: "#/components/schemas/OrderItem" } }
