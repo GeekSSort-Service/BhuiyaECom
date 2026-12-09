@@ -1,50 +1,93 @@
 # BhuiyaECom
 
-Single-vendor grocery e-commerce for Papua New Guinea. One repo: a Next.js storefront and admin screens, and a Rust server (`server/`) with the API and migrations.
+A single-vendor grocery shop for **Papua New Guinea** (kina, English only). One repo holds the Next.js storefront and admin screens, and the Rust server (`server/`) with the API and the database migrations. The storefront follows the layout of shwapno.com, with our own branding.
 
-| Part | Where |
+## Where the project is
+
+| Part | State |
 | --- | --- |
-| Storefront | `src/app/(shop)` |
-| Admin screens (React, hash-routed, copied from `rust-shop-plan/admin`) | `src/admin`, served at `/admin` |
-| API (Rust: admin + store, migrations) | `server/`; nginx sends `/api/*` to it. Next.js keeps `/api/health`, `/api/ready`, `/api/docs` |
-| Migrations | `server/migrations` (sqlx, run with `pnpm db:migrate`) |
-| Infra configs | `infra/` (nginx, OpenTelemetry collector, Prometheus, Grafana) |
+| Rust API (admin and store routes, migrations) | Works, with its own tests. Still written for Bangladesh (taka, `01X` phones, Dhaka time, Bangladeshi couriers and payments). |
+| Admin screens (`/admin`) | Work, same Bangladesh assumptions. |
+| Storefront (`src/app/(shop)`) | A placeholder page only. The real pages are not built. |
+| Papua New Guinea conversion | Planned, not started: [`docs/png-conversion-plan.md`](docs/png-conversion-plan.md). It also proposes replacing the old store API with a smaller one; the owner has not decided yet. |
+
+Read first: [`RULES.md`](RULES.md) (binding rules and owner decisions), then [`CLAUDE.md`](CLAUDE.md), then [`PLAN.md`](PLAN.md).
+
+## How the parts fit
+
+```
+browser ──► nginx :8088 ──► /api/*  ──► Rust server :9100 ──► PostgreSQL :5460
+                    │
+                    └────► the rest ──► Next.js :3000 ──► Redis :6390
+                                        (storefront, /admin, /api/health, /api/ready, /api/docs)
+```
+
+- nginx drops the `/api` prefix before it reaches Rust, so the admin screens call `/api/admin/...` and the shop `/api/store/...`.
+- Only the Rust server talks to PostgreSQL. `/api/ready` asks it whether the database answers.
+- More: [`docs/architecture.md`](docs/architecture.md). What each package is for: [`PACKAGES.md`](PACKAGES.md).
+
+## What you need
+
+- **Kiri** (docker-compatible; `kiri compose`). Docker works too: `COMPOSE="docker compose" pnpm infra:up`.
+- **Node 24 or newer** and **pnpm 12**.
+- **Rust 1.100.1**, only to run the server from cargo (`pnpm server:dev`, `pnpm server:check`). `rustup` reads `server/rust-toolchain.toml`.
+- **Chrome** for the browser tests, and **k6** for the load test.
+- Disk: the Rust build folder (`server/target`, git-ignored) grows to many GB.
 
 ## Run it
 
 ```sh
-cp .env.example .env        # then change the passwords
+cp .env.example .env     # then change POSTGRES_PASSWORD and GRAFANA_PASSWORD
 pnpm install
-pnpm infra:up               # core: PostgreSQL, Redis, Rust server, nginx (Kiri; the first run builds the Rust image: several minutes)
-pnpm infra:obs              # optional: monitoring (collector, Jaeger, Prometheus, Grafana, exporters; needs GRAFANA_PASSWORD in .env)
-pnpm db:migrate             # (infra:up already runs the migrations; this re-runs them)
-pnpm dev                    # app on :3000
+pnpm infra:up            # PostgreSQL, Redis, the Rust server (migrates first), nginx. The first run builds the Rust image: several minutes
+pnpm dev                 # the Next.js app on :3000
 ```
 
-Open the shop through nginx: <http://localhost:8088> (admin: `/admin`).
+Open <http://localhost:8088> (the shop) and <http://localhost:8088/admin> (the admin). Create the first login (the password is shown once):
 
-| Service | URL |
+```sh
+pnpm server:staff staff-add you@example.com owner "Your Name"
+```
+
+| Optional | How |
 | --- | --- |
-| The site (nginx → app, and `/api/*` → Rust server) | http://localhost:8088 |
-| Rust API directly (debugging) | http://localhost:9100/health |
-| Grafana (dashboard "Shop overview"; after `pnpm infra:obs`) | http://localhost:3010 |
-| Jaeger (traces; after `pnpm infra:obs`) | http://localhost:16690 |
-| Prometheus | http://localhost:9095 |
-| PostgreSQL / Redis | localhost:5460 / localhost:6390 |
+| Monitoring (collector, Jaeger, Prometheus, Grafana, exporters) | `pnpm infra:obs`, then Grafana <http://localhost:3010>, Jaeger <http://localhost:16690>, Prometheus <http://localhost:9095>. Needs `GRAFANA_PASSWORD` in `.env`. |
+| The app in a container instead of `pnpm dev` | set `APP_UPSTREAM=app:3000` in `.env`, then `pnpm app:up` |
+| API docs page | set `API_DOCS=true` in `.env`, then <http://localhost:8088/api/docs> |
+| Stop, status, logs | `pnpm infra:down`, `pnpm infra:ps`, `pnpm infra:logs` |
 
-The app in a container too (nginx then points at it): set `APP_UPSTREAM=app:3000` in `.env`, then `pnpm app:up`.
+Ports, command naming and the single `.env`: [`RULES.md`](RULES.md) section 9. After you change `.env`, restart `pnpm dev`.
 
-API docs: set `API_DOCS=true` in `.env`, then open <http://localhost:8088/api/docs> (the admin API contract, `docs/openapi/admin.json`).
+## Checks and tests
 
-First login: `pnpm server:staff staff-add you@example.com owner "Your Name"` (the password is shown once).
+Before you say "done", run **`pnpm check:all`** (the required check: tsc, vitest, `next build`, `cargo fmt`, clippy and the Rust tests).
 
-Checks: `pnpm check` (typecheck, admin tests, build), `pnpm server:check` (Rust fmt, clippy, tests), `pnpm check:all` (both). Ports and command naming rules: `RULES.md` section 9. `/api/health` is liveness, `/api/ready` checks PostgreSQL and Redis.
+| Command | What it runs | Needs running |
+| --- | --- | --- |
+| `pnpm test` | JavaScript unit tests (no I/O) | nothing |
+| `pnpm test:db` | JavaScript tests on a fresh `shop_test` database built by the Rust migrations | `pnpm infra:up` |
+| `pnpm server:check` | `cargo fmt`, clippy, all Rust tests | nothing (it starts its own throwaway PostgreSQL on :5478) |
+| `pnpm server:test -- --test <file>` | one Rust test file | nothing |
+| `pnpm test:e2e` | Playwright through nginx, desktop and phone, with accessibility checks | `pnpm infra:up` and `pnpm dev` |
+| `pnpm test:load` | k6 smoke: 2 visitors for 20 s, fails on errors or a slow p95 | `pnpm infra:up` and `pnpm dev` (`pnpm app:up` for real numbers) |
 
-## Telemetry
+CI runs the same checks on every pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). Test rules: [`RULES.md`](RULES.md) section 6. What the security tests cover: [`docs/security-testing.md`](docs/security-testing.md).
 
-App → OpenTelemetry collector (`:4328`) → traces to Jaeger, metrics to Prometheus (OTLP receiver). Postgres, Redis and nginx
-are scraped through their exporters. Request latency per route is in the Jaeger traces; the Grafana dashboard shows nginx
-request rate, Node runtime, DB query time and pool, PostgreSQL and Redis.
+## Working in this repo
 
-## Stack
-What we use, why, and where: [`PACKAGES.md`](PACKAGES.md).
+- Flow: `feature -> dev -> staging -> main`. Branch names are `type/issue-number-name`, commits are `type(scope): summary`, and every piece of work is an issue on the GeekSSort Services board. Never push to `dev`, `staging` or `main`. Details: [`GIT_RULES.md`](GIT_RULES.md) and [`TEAM_BOARD.md`](TEAM_BOARD.md).
+- Tests first: a new test is seen failing once before the code that makes it pass.
+- Migrations in `server/migrations` are never edited; new ones start at 0037.
+- Deploy and operations notes: [`docs/runbook.md`](docs/runbook.md). Backups: `pnpm backup` and `pnpm restore <time>` (database and pictures, into `backups/`).
+
+## When something goes wrong
+
+| You see | Why and what to do |
+| --- | --- |
+| `429` from the site or in tests | nginx allows about 10 requests a second per address (the sign-in 5 a minute). Wait, or use fewer parallel requests. |
+| `pnpm infra:obs` fails on Grafana | `GRAFANA_PASSWORD` is empty in `.env`. It is needed only for the monitoring. |
+| `/api/ready` answers 503 | The body says which one is down (`postgres` or `redis`). Check `pnpm infra:ps`. |
+| The first `pnpm infra:up` seems stuck | It is compiling the Rust server. Watch `pnpm infra:logs`. |
+| `cat` prints an error about `bat` | On the owner's machine `cat` is aliased to `bat`. Use `command cat` or an editor tool. |
+| A package's install script does not run | pnpm 12 blocks them. Approvals live in `pnpm-workspace.yaml` (`allowBuilds`). |
+| A port is already in use | Change it in `.env` (ports table: `RULES.md` section 9). |
