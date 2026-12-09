@@ -3,6 +3,9 @@
 //   E2E_BASE_URL            where the site is (default http://localhost:8088, the nginx port)
 //   E2E_OWNER_EMAIL / _PASSWORD   a staff login for the sign-in tests; those tests are skipped without it. Locally they are
 //                           read from .env.dev-owner (git-ignored). Never use a real shop's login.
+// API tests (`pnpm test:api`, e2e/api/): plain HTTP, no browser, straight at the Rust server (API_URL, default
+// http://127.0.0.1:9100, so nginx's rate limit does not get in the way; e2e/api/edge.spec.ts goes through nginx). They need
+// `pnpm infra:up` and the staff login above; they create their own "apitest" data and remove it again.
 // Locally the installed Google Chrome is used (no download); in CI (CI=true) Playwright's own Chromium.
 import { existsSync } from "node:fs"
 import { defineConfig, devices } from "@playwright/test"
@@ -12,6 +15,7 @@ if (process.env.DEV_OWNER_EMAIL) process.env.E2E_OWNER_EMAIL ??= process.env.DEV
 if (process.env.DEV_OWNER_PASSWORD) process.env.E2E_OWNER_PASSWORD ??= process.env.DEV_OWNER_PASSWORD
 
 const channel = process.env.CI ? undefined : "chrome"
+const apiUrl = process.env.API_URL ?? "http://127.0.0.1:9100"
 
 export default defineConfig({
   testDir: "./e2e",
@@ -31,7 +35,10 @@ export default defineConfig({
   },
   projects: [
     // customers shop on phones first: the phone project comes with the desktop one
-    { name: "desktop", use: { ...devices["Desktop Chrome"], channel } },
-    { name: "phone", use: { ...devices["Pixel 7"], channel } },
+    { name: "desktop", testIgnore: "api/**", use: { ...devices["Desktop Chrome"], channel } },
+    { name: "phone", testIgnore: "api/**", use: { ...devices["Pixel 7"], channel } },
+    // signs in once and keeps the token for the API tests (the sign-in is rate limited)
+    { name: "api-setup", testMatch: "api/setup.ts", use: { baseURL: apiUrl } },
+    { name: "api", testMatch: "api/*.spec.ts", dependencies: ["api-setup"], use: { baseURL: apiUrl } },
   ],
 })

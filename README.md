@@ -68,10 +68,11 @@ Before you say "done", run **`pnpm check:all`** (the required check: tsc, vitest
 | `pnpm test:db` | JavaScript tests on a fresh `shop_test` database built by the Rust migrations | `pnpm infra:up` |
 | `pnpm server:check` | `cargo fmt`, clippy, all Rust tests | nothing (it starts its own throwaway PostgreSQL on :5478) |
 | `pnpm server:test -- --test <file>` | one Rust test file | nothing |
+| `pnpm test:api` | HTTP tests of the whole API (about 45): who may call what, the catalogue, the bag and order rules, bad input, nginx. They create their own "apitest" data and remove it | `pnpm infra:up` and the owner login in `.env.dev-owner` |
 | `pnpm test:e2e` | Playwright through nginx, desktop and phone, with accessibility checks | `pnpm infra:up` and `pnpm dev` |
 | `pnpm test:load` | k6 smoke: 2 visitors for 20 s, fails on errors or a slow p95 | `pnpm infra:up` and `pnpm dev` (`pnpm app:up` for real numbers) |
 
-CI runs the same checks on every pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). Test rules: [`RULES.md`](RULES.md) section 6. What the security tests cover: [`docs/security-testing.md`](docs/security-testing.md).
+CI runs `pnpm check`, `pnpm server:check`, `pnpm test:db` and `pnpm test:api` (against a Rust server it starts) on every pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). Test rules: [`RULES.md`](RULES.md) section 6. What the security tests cover: [`docs/security-testing.md`](docs/security-testing.md).
 
 ## Working in this repo
 

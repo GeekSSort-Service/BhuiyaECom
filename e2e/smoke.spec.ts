@@ -49,7 +49,9 @@ test.describe("the Rust API behind /api (the /api prefix is dropped by nginx)", 
     }
   })
 
-  test("a wrong password is refused and gives no token", async ({ request }) => {
+  test("a wrong password is refused and gives no token", async ({ request }, testInfo) => {
+    // an API answer does not depend on the device, and nginx allows only 6 sign-in calls at once (5 a minute, burst 5): spend them once
+    test.skip(testInfo.project.name !== "desktop", "same check on desktop; the sign-in is rate limited")
     const answer = await request.post("/api/admin/login", {
       data: { email: "nobody@example.invalid", password: "wrong-password" },
     })
