@@ -1,0 +1,54 @@
+{
+  "name": "bhuiyaecom",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.84.1",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/semantic-conventions": "^1.45.0",
+    "@scalar/api-reference": "^1.87.0",
+    "clsx": "^2.1.1",
+    "ioredis": "^6.1.1",
+    "lucide-react": "^1.88.0",
+    "next": "^16.5.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run && next build",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "infra:up": "kiri compose up -d --wait",
+    "infra:down": "kiri compose down",
+    "infra:ps": "kiri compose ps",
+    "infra:logs": "kiri compose logs -f --tail=100",
+    "app:up": "kiri compose --profile app up -d --build --wait"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
