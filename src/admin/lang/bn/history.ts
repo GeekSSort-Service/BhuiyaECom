@@ -1,0 +1,31 @@
+// Who changed what (History.tsx). The titles of the lines come from the server in English.
+import type { Dict } from "../types"
+
+export default {
+  "Everything": "সব",
+  "Sales": "বিক্রি",
+  "Products and stock": "প্রোডাক্ট ও স্টক",
+  "Expenses": "খরচ",
+  "Reviews and support": "রিভিউ ও সাপোর্ট",
+  "Settings and staff": "সেটিংস ও স্টাফ",
+  "sales": "বিক্রি",
+  "stock": "স্টক",
+  "buying": "কেনা",
+  "customers": "কাস্টমার",
+  "settings": "সেটিংস",
+  "History": "হিস্ট্রি",
+  "Who changed what, and when. This list cannot be edited.": "কে কী বদলেছেন, আর কখন। এই তালিকা বদলানো যায় না।",
+  "Which kind of change": "কোন ধরনের পরিবর্তন",
+  "Search a product or a change": "প্রোডাক্ট বা পরিবর্তন খুঁজুন",
+  "Who": "কে",
+  "Anyone": "যে কেউ",
+  "From": "থেকে",
+  "To": "পর্যন্ত",
+  "No changes here": "এখানে কোনো পরিবর্তন নেই",
+  "Time": "সময়",
+  "What changed": "কী বদলেছে",
+  "Details": "বিস্তারিত",
+  "Area": "বিভাগ",
+  "By": "কে করেছেন",
+  "The system": "সিস্টেম",
+} satisfies Dict
