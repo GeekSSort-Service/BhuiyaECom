@@ -1,17 +1,46 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"            # or pip, nuget, maven, gradle, docker
+  - package-ecosystem: "npm"            # pnpm is covered by the npm ecosystem
     directory: "/"
-    target-branch: "dev"                # Services: staging
+    target-branch: "dev"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
     commit-message:
       prefix: "build(deps)"
-  - package-ecosystem: "github-actions"
+  - package-ecosystem: "docker"         # Dockerfile base images
     directory: "/"
     target-branch: "dev"
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "ci(deps)"
+      prefix: "build(deps)"
+  - package-ecosystem: "docker-compose" # images in compose.yaml
+    directory: "/"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "build(deps)"
+  - package-ecosystem: "cargo"          # the Rust server
+    directory: "/server"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build(deps)"
+  - package-ecosystem: "docker"         # the Rust server's base images
+    directory: "/server"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "build(deps)"
+  - package-ecosystem: "github-actions" # the actions used in .github/workflows
+    directory: "/"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "build(deps)"

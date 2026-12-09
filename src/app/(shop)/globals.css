@@ -1,0 +1,5 @@
+@import "tailwindcss" source(none);
+/* only the storefront's files make classes here (the admin has its own stylesheet) */
+@source "../../";
+@source not "../../admin";
+@source not "../admin";

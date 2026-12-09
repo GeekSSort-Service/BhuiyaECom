@@ -8,18 +8,16 @@ Reference it from `CLAUDE.md` or `AGENTS.md`:
 ## 0. Setup an agent needs
 
 - GitHub CLI signed in with the `project` scope: `gh auth refresh -h github.com -s project`.
-- Check: `gh project list --owner GeekSSort` must list the boards.
+- Check: `gh project list --owner GeekSSort-Service` must list the board.
 - If it fails, do not guess. Tell the user and continue without board changes.
 
 ## 1. The two boards
 
 | Lineup | Board | Number | For |
 |---|---|---|---|
-| Products | GeekSSort Products | `3` | SortPi, Sortorium and our other own products |
-| Services | GeekSSort Services | `4` | Client work (the client list is on the board's Client field) |
+| Services | Services (org GeekSSort-Service) | `1` | Client work (the client list is on the board's Client field) |
 
-URLs: `https://github.com/orgs/GeekSSort/projects/3` and `.../projects/4`.
-**Set which board this repo uses and delete the other line.**
+This repo (`GeekSSort-Service/BhuiyaECom`) uses the **Services** board `1` of the org **GeekSSort-Service**: `https://github.com/orgs/GeekSSort-Service/projects/1`. (Set 2026-12-09. The git flow is `feature -> dev -> staging -> main`, tracked on this org's Services board; the Products board (#3, org GeekSSort) does not apply.)
 Every piece of work is an issue on exactly one board. If it is not on a board, it is not planned.
 
 ## 2. Columns (Status)
@@ -91,10 +89,10 @@ Epics are issues whose title starts with `EPIC:`. They hold a goal and a checkli
 
 ## 7. Commands
 
-Replace `3` with the board number (`4` for Services), `GeekSSort/REPO` and `42` with the real values.
+Board is `1` in the org `GeekSSort-Service`. Replace `GeekSSort-Service/BhuiyaECom` and `42` with the real values.
 
 ```sh
-BOARD=3; OWNER=GeekSSort; REPO=GeekSSort/REPO; ISSUE=42
+BOARD=1; OWNER=GeekSSort-Service; REPO=GeekSSort-Service/BhuiyaECom; ISSUE=42
 
 # add an issue to the board (prints the item id)
 gh project item-add $BOARD --owner $OWNER --url https://github.com/$REPO/issues/$ISSUE --format json --jq .id

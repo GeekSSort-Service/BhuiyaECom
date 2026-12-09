@@ -1,8 +1,7 @@
 # Contributing
 
 ## Branches
-- Products: feature branch -> dev -> staging -> main
-- Services: feature branch -> staging -> main (client approves before main)
+- Flow: feature branch -> dev -> staging -> main (QA signs off before main)
 - Name: type/issue-short-name   e.g. feat/42-compose-endpoint
 - Never push straight to dev, staging or main.
 

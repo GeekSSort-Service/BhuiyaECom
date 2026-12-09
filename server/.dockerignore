@@ -1,0 +1,9 @@
+# The server image needs only these. Everything else (target is tens of GB, node_modules, .env, notes) stays out.
+*
+!Cargo.toml
+!Cargo.lock
+!build.rs
+!rust-toolchain.toml
+!src/
+!migrations/
+!openapi/store-phase1.yaml

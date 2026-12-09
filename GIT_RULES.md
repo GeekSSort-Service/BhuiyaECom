@@ -11,11 +11,11 @@ Why so strict: GitHub Free does not protect branches on our private repos. Nothi
 
 | Key | Value |
 |---|---|
-| LINEUP | `products` or `services` |
-| BASE (where feature PRs go) | products: `dev` / services: `staging` |
-| FLOW | products: `feature -> dev -> staging -> main` / services: `feature -> staging -> main` |
-| SCOPES | e.g. `pos, stock, auth, admin, deploy` (short fixed list for this repo) |
-| CHECKS | command to run before every push, e.g. `npm test && npx tsc --noEmit` |
+| LINEUP | `products` (flow with a `dev` branch; the board is the org's Services board, see TEAM_BOARD.md) |
+| BASE (where feature PRs go) | `dev` |
+| FLOW | `feature -> dev -> staging -> main` (QA signs off before main) |
+| SCOPES | `shop, admin, api, server, db, cart, checkout, search, auth, delivery, infra, deploy, docs, deps, release` |
+| CHECKS | `pnpm check:all` (tsc + vitest + next build + cargo fmt, clippy, tests); add `pnpm test:db` when the database is touched |
 
 If a value is missing, ask the user. Do not guess.
 
