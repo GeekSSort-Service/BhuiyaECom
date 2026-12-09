@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#5442e0" />
+    <title>Offline</title>
+    <link rel="icon" href="/admin/icons/icon.svg" type="image/svg+xml" />
+    <style>
+      /* shown by the service worker (sw.js) when a page cannot be loaded; same colours as style.css */
+      :root { color-scheme: light dark; --bg: #fafafa; --card: #fff; --tx: #18181b; --tx2: #52525b; --acc-btn: #5442e0; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #09090b; --card: #111113; --tx: #fafafa; --tx2: #a1a1aa; --acc-btn: #5b4be8; } }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: var(--bg); color: var(--tx); font: 16px/1.5 system-ui, sans-serif; }
+      main { max-width: 420px; width: 100%; text-align: center; background: var(--card); border-radius: 18px; padding: 32px 24px; }
+      img { width: 56px; height: 56px; }
+      h1 { font-size: 20px; margin: 16px 0 6px; }
+      p { margin: 0 0 20px; color: var(--tx2); }
+      button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 10px; background: var(--acc-btn); color: #fff; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/admin/icons/icon.svg" alt="" />
+      <h1 id="title">You're offline</h1>
+      <p id="text">The shop needs the internet. Check the Wi-Fi or mobile data, then try again.</p>
+      <button type="button" id="again" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+      // in Bangla when the shop chose Bangla (index.html keeps the same choice)
+      try {
+        if (localStorage.getItem("shop-admin-lang") === "bn") {
+          document.documentElement.lang = "bn"
+          document.getElementById("title").textContent = "ইন্টারনেট নেই"
+          document.getElementById("text").textContent = "দোকান চালাতে ইন্টারনেট লাগে। ওয়াই-ফাই বা মোবাইল ডেটা দেখে আবার চেষ্টা করুন।"
+          document.getElementById("again").textContent = "আবার চেষ্টা করুন"
+        }
+      } catch {}
+      // back to the app by itself when the connection returns
+      addEventListener("online", () => location.reload())
+    </script>
+  </body>
+</html>

@@ -1,0 +1,662 @@
+/* Tailwind's theme and classes, without its page-wide reset (the plain form elements are styled here instead). */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+/* only the admin's own files make classes here (the storefront has its own stylesheet) */
+@source "./";
+
+/* The colours of the whole admin. Dark follows the computer's or phone's own setting. */
+:root {
+  color-scheme: light;
+  --bg: #fafafa; --card: #ffffff; --card2: #f6f6f7; --bd: rgba(0,0,0,.08); --bd2: rgba(0,0,0,.14);
+  --tx: #111214; --tx2: rgba(17,18,20,.68); --tx3: rgba(17,18,20,.62); --hv: rgba(0,0,0,.04); --grid: rgba(0,0,0,.06);
+  --acc: var(--acc-l, #5442e0); --acc2: var(--acc2-l, rgba(84,66,224,.12)); --acc-btn: var(--acc-btn-l, #5442e0); --good: #15803d; --bad: #e11d48; --warn: #b45309;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px -8px rgba(0,0,0,.08);
+}
+/* dark: chosen in Settings, or the device's own setting when nothing was chosen */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #09090b; --card: #111113; --card2: #16161a; --bd: rgba(255,255,255,.08); --bd2: rgba(255,255,255,.14);
+    --tx: #f2f2f4; --tx2: rgba(242,242,244,.68); --tx3: rgba(242,242,244,.52); --hv: rgba(255,255,255,.05); --grid: rgba(255,255,255,.06);
+    --acc: var(--acc-d, #8b7dff); --acc2: var(--acc2-d, rgba(139,125,255,.18)); --acc-btn: var(--acc-btn-d, #5b4be8); --good: #34d399; --bad: #fb7185; --warn: #fbbf24;
+    --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #09090b; --card: #111113; --card2: #16161a; --bd: rgba(255,255,255,.08); --bd2: rgba(255,255,255,.14);
+    --tx: #f2f2f4; --tx2: rgba(242,242,244,.68); --tx3: rgba(242,242,244,.52); --hv: rgba(255,255,255,.05); --grid: rgba(255,255,255,.06);
+    --acc: var(--acc-d, #8b7dff); --acc2: var(--acc2-d, rgba(139,125,255,.18)); --acc-btn: var(--acc-btn-d, #5b4be8); --good: #34d399; --bad: #fb7185; --warn: #fbbf24;
+    --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px -12px rgba(0,0,0,.6);
+  }
+
+@layer base {
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--tx); }
+  h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+  h2 { font-size: .95rem; font-weight: 600; margin: 0 0 10px; }
+  a { color: var(--acc); }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  /* 16px in the boxes: a phone zooms into anything smaller */
+  input, select, textarea { font: inherit; font-size: 16px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--bd2); border-radius: 10px; background: var(--card); color: var(--tx); }
+  input[type="checkbox"] { width: 20px; min-height: 20px; accent-color: var(--acc); }
+  button, .button { font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 8px 16px; border: 1px solid var(--acc-btn); border-radius: 10px; background: var(--acc-btn); color: white; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  button.quiet, .button.quiet { background: var(--card); color: var(--tx); border-color: var(--bd2); font-weight: 500; }
+  button.quiet:hover { background: var(--card2); }
+  button.danger { background: var(--bad); border-color: var(--bad); }
+  button:disabled { opacity: .45; cursor: default; }
+  fieldset { border: 1px solid var(--bd); border-radius: 14px; background: var(--card); padding: 8px 14px 14px; margin: 0 0 14px; min-width: 0; }
+  legend { font-size: .85rem; font-weight: 600; padding: 0 4px; }
+
+  /* the whole width beside the menu; only very wide monitors get a limit */
+  .page { max-width: 1920px; margin: 0 auto; padding: 16px 24px; }
+  .page.wide { max-width: 1920px; }
+  .narrow { max-width: 380px; }
+  form > button { margin-top: 8px; }
+  .field { display: block; margin-bottom: 12px; }
+  .field > span { display: block; margin-bottom: 4px; font-size: .85rem; font-weight: 500; color: var(--tx2); }
+  .check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+  .row input { flex: 1; min-width: 0; width: auto; }
+  /* a search box is never squeezed to a sliver beside buttons or lists: short of room, they move to the next line */
+  .row input[type="search"] { flex-basis: 220px; }
+  .between { justify-content: space-between; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; }
+  .card { display: block; border: 1px solid var(--bd); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); padding: 14px 16px; margin: 10px 0; color: inherit; text-decoration: none; }
+  a.card:hover { background: var(--card2); }
+  .card ul { margin: 8px 0; padding-left: 20px; }
+  .product { display: flex; gap: 12px; align-items: center; }
+  .product img, .nophoto { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; flex: none; }
+  .nophoto { display: grid; place-items: center; border: 1px dashed var(--bd2); font-size: 12px; text-align: center; color: var(--tx3); }
+  .product > span:nth-child(2) { flex: 1; min-width: 0; display: grid; }
+  .soft { color: var(--tx3); font-size: .88rem; }
+  .note { background: color-mix(in srgb, var(--warn) 14%, transparent); padding: 6px 10px; border-radius: 8px; }
+  .secret { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.1rem; user-select: all; overflow-wrap: anywhere; }
+  .problem { color: var(--bad); font-weight: 600; }
+  /* a box the server refused, and its words right under it */
+  [aria-invalid="true"] { border-color: var(--bad); }
+  .field-problem, .field > .field-problem { display: block; margin: 4px 0 0; color: var(--bad); font-size: .85rem; font-weight: 500; }
+  .done { color: var(--good); font-weight: 500; }
+  .photos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .photos figure { margin: 0; display: grid; gap: 4px; }
+  .photos img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; }
+  .photos .video-thumb { width: 200px; height: 120px; object-fit: cover; border-radius: 12px; background: #000; }
+  /* the product form: photos dropped on the area, the profit line, the barcode beside the name */
+  .photo-drop { border: 1.5px dashed var(--bd2); border-radius: 14px; padding: 8px; }
+  .photo-drop.over { border-color: var(--acc); background: var(--acc2); }
+  .photo-drop .photos { margin-bottom: 0; }
+  .photo-add { display: grid; place-content: center; gap: 2px; width: 120px; min-height: 120px; border-radius: 12px; background: var(--card2); text-align: center; font-weight: 600; color: var(--acc); cursor: pointer; padding: 6px; }
+  .photo-add:focus-within { outline: 2px solid var(--acc); }
+  .profit-hint { margin: -4px 0 10px; font-size: .9rem; font-weight: 500; color: var(--good); }
+  .profit-hint.bad { color: var(--bad); }
+  /* the edit page: the product on the left, how it is shown on the right; Save stays in view */
+  .product-grid { display: grid; gap: 16px; align-items: start; margin-top: 12px; }
+  .product-main, .product-side { display: grid; gap: 4px; min-width: 0; align-content: start; }
+  .product-side { padding: 12px 14px; border: 1px solid var(--bd); border-radius: 16px; background: var(--card); }
+  @media (min-width: 1024px) { .product-grid { grid-template-columns: minmax(0, 1fr) 340px; } .product-side { position: sticky; top: 12px; } }
+  .fold { border: 1px solid var(--bd); border-radius: 14px; background: var(--card); margin: 8px 0; }
+  .fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; padding: 12px 14px; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary::after { content: "▾"; margin-left: 6px; color: var(--tx3); }
+  .fold[open] > summary::after { content: "▴"; }
+  .fold > summary > :first-child { margin-right: auto; }
+  .fold-body { padding: 0 14px 12px; }
+  .sizes-head, .sizes-row { display: grid; gap: 8px 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .sizes-head { display: none; font-size: 12px; color: var(--tx3); padding: 0 2px; }
+  .sizes-row { padding: 10px 0; border-top: 1px solid var(--bd); }
+  .sizes-row .field { margin: 0; }
+  .sizes-row .field > span { font-size: 12px; color: var(--tx3); }
+  @media (min-width: 720px) {
+    .sizes-head { display: grid; grid-template-columns: minmax(150px, 2fr) 1fr 1fr 1fr 96px; }
+    .sizes-row { grid-template-columns: minmax(150px, 2fr) 1fr 1fr 1fr 96px; }
+    .sizes-row .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  }
+  .sizes-more { grid-column: 1 / -1; display: grid; gap: 8px 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); padding-bottom: 4px; }
+  .save-bar { position: sticky; bottom: 0; z-index: 5; margin: 12px -4px 0; padding: 10px 4px calc(10px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--bd); }
+  .category-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .category-tag { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--acc); background: var(--acc2); color: var(--acc); font-size: 13px; font-weight: 600; }
+  .category-scroll { max-height: 220px; overflow-y: auto; margin-top: 8px; grid-template-columns: 1fr; }
+  .category-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); column-gap: 12px; }
+  .added-banner button.link { font-size: inherit; }
+  @media (min-width: 640px) { .fields.name-and-code { grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr); } }
+
+  /* The dashboard and the menus style themselves with classes: take the plain button looks back off inside them. */
+  .ui-reset button:where(*) { font: inherit; min-height: 0; padding: 0; border: 0 solid; border-radius: 0; background: transparent; color: inherit; display: inline-block; gap: 0; cursor: pointer; }
+  .ui-reset button:where(:disabled) { cursor: default; }
+  .ui-reset svg { display: block; }
+  .ui-reset a:where(*) { color: inherit; text-decoration: none; }
+
+  /* on phones and small tablets the top bar already names the screen */
+  @media (max-width: 1023px) {
+    .page-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; padding: 16px 18px; border: 1px solid var(--bd); border-radius: 18px; background: linear-gradient(120deg, var(--acc2), transparent 55%), var(--card); box-shadow: var(--shadow); }
+  /* on phones the top bar already names the screen: keep the explanation and the buttons */
+  @media (max-width: 1023px) { .page-head { padding: 10px 12px; } }
+  @media (max-width: 639px) {
+    .page-head { padding: 0; border: 0; background: none; box-shadow: none; justify-content: flex-end; }
+    .page-head:not(.page-head-inner) p, .tip.keyboard-tip { display: none; }
+    .page-head:not(.page-head-inner) > div { flex: 0 0 auto; }
+    .page-head-inner { justify-content: flex-start; }
+  }
+
+  .tip { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; background: var(--acc2); font-size: 13.5px; }
+  button.link { min-height: 0; padding: 0; border: 0; background: none; color: var(--acc); font-size: 12.5px; font-weight: 500; }
+  button.link:disabled { color: var(--tx3); }
+  .stock-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: center; padding: 12px 16px; }
+  @media (min-width: 1024px) { .stock-row { grid-template-columns: minmax(0, 1fr) 150px 110px 120px 120px 150px; } }
+  /* a header's "More": rare things folded under one button, opened by tap (no hover) */
+  details.head-menu { position: relative; }
+  details.head-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  details.head-menu > summary::-webkit-details-marker { display: none; }
+  .head-menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 8px; min-width: 240px; padding: 12px; border: 1px solid var(--bd); border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
+  .head-menu-list > span:has(> button) { justify-content: stretch; }
+  .head-menu-list button { width: 100%; justify-content: flex-start; }
+
+  .order-row { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; padding: 12px 16px; }
+  @media (max-width: 1023px) { .order-row > :nth-child(3), .order-row > :nth-child(5) { justify-self: start; } .order-row > :nth-child(4) { justify-self: end; } }
+  @media (min-width: 1024px) { .order-row { grid-template-columns: 56px minmax(0, 1fr) 128px 76px 92px 236px; } .order-row > :last-child { flex-wrap: nowrap; } }
+  a.order-number { display: inline-block; justify-self: start; border-radius: 8px; background: var(--acc2); padding: 2px 9px; font-weight: 700; text-decoration: none; }
+
+  details.more > summary { cursor: pointer; padding: 10px 2px; font-weight: 600; color: var(--acc); }
+
+  .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  /* on a phone the answer to the call is always within reach, above the tab bar */
+  @media (max-width: 1023px) {
+    .action-bar { position: fixed; z-index: 15; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); margin: 0; padding: 10px 12px; background: var(--card); border-top: 1px solid var(--bd); box-shadow: 0 -10px 30px -18px rgba(0,0,0,.35); flex-wrap: nowrap; }
+    .order-page:has(.action-bar) { padding-bottom: 72px; }
+  }
+
+  /* things that arrive */
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .enter { animation: enter .35s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes from-side { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes from-below { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  @keyframes grow-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .grow-bar { transform-origin: 0 50%; animation: grow-bar .6s cubic-bezier(.2,.8,.2,1) both; }
+
+  .notices { position: fixed; inset: auto 12px 80px 12px; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 50; }
+  .notices[popover]:not(:popover-open) { display: none; }
+  @media (min-width: 1024px) { .notices { inset: auto 20px 20px auto; align-items: flex-end; } }
+
+  dialog.drawer { margin: 0 0 0 auto; padding: 0; border: 0; width: min(460px, 100vw); max-width: none; height: 100dvh; max-height: none; background: var(--card); color: var(--tx); box-shadow: -30px 0 70px -30px rgba(0,0,0,.45); animation: from-side .28s cubic-bezier(.2,.8,.2,1); }
+  dialog.drawer::backdrop { background: rgba(10,10,14,.42); backdrop-filter: blur(2px); }
+  @media (max-width: 639px) {
+    dialog.drawer { margin: auto 0 0; width: 100vw; height: auto; max-height: 90dvh; border-radius: 20px 20px 0 0; animation-name: from-below; }
+    dialog.drawer > div { max-height: 90dvh; }
+  }
+
+  /* the phone camera scanning a barcode (kit.tsx CameraScan) */
+  dialog.camera-sheet { margin: 0; padding: 0; border: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; background: var(--card); color: var(--tx); display: flex; flex-direction: column; }
+  dialog.camera-sheet:not([open]) { display: none; }
+  dialog.camera-sheet::backdrop { background: #000; }
+  .camera-view { flex: 1; min-height: 0; width: 100%; object-fit: cover; background: #000; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+}
+
+.print-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+@media (min-width: 1024px) { .order-row { grid-template-columns: 84px minmax(0, 1fr) 128px 76px 92px 236px; } }
+/* room for Confirm, No answer and Cancel side by side */
+@media (min-width: 1280px) { .order-row { grid-template-columns: 84px minmax(0, 1fr) 128px 76px 92px 360px; } }
+
+/* ── touch and feedback (UI-AUDIT.md) ───────────────────────────────── */
+/* nothing anyone taps is smaller than 24 px; with a finger, 44 px */
+button.link, a[href^="tel:"], .tap { min-height: 24px; min-width: 24px; }
+@media (pointer: coarse) {
+  button, .button, summary { min-height: 44px; }
+  button.link, a[href^="tel:"], .tap { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  input[type="checkbox"] { width: 24px; min-height: 24px; }
+}
+/* phones: body text 16 px, lines 1.5 */
+@media (max-width: 639px) { body { font-size: 16px; line-height: 1.5; } }
+/* a working button shows a turning circle */
+button[aria-busy="true"]::before { content: ""; width: 14px; height: 14px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { button[aria-busy="true"]::before { animation-duration: 2s; } }
+/* skip link: the first Tab on every screen */
+.skip { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: var(--acc-btn); color: #fff; font-weight: 600; transform: translateY(-150%); }
+.skip:focus { transform: none; }
+
+/* ── purchases ─────────────────────────────────────────────────────── */
+dialog.drawer.drawer-wide { width: min(1000px, 100vw); }
+.step-title { margin: 18px 0 8px; font-size: 15px; font-weight: 700; }
+.step-title:first-child { margin-top: 0; }
+button.chip { min-height: 34px; padding: 4px 12px; border-radius: 999px; font-size: 13.5px; }
+button.chip.chosen { background: var(--acc2); border-color: var(--acc); color: var(--acc); font-weight: 600; }
+.buy-found { position: absolute; z-index: 5; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; border: 1px solid var(--bd2); border-radius: 12px; background: var(--card); box-shadow: var(--shadow); max-height: 320px; overflow-y: auto; }
+.buy-found button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; text-align: left; background: none; border: 0; color: var(--tx); cursor: pointer; }
+.buy-found button:hover, .buy-found button:focus-visible { background: var(--hv); }
+.buy-lines { width: 100%; min-width: 720px; border-collapse: collapse; }
+.buy-lines th { text-align: left; font-size: 12px; font-weight: 600; color: var(--tx3); text-transform: uppercase; letter-spacing: .04em; padding: 6px 6px; border-bottom: 1px solid var(--bd); }
+.buy-lines td { padding: 8px 6px; border-bottom: 1px solid var(--bd); vertical-align: middle; }
+.buy-lines td:nth-child(2) input { width: 80px; } .buy-lines td:nth-child(3) input, .buy-lines td:nth-child(4) input { width: 110px; } .buy-lines td:nth-child(5) input { width: 150px; }
+.pay-choice { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--bd2); border-radius: 12px; cursor: pointer; }
+.pay-choice input { width: 18px; min-height: 18px; margin-top: 2px; accent-color: var(--acc); }
+.pay-choice.chosen { border-color: var(--acc); background: var(--acc2); }
+.buy-foot { position: sticky; bottom: -16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px -20px -16px; padding: 12px 20px; border-top: 1px solid var(--bd); background: var(--card); }
+.purchases-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+
+/* ── the till ──────────────────────────────────────────────────────── */
+.till-layout { display: grid; gap: 16px; align-items: start; }
+.till-side { display: grid; gap: 12px; min-width: 0; }
+/* the till's top: one row, so that the products start high up */
+.till-head .page-head { margin-bottom: 8px; }
+.till-head h1 { white-space: nowrap; }
+/* the title keeps its width; the figures take what is left, on two lines or a row of their own when there is little */
+.till-head .page-head > .mr-auto { flex: 0 0 auto; }
+.till-head .till-day { flex: 1 1 280px; justify-content: flex-end; }
+@media (max-width: 639px) { .till-head .till-day { flex-basis: 100%; } }
+@media (min-width: 640px) { .till-head .page-head { padding-block: 8px; } }
+.till-day { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: 13.5px; }
+.till-day > div { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.till-day dt { color: var(--tx3); } .till-day dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.till-day > div::before { content: ""; width: 8px; height: 8px; border: 2px solid var(--bd2); border-radius: 50%; }
+@media (max-width: 639px) { .till-day { width: 100%; justify-content: flex-end; } }
+.till-day .till-cash, .pay-choice.till-cash.chosen { border-color: var(--good); }
+.till-day .till-bkash, .pay-choice.till-bkash.chosen { border-color: #c026d3; }
+.till-day .till-card, .pay-choice.till-card.chosen { border-color: #2563eb; }
+.till-day .till-due, .pay-choice.till-due.chosen { border-color: var(--warn); }
+.till-day .till-refund { border-color: var(--bad); }
+.till-day > .till-cash::before { border-color: var(--good); } .till-day > .till-bkash::before { border-color: #c026d3; }
+.till-day > .till-card::before { border-color: #2563eb; } .till-day > .till-due::before { border-color: var(--warn); }
+.till-day > .till-refund::before { border-color: var(--bad); }
+.till-scan { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 6px 10px; border: 1px solid var(--bd2); border-radius: 14px; background: var(--card); }
+.till-scan input { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+.till-unknown { margin-bottom: 10px; border-color: var(--warn) !important; }
+.till-tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
+.till-tabs button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--bd2); background: var(--card); color: var(--tx2); font-weight: 600; }
+.till-tabs button[aria-pressed="true"] { border-color: var(--acc); background: var(--acc2); color: var(--acc); }
+.till-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.till-tile { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 4px; padding: 8px !important; text-align: left; border: 1px solid var(--bd) !important; border-radius: 14px !important; background: var(--card) !important; color: var(--tx) !important; }
+/* beside a card with a photo, a card without one keeps its words at the bottom, in line with the others */
+.till-tile { justify-content: flex-end !important; }
+.till-tile:disabled { opacity: .5; }
+.till-photo { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--hv); overflow: hidden; color: var(--tx3); }
+.till-photo img { width: 100%; height: 100%; object-fit: contain; }
+.till-name { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.till-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.till-bag h2, .till-pay h2 { margin-bottom: 8px !important; }
+.till-line { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--bd); }
+.till-bag .till-line { display: block; overflow-wrap: anywhere; }
+/* in the phone's sale sheet too: the total and Take payment stay at the bottom while the list scrolls */
+.till-bag-foot { position: sticky; bottom: 0; background: var(--card); }
+.till-steps { display: flex; flex: none; align-items: center; gap: 2px; }
+.till-steps .till-qty { width: 52px; min-height: 42px; padding: 0 4px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.till-steps button { min-width: 42px; min-height: 42px; padding: 0 !important; justify-content: center; }
+.till-line-off { min-height: 28px !important; margin-left: 8px; padding: 0 4px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--acc) !important; font-size: 12.5px; font-weight: 600; text-decoration: underline; }
+.till-total { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0; padding-top: 10px; border-top: 2px solid var(--bd2); font-size: 15px; }
+.till-total strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.till-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin: 10px 0; }
+.till-methods .pay-choice { align-items: center; justify-content: center; font-weight: 600; background: var(--card); color: var(--tx); }
+.till-pay .till-methods { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.till-pay .till-methods .pay-choice { flex-direction: column; gap: 4px; min-height: 68px; padding: 8px 2px; font-weight: 700; }
+.till-pay .till-methods svg { flex: none; width: 22px; height: 22px; }
+/* Settings: choosing the till screen. Each drawing is two blocks: where the products go, and the money. */
+.till-screens { display: grid; gap: 8px; margin: 0 0 6px; padding: 0; border: 0; }
+.till-screens legend { margin-bottom: 6px; font-weight: 600; }
+.till-screens label { align-items: center; }
+.till-shape { display: flex; flex: none; gap: 3px; width: 66px; height: 42px; padding: 4px; border: 1px solid var(--bd2); border-radius: 8px; background: var(--card); }
+.till-shape i { display: block; border-radius: 3px; background: var(--bd2); }
+.till-shape i:first-child { flex: 2; } .till-shape i:last-child { flex: 1; }
+.till-shape.tiles i:first-child { background: repeating-linear-gradient(90deg, var(--bd2) 0 9px, transparent 9px 11px); }
+.till-shape.list i:first-child, .till-shape.one_screen i:first-child { background: repeating-linear-gradient(var(--bd2) 0 5px, transparent 5px 8px); }
+.till-shape.one_screen i:last-child { flex: 1.5; background: var(--acc); }
+/* the typed tills: the sale as a list */
+.till-list { display: flex; flex-direction: column; min-width: 0; }
+.till-entry { position: relative; margin-bottom: 8px; }
+.till-suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; margin: 0; padding: 4px !important; max-height: 320px; overflow-y: auto; list-style: none; }
+.till-suggest button { display: flex; width: 100%; min-height: 42px; align-items: center; gap: 10px; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--tx) !important; }
+.till-suggest button.till-suggested, .till-suggest button:hover { background: var(--acc2) !important; }
+.till-row { display: grid; grid-template-columns: minmax(110px, 1fr) 140px 76px 90px 38px; gap: 8px; align-items: center; padding: 6px 2px; border-top: 1px solid var(--bd); }
+.till-row-head { border-top: 0; font-size: 12px; font-weight: 600; color: var(--tx3); text-transform: uppercase; }
+.till-rows { min-height: 160px; max-height: calc(100dvh - 330px); overflow-y: auto; }
+.till-off { width: 100%; min-height: 42px; padding: 0 8px; text-align: right; }
+/* beside the open payment on a smaller laptop the list is narrow: tighter columns */
+@media (max-width: 1399px) {
+  .till-one .till-row { grid-template-columns: minmax(80px, 1fr) 118px 64px 74px 34px; gap: 6px; }
+  .till-one .till-row .till-steps { gap: 1px; }
+  .till-one .till-row .till-steps button { min-width: 34px; }
+  .till-one .till-row .till-steps .till-qty { width: 46px; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .till-with-list .till-row { grid-template-columns: minmax(76px, 1fr) 114px 60px 72px 32px; gap: 5px; }
+  .till-with-list .till-row .till-steps { gap: 1px; }
+  .till-with-list .till-row .till-steps button { min-width: 33px; }
+  .till-with-list .till-row .till-steps .till-qty { width: 44px; }
+}
+/* the sales on hold in a card of their own need no dividing line above them */
+.till-held-card .till-held { margin-top: 0; padding-top: 0; border-top: 0; }
+.till-keys { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0 !important; padding-top: 8px; border-top: 1px solid var(--bd); font-size: 12.5px; color: var(--tx3); }
+.till-rest { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 8px; }
+.till-rest .pay-choice { align-items: center; justify-content: center; min-height: 46px; font-weight: 700; background: var(--card); color: var(--tx); }
+.till-rest .pay-choice.chosen { border-width: 2px; border-color: var(--acc); background: var(--acc2); color: var(--acc); }
+.till-extras { display: grid; gap: 0 12px; align-items: start; margin-top: 12px; }
+@media (min-width: 1280px) { .till-extras { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* Back and Confirm stay in reach however long the panel is; on a phone they take the bottom of the screen */
+.till-pay-actions { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; margin-top: 8px; padding: 10px 0 2px; background: var(--card); }
+.till-pay-actions button { min-height: 52px; }
+.till-pay-actions .till-confirm { flex: 1; justify-content: center; font-size: 17px; font-weight: 800; }
+@media (max-width: 1023px) { .till-pay-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bd); } }
+.till-change { margin: 8px 0 !important; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); font-size: 20px; font-weight: 800; text-align: center; }
+.till-sales-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.till-more { position: relative; }
+.till-more-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; display: grid; gap: 2px; min-width: 210px; padding: 6px !important; }
+.till-more-menu button, .till-more-menu a { justify-content: flex-start; width: 100%; }
+.till-points { display: flex !important; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 8px 0; font-weight: 700; background: var(--card); color: var(--tx); }
+.till-points.chosen { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+/* the phone's bottom bar: the total and a big Pay */
+.till-paybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bd2); background: var(--card); box-shadow: 0 -4px 16px rgb(0 0 0 / .08); }
+.till-paybar-list { flex: 1; min-height: 56px; display: block !important; text-align: left; }
+/* a phone's bar only: Tailwind's lg:hidden loses to the display above */
+@media (min-width: 1024px) { .till-paybar { display: none; } }
+.till-paybar-pay { flex: 1; min-height: 56px; font-size: 18px; font-weight: 800; justify-content: center; }
+.till-room { padding-bottom: 88px; }
+/* a small screen, paying or sale done: the side is a sheet over the products, the same as the "Sale" list's sheet */
+@media (max-width: 1023.98px) {
+  .till-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--bg); box-shadow: 0 0 0 100vmax rgba(10,10,14,.42), 0 -20px 60px -20px rgba(0,0,0,.45); animation: from-below .28s cubic-bezier(.2,.8,.2,1); }
+}
+
+/* ── settings: one row of tabs ─────────────────────────────────────── */
+.settings-tabs { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 4px; margin: 0 0 14px; padding: 6px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--bd); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.settings-tabs::-webkit-scrollbar { display: none; }
+.settings-tabs-title { flex: none; margin: 0 10px 0 8px !important; font-size: 16px !important; }
+.settings-tabs a { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 11px; color: var(--tx2); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.settings-tabs a:hover { background: var(--hv); color: var(--tx); }
+.settings-tabs a[aria-current="page"] { background: var(--acc-btn); color: #fff; }
+@media (max-width: 639px) { .settings-tabs { margin-inline: -16px; border-radius: 0; border-inline: 0; } .settings-tabs-title { display: none; } }
+
+/* ── lists as tables on a computer, compact rows on a phone ─────────── */
+.table-card { padding: 0 !important; overflow: hidden; }
+.thead, .trow { display: grid; gap: 14px; align-items: center; padding: 10px 16px; }
+.thead { display: none; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--tx3); border-bottom: 1px solid var(--bd); background: var(--hv); }
+.trow { color: inherit; text-decoration: none; border-top: 1px solid var(--bd); }
+.thead + .trow { border-top: 0; }
+.trow:hover { background: var(--hv); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+.only-wide { display: none; }
+.products-grid { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.history-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.past-grid { grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; }
+.past-total { margin: 0 0 10px !important; }
+.expenses-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.table-day { margin: 0 !important; padding: 8px 16px; font-size: 13px !important; font-weight: 700; color: var(--tx2); background: var(--bg); border-top: 1px solid var(--bd); }
+.thead + section .table-day { border-top: 0; }
+.customers-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.report-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.report-kind-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.report-days-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.report-products-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.export-grid { grid-template-columns: minmax(0, 1fr); }
+.banners-grid { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
+.popups-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.discounts-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.sales-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.bundles-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.bundle-part-grid { grid-template-columns: 40px minmax(0, 1fr) auto auto; }
+.loyalty-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.moves-grid { grid-template-columns: 70px minmax(0, 1fr); }
+.reviews-grid { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
+.reviews-grid .review-actions { grid-column: 1 / -1; }
+.support-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.support-grid > :nth-child(3) { grid-column: 1 / -1; order: 1; }
+.review-stars { color: #e0a100; letter-spacing: 1px; white-space: nowrap; }
+.review-body { margin: 4px 0 0 !important; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-reply { margin: 6px 0 0 !important; padding: 6px 10px; border-left: 3px solid var(--acc); border-radius: 6px; background: var(--hv); font-size: 13px; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.review-actions button { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.support-message { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; color: var(--tx2); }
+.support-full { margin: 12px 0 !important; padding: 12px; border-radius: 12px; background: var(--hv); white-space: pre-wrap; overflow-wrap: anywhere; }
+.blog-grid { grid-template-columns: 44px minmax(0, 1fr); }
+.import-grid { grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; }
+.import-grid .import-notes { grid-column: 1 / -1; font-size: 12.5px; }
+.import-past-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.category-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--bd); }
+.category-row:first-child { border-top: 0; }
+.category-row.category-sub { padding-left: 28px; }
+.category-more { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 10px; }
+.category-more.category-sub { padding-left: 28px; }
+button.name-button { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; text-align: left; }
+button.name-button:hover { color: var(--acc); text-decoration: underline; }
+button.category-name { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 4px 0; border: 0; background: none; color: inherit; font-weight: 400; text-align: left; cursor: text; }
+.category-row .thumb { width: 40px; height: 40px; }
+.ads-grid, .adcamp-grid, .admeta-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.visits-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.emails-layout { display: grid; gap: 14px; }
+.emails-pick { grid-template-columns: minmax(0, 1fr) auto; }
+.emails-edit { display: grid; gap: 18px; margin-top: 12px; }
+.emails-frame { display: block; width: 100%; height: 560px; margin: 6px auto 0; border: 1px solid var(--bd); border-radius: 12px; background: #f3f4f6; }
+.emails-frame-phone { max-width: 375px; }
+.emails-more { margin: 10px 0; }
+.emails-more summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+/* choosing the e-mail style: a small drawing of each, in the chosen colour */
+.email-shape { display: flex; flex: none; flex-direction: column; width: 46px; height: 46px; padding: 4px; border: 1px solid var(--bd2); border-radius: 8px; background: #fff; }
+.email-shape i { display: block; height: 11px; border-radius: 3px; background: var(--shade); }
+.email-shape.plain i { height: 4px; margin-top: 7px; border-radius: 0; }
+.email-shape.soft { border-radius: 14px; background: #f6f1ea; }
+.email-shape.soft i { width: 22px; margin: 2px auto 0; border-radius: 9px; }
+.row .email-colour { flex: none; width: 56px !important; height: 40px; padding: 2px; }
+/* mid grey behind it, so that a white logo and a black one can both be seen */
+.email-logo { max-height: 40px; max-width: 160px; border-radius: 6px; background: #9ca3af; padding: 4px; }
+.email-upload { display: inline-flex; align-items: center; min-height: 42px; padding: 0 14px; border: 1px solid var(--bd2); border-radius: 10px; cursor: pointer; font-weight: 600; }
+.email-upload:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
+.email-parts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 6px; padding: 0; border: 0; }
+.email-parts legend { width: 100%; margin-bottom: 4px; font-weight: 600; }
+.emails-sms { max-width: 340px; margin-top: 6px; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--hv); white-space: pre-wrap; overflow-wrap: anywhere; }
+.emails-log-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.emails-log-grid > :nth-child(2) { grid-column: 1 / -1; order: 1; }
+.reminders-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.reminders-grid > :nth-child(2) { grid-column: 1 / -1; order: 1; }
+.reminders-grid > :nth-child(6) { grid-column: 1 / -1; order: 2; }
+.reminders-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.reminders-actions button, .reminders-actions .button { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.crm-customers-grid { grid-template-columns: 36px minmax(0, 1fr) auto auto; }
+.crm-tick { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 !important; cursor: pointer; }
+.crm-tick input { width: 20px; height: 20px; }
+.lasts-grid { grid-template-columns: minmax(0, 1fr) 110px; }
+@media (min-width: 1024px) {
+  .thead { display: grid; }
+  .till-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+  .till-side { position: sticky; top: 12px; }
+  /* a long sale never makes the page longer: the list scrolls inside its card, which fits the screen */
+  .till-side .till-bag { display: flex; flex-direction: column; max-height: calc(100dvh - 112px); }
+  .till-side .till-bag > * { flex: none; }
+  .till-side .till-bag > .till-lines { flex: 0 1 auto; min-height: 90px; overflow-y: auto; }
+  .till-side .till-held { max-height: 18dvh; overflow-y: auto; }
+  .till-layout.till-with-list { grid-template-columns: minmax(0, 1fr) clamp(260px, 24vw, 350px); }
+  .till-layout.till-one { grid-template-columns: minmax(0, 1fr) minmax(390px, 450px); }
+  /* the payment open beside the list: it scrolls by itself when a screen is short, Confirm staying at its bottom */
+  .till-one .till-side { max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .till-sales-grid { grid-template-columns: minmax(180px, 1.4fr) 80px minmax(200px, 1.6fr) 110px 96px; }
+  .till-room { padding-bottom: 0; }
+  .only-wide { display: block; }
+  .only-narrow { display: none !important; }
+  .products-grid { grid-template-columns: 44px minmax(220px, 2.4fr) minmax(120px, 1.2fr) 130px 80px 90px 110px 80px; }
+  .expenses-grid { grid-template-columns: minmax(180px, 1fr) 130px minmax(200px, 2fr) 120px 44px; }
+  .purchases-grid { grid-template-columns: minmax(170px, 1.2fr) 80px minmax(160px, 2fr) 110px 120px 96px; }
+  .import-grid { grid-template-columns: minmax(200px, 1.6fr) 170px minmax(120px, .8fr) 100px minmax(200px, 2fr); }
+  .import-grid .import-notes { grid-column: auto; }
+  .import-past-grid { grid-template-columns: minmax(200px, 1.6fr) minmax(180px, 1fr) 180px; }
+  .history-grid { grid-template-columns: 64px minmax(220px, 1.3fr) minmax(200px, 2fr) 110px minmax(120px, .8fr); }
+  .past-grid { grid-template-columns: 170px minmax(180px, 2fr) minmax(120px, 1fr) minmax(100px, 1fr) 130px 96px; }
+  .report-grid { grid-template-columns: minmax(0, 1fr) 110px 150px; }
+  .report-days-grid { grid-template-columns: minmax(110px, 1fr) 64px 110px 80px 120px 120px 110px 110px 130px; }
+  .report-products-grid { grid-template-columns: minmax(160px, 1fr) 80px 130px 130px 130px; }
+  .export-grid { grid-template-columns: minmax(0, 1fr) auto; }
+  .customers-grid { grid-template-columns: minmax(200px, 2fr) 130px minmax(110px, 1fr) 70px 110px 120px 110px; }
+  .banners-grid { grid-template-columns: 64px minmax(200px, 1.6fr) minmax(150px, 1fr) minmax(170px, 1.1fr) minmax(110px, .8fr) 64px 44px; }
+  .popups-grid { grid-template-columns: minmax(220px, 1.6fr) minmax(220px, 1.4fr) minmax(170px, 1fr) 64px 44px; }
+  .discounts-grid { grid-template-columns: minmax(180px, 1.4fr) minmax(120px, 1fr) 90px 130px 70px 96px; }
+  .sales-grid { grid-template-columns: minmax(220px, 2fr) 120px minmax(180px, 1.2fr) 120px 70px 96px; }
+  .bundles-grid { grid-template-columns: minmax(240px, 2fr) minmax(150px, 1fr) 110px 170px 120px 70px 96px; }
+  .loyalty-grid { grid-template-columns: minmax(180px, 1.6fr) 130px 100px 130px 130px 210px; }
+  .moves-grid { grid-template-columns: 80px 110px minmax(180px, 1.2fr) minmax(220px, 2fr) 140px; }
+  .reviews-grid { grid-template-columns: minmax(160px, 1fr) minmax(280px, 3fr) minmax(150px, 1fr) 64px 100px 260px; }
+  .reviews-grid .review-actions { grid-column: auto; }
+  .support-grid { grid-template-columns: 150px minmax(160px, 1fr) minmax(260px, 3fr) 170px 120px; }
+  .support-grid > :nth-child(3) { grid-column: auto; order: 0; }
+  .blog-grid { grid-template-columns: 44px minmax(240px, 3fr) 110px 120px 120px; }
+  .ads-grid { grid-template-columns: minmax(180px, 2fr) 70px 110px 100px 100px; }
+  .adcamp-grid { grid-template-columns: minmax(180px, 2fr) 70px 110px 100px; }
+  .admeta-grid { grid-template-columns: minmax(200px, 2fr) 110px 80px 100px 130px 110px 80px; }
+  .visits-grid { grid-template-columns: minmax(0, 1fr) 90px minmax(90px, auto); }
+  .emails-layout { grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+  .emails-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .emails-log-grid { grid-template-columns: minmax(180px, 1fr) minmax(260px, 2.4fr) minmax(170px, 1fr) 120px; }
+  .emails-log-grid > :nth-child(2) { grid-column: auto; order: 0; }
+  .reminders-grid { grid-template-columns: minmax(170px, 1fr) minmax(180px, 1.4fr) 140px 170px 170px minmax(280px, 1.4fr); align-items: center; }
+  .reminders-grid > :nth-child(2), .reminders-grid > :nth-child(6) { grid-column: auto; order: 0; }
+  .crm-customers-grid { grid-template-columns: 36px minmax(200px, 2fr) 130px 120px 80px minmax(160px, 1fr) 120px; }
+}
+
+/* ── printed documents: black on white, sized in millimetres ───────────── */
+.print-dialog { position: fixed; inset: 0; z-index: 60; overflow: auto; outline: none; padding: 24px 16px; background: rgba(10,10,14,.55); backdrop-filter: blur(2px); animation: enter .25s ease-out both; }
+.print-panel { max-width: 860px; min-height: 0 !important; margin: 0 auto; border-radius: 18px; overflow: clip; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); padding-bottom: 8px; }
+.print-panel .print-toolbar { border-radius: 18px 18px 0 0; }
+@media (max-width: 639px) { .print-dialog { padding: 8px 0 0; } .print-panel { border-radius: 16px 16px 0 0; } .print-page { transform-origin: top left; } }
+.print-root { --ink: #000; --paper: #fff; --line: #bbb; background: #e9e9ec; min-height: 100vh; color: var(--ink); font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.print-toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #ddd; color: #111; }
+.print-warning { flex-basis: 100%; margin: 0; display: flex; align-items: center; gap: 6px; color: #8a4b00; font-size: 13px; }
+.print-page { position: relative; overflow: hidden; margin: 16px auto; background: var(--paper); box-shadow: 0 4px 20px rgba(0,0,0,.12); box-sizing: border-box; }
+.print-doc-invoice, .print-doc-slip { width: 210mm; min-height: 297mm; padding: 16mm 15mm; }
+.print-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #555; }
+.print-page .print-label { display: block; margin-bottom: 2px; }
+.print-small { font-size: 11px; color: #444; }
+.print-strong { font-weight: 700; }
+.print-num { text-align: right; white-space: nowrap; }
+.print-tick { width: 26px; text-align: center; }
+.print-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid var(--ink); }
+.print-totals { margin-left: auto; border-collapse: collapse; min-width: 240px; }
+.print-totals td { padding: 3px 0; } .print-totals td:last-child { text-align: right; padding-left: 24px; white-space: nowrap; }
+.print-grand td { border-top: 2px solid var(--ink); padding-top: 6px; font-size: 16px; font-weight: 800; }
+.print-note { border: 1.5px dashed var(--ink); padding: 8px 10px; margin-bottom: 12px; }
+.print-signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+.print-signs > div { border-top: 1px solid var(--ink); padding-top: 4px; font-size: 11px; }
+.print-foot { position: absolute; left: 15mm; right: 15mm; bottom: 12mm; border-top: 1px solid var(--line); padding-top: 8px; font-size: 11px; color: #444; }
+.print-void { position: absolute; inset: 0; display: grid; place-items: center; font-size: 72px; font-weight: 900; color: rgba(200,0,0,.18); transform: rotate(-24deg); pointer-events: none; }
+.barcode svg { display: block; margin: 0 auto; }
+
+/* invoice: the bill */
+.inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.inv-shop { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+.inv-title { font-size: 40px; font-weight: 300; letter-spacing: .14em; text-transform: uppercase; line-height: 1; }
+.inv-facts { display: grid; grid-template-columns: repeat(4, 1fr); background: #f1f1f3; border-radius: 4px; padding: 10px 12px; gap: 12px; margin-bottom: 18px; }
+.inv-parties { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+.inv-stamp { border: 3px solid var(--ink); padding: 6px 14px; font-size: 15px; font-weight: 900; letter-spacing: .1em; transform: rotate(-4deg); }
+.inv-stamp-paid { border-color: #0a7a3a; color: #0a7a3a; }
+.inv-table { width: 100%; border-collapse: collapse; }
+.inv-table th { background: var(--ink); color: #fff; text-align: left; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 7px 8px; }
+.inv-table th.print-num { text-align: right; }
+.inv-table td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.inv-table tbody tr:nth-child(even) td { background: #f7f7f8; }
+.inv-end { display: flex; justify-content: space-between; gap: 24px; margin-top: 16px; }
+.inv-terms { max-width: 85mm; font-size: 12px; }
+.inv-code { margin-top: 10px; }
+.inv-end .print-grand td { background: var(--ink); color: #fff; padding: 8px 10px; border: 0; }
+/* packing slip: what is in the box, no money */
+.slip-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 3px solid var(--ink); padding-bottom: 10px; margin-bottom: 14px; }
+.slip-title { font-size: 13px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.slip-order { font-size: 34px; font-weight: 900; line-height: 1.1; }
+.slip-to { border: 2px solid var(--ink); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; max-width: 110mm; }
+.slip-name { font-size: 20px; font-weight: 800; }
+.slip-count { font-size: 14px; margin-bottom: 10px; }
+.slip-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.slip-table th { text-align: left; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 2px solid var(--ink); padding: 6px; }
+.slip-table td { border-bottom: 1px dashed #999; padding: 10px 6px; vertical-align: middle; }
+.slip-table .print-tick { width: 52px; }
+.slip-qty { width: 52px; text-align: center; }
+.slip-qty-box { display: inline-block; min-width: 30px; padding: 2px 6px; border: 2px solid var(--ink); border-radius: 4px; font-size: 18px; font-weight: 900; }
+.slip-sku { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.slip-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; font-size: 12px; }
+.slip-checks .print-label { flex-basis: 100%; }
+.slip-check { display: inline-flex; align-items: center; gap: 6px; }
+.print-doc-label { width: 100mm; height: 150mm; padding: 5mm; display: flex; flex-direction: column; gap: 3mm; font-size: 12px; }
+.label-top { display: flex; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 2mm; font-size: 11px; }
+.label-name { font-size: 17px; font-weight: 800; }
+.label-phone { font-size: 22px; font-weight: 800; letter-spacing: .03em; }
+.label-city { display: inline-block; margin-top: 2mm; padding: 1px 8px; border: 2px solid var(--ink); font-weight: 800; }
+.label-cod { border: 3px solid var(--ink); text-align: center; padding: 3mm; font-size: 18px; font-weight: 900; }
+.label-code { text-align: center; }
+.label-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; }
+.label-note { border: 1px dashed var(--ink); padding: 2mm; font-size: 11px; }
+.label-from { margin-top: auto; border-top: 1px solid var(--ink); padding-top: 2mm; font-size: 10px; }
+.receipt-panel { max-width: 420px; }
+/* barcode labels for a label printer: one label a page, the barcode stretched to the width */
+.shelf-label { display: flex; flex-direction: column; justify-content: space-between; padding: 1.5mm 2mm; text-align: center; color: #000; }
+.shelf-38x25 { width: 38mm; height: 25mm; font-size: 7.5pt; }
+.shelf-50x30 { width: 50mm; height: 30mm; font-size: 9pt; }
+.shelf-name { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; font-weight: 600; }
+.shelf-price { font-weight: 800; font-size: 1.25em; line-height: 1.1; }
+.shelf-label .barcode { display: block; width: 100%; }
+.shelf-label .barcode svg { display: block; width: 100%; height: 9mm; }
+.shelf-50x30 .barcode svg { height: 11mm; }
+.shelf-label .barcode figcaption { font-size: 6.5pt; letter-spacing: .08em; }
+.shelf-labels { padding: 8px 0; }
+.print-doc-receipt { width: 80mm; padding: 4mm 4mm 6mm; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; }
+.rc-shop { text-align: center; font-size: 15px; font-weight: 800; }
+.rc-center { text-align: center; font-size: 11px; }
+.rc-rule { border-top: 1px dashed var(--ink); margin: 2mm 0; }
+.rc-row { display: flex; justify-content: space-between; gap: 6px; }
+.rc-row > span:last-child { white-space: nowrap; }
+.rc-item { margin-bottom: 1.5mm; }
+.rc-grand { margin-top: 1mm; padding-top: 1mm; border-top: 1px solid var(--ink); font-size: 14px; font-weight: 800; }
+.rc-code { margin: 3mm 0 2mm; text-align: center; }
+
+@media print {
+  /* only the pages: the screens behind the pop-up are left out */
+  body:has(> .print-dialog) > #root { display: none !important; }
+  .print-dialog { position: static; overflow: visible; padding: 0; background: none; backdrop-filter: none; animation: none; }
+  .print-panel { max-width: none; margin: 0; border-radius: 0; box-shadow: none; padding: 0; overflow: visible; }
+  /* the pop-up stops the page behind from scrolling; on paper every page must come out */
+  body:has(> .print-dialog) { overflow: visible !important; }
+  .print-root { min-height: 0; }
+  .print-root { background: none; }
+  .print-toolbar { display: none; }
+  .print-page { margin: 0; box-shadow: none; break-after: page; }
+  .print-page:last-child { break-after: auto; }
+  .print-root, .print-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ── blog post editor ─────────────────────────────────────────────── */
+input.blog-title { font-size: 22px; font-weight: 700; }
+.blog-article-card { padding: 0 !important; overflow: hidden; }
+.blog-toolbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid var(--bd); background: var(--card); }
+.blog-tool { min-height: 36px !important; min-width: 36px; padding: 6px !important; cursor: pointer; }
+.blog-article { min-height: 360px; padding: 16px 20px; outline: none; font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+.blog-article:empty::before { content: attr(data-placeholder); color: var(--tx3); }
+.blog-article h2 { font-size: 1.35rem; margin: 1.2em 0 .4em; }
+.blog-article h3 { font-size: 1.1rem; font-weight: 600; margin: 1em 0 .3em; }
+.blog-article p { margin: 0 0 .8em; }
+.blog-article blockquote { margin: 0 0 .8em; padding-left: 14px; border-left: 3px solid var(--bd2); color: var(--tx2); }
+.blog-article img { max-width: 100%; height: auto; border-radius: 10px; }
+.blog-article ul, .blog-article ol { padding-left: 24px; }
+.blog-article table { border-collapse: collapse; margin: 0 0 .8em; }
+.blog-article th, .blog-article td { border: 1px solid var(--bd2); padding: 6px 10px; text-align: left; vertical-align: top; }
+.blog-cover { margin-bottom: 14px; border-radius: 12px; }
+.blog-cover img { width: 160px; height: 90px; object-fit: cover; border-radius: 10px; }
+.blog-cover-empty { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 72px; padding: 12px; border: 2px dashed var(--bd2); border-radius: 12px; color: var(--tx2); cursor: pointer; text-align: center; }
+.blog-drop { outline: 3px dashed var(--acc); outline-offset: 2px; }
+.blog-checks { margin-top: 12px; }
+.blog-checks summary, .blog-more summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.blog-checks ul { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 8px; }
+.blog-checks li.ok { color: var(--tx2); }
+.blog-checks li.ok > span:first-child { color: var(--good); }
+.blog-more { margin-top: 12px; }
+.blog-reader { max-width: 720px; margin: 0 auto; }
+.blog-reader h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 .4em; }
+.blog-reader-tags { color: var(--acc); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 .5em; }
+.blog-reader-excerpt { font-size: 1.1rem; color: var(--tx2); }
+.blog-reader-cover { width: 100%; max-height: 360px; object-fit: cover; border-radius: 14px; margin: 8px 0 18px; }
+.blog-reader .blog-article { padding: 0; min-height: 0; }
+
+/* Bangla (Settings → Appearance): a Bangla face where the device has one, a little more height for the vowel signs, and
+   no letter spacing, which pulls joined letters apart. Outside the layers, so it wins over the utilities. */
+html[lang="bn"] body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", "Nirmala UI", "Kohinoor Bangla", "Bangla Sangam MN", sans-serif; line-height: 1.55; }
+html[lang="bn"] [class*="tracking-"] { letter-spacing: 0; }
+html[lang="bn"] [class*="leading-tight"] { line-height: 1.35; }

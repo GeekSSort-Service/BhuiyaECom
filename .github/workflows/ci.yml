@@ -1,0 +1,119 @@
+# What runs on every pull request and every push to dev, staging and main. The same commands you run by hand:
+#   web = `pnpm check`   server = `pnpm server:check`   db = `pnpm test:db` (its database made by hand here, see below)
+# Not here yet: the browser tests (`pnpm test:e2e`) and k6, which need the whole stack. They run locally for now.
+name: CI
+
+on:
+  push:
+    branches: [dev, staging, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# a newer push to the same branch makes the older run pointless
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: web (tsc, vitest, next build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  server:
+    name: server (fmt, clippy, cargo test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      db:
+        image: postgres:17.12-trixie
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_DB: shop
+          # a database that lives only for this run: no password to keep anywhere
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://shop@127.0.0.1:5432/shop
+      # every file in server/tests is built into its own program: without this they filled the disk of the old project's runner
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      # the version and components come from server/rust-toolchain.toml
+      - run: rustup toolchain install
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  db:
+    name: db (JavaScript tests on a real PostgreSQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17.12-trixie
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_DB: shop_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://shop@127.0.0.1:5432/shop_test
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - run: rustup toolchain install
+        working-directory: server
+      # the tables come from the Rust migrations, the same ones production uses (locally `pnpm test:db` does this in a container)
+      - run: cargo run --locked -- migrate
+        working-directory: server
+        env:
+          DATABASE_URL: postgres://shop@127.0.0.1:5432/shop_test
+      - run: pnpm exec vitest run --project db
+
+  images:
+    name: images build, compose files are valid
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t bhuiyaecom-api:ci server
+      - run: docker build -t bhuiyaecom:ci .
+      - name: The compose file is valid
+        run: docker compose config -q
+        env:
+          # placeholders: nothing is started
+          POSTGRES_PASSWORD: placeholder
+          GRAFANA_PASSWORD: placeholder
