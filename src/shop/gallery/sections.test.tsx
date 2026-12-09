@@ -1,0 +1,30 @@
+// @vitest-environment jsdom
+import { render } from "@testing-library/react"
+import { describe, expect, it } from "vitest"
+import { gallerySections } from "./sections"
+
+describe("gallery sections", () => {
+  it("each has an id for its link, a title and something to show", () => {
+    for (const s of gallerySections) {
+      expect(s.id).toMatch(/^[a-z0-9-]+$/)
+      expect(s.title.length).toBeGreaterThan(0)
+      const { container, unmount } = render(<>{s.render()}</>)
+      expect(container.firstChild, `${s.id} renders nothing`).not.toBeNull()
+      unmount()
+    }
+  })
+
+  it("have different ids, and all together make no repeated element id on the page (the gallery shows them side by side)", () => {
+    expect(new Set(gallerySections.map((s) => s.id)).size).toBe(gallerySections.length)
+    const { container } = render(<>{gallerySections.map((s) => <div key={s.id}>{s.render()}</div>)}</>)
+    const ids = [...container.querySelectorAll("[id]")].map((e) => e.id)
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+  })
+
+  it("covers the states that are easy to get wrong: sold out, a sale, no picture", () => {
+    const { container } = render(<>{gallerySections.map((s) => <div key={s.id}>{s.render()}</div>)}</>)
+    expect(container.textContent).toContain("Sold out")
+    expect(container.querySelector("s")).not.toBeNull()
+    expect(container.querySelector(".card .media")).not.toBeNull()
+  })
+})
