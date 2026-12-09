@@ -1,17 +1,24 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"            # or pip, nuget, maven, gradle, docker
+  - package-ecosystem: "npm"            # pnpm is covered by the npm ecosystem
     directory: "/"
-    target-branch: "dev"                # Services: staging
+    target-branch: "staging"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
     commit-message:
       prefix: "build(deps)"
-  - package-ecosystem: "github-actions"
+  - package-ecosystem: "docker"         # Dockerfile base images
     directory: "/"
-    target-branch: "dev"
+    target-branch: "staging"
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "ci(deps)"
+      prefix: "build(deps)"
+  - package-ecosystem: "docker-compose" # images in compose.yaml
+    directory: "/"
+    target-branch: "staging"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "build(deps)"
