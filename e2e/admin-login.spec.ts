@@ -1,5 +1,7 @@
 // Staff sign-in through the real admin screens. Needs a staff login in E2E_OWNER_EMAIL / E2E_OWNER_PASSWORD
 // (locally from .env.dev-owner); without one these tests are skipped, not failed.
+// nginx lets 6 sign-in calls through at once, then 5 a minute per address: this suite uses 5 (see also smoke.spec.ts), so nothing
+// else should sign in through nginx in the same minute.
 import { expect, test } from "@playwright/test"
 
 const email = process.env.E2E_OWNER_EMAIL

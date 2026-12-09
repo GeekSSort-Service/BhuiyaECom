@@ -8,7 +8,10 @@ import { expect, test } from "@playwright/test"
 test("claiming other addresses in forwarding headers does not get around a per-address limit", async ({ request }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one run per ten minutes (see the top of the file)")
   const statuses: number[] = []
-  for (let i = 1; i <= 25; i++) {
+  // 22 calls (the limit is 20 in ten minutes), one every 120 ms: fast enough to hit the limit, slow enough (8 a second) not to hit
+  // nginx's own 10 a second, which would make the tests that run after this one fail with 429
+  for (let i = 1; i <= 22; i++) {
+    await new Promise((done) => setTimeout(done, 120))
     const claimed = `198.51.100.${i}`
     const answer = await request.post("/api/store/kc/track", {
       data: {},
