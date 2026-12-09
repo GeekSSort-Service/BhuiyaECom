@@ -2,15 +2,23 @@
 
 The look of the BhuiyaECom shop (`src/app/(shop)/globals.css`, `src/shop/**`). Layout and behaviour follow shwapno.com; the
 brand, colours, words and pictures are our own (RULES.md section 5). Shoppers are mostly on a phone: design at 390 px first,
-then check at 1568 px. Tokens live in `@theme` in `globals.css`; this file says why and how to use them.
+then check at 1568 px. Tokens live in `@theme` in `src/app/(shop)/styles/tokens.css`; this file says why and how to use them.
 
 ## Where the CSS lives
 
 `src/app/(shop)/globals.css` only imports Tailwind and one plain CSS file per component group from `src/app/(shop)/styles/`
 (`tokens.css`, `header.css`, `page-card.css`, `home-hero.css`, `home-sections.css`, `bag-float.css`, `product-page.css`,
 `listing-pages.css`, `footer.css`, `responsive.css`, `forced-colors.css`), in that order: the order is the cascade, and each file
-wraps its rules in `@layer components`. A new component group gets its own file, imported before `responsive.css`, so two people
-(or agents) rarely edit the same file. Tailwind stays for the `@theme` tokens; the markup uses semantic class names, not utilities.
+wraps its rules in `@layer components`. These files style the older components (header, card, home sections, product page, footer).
+
+**Styling rule (owner, 2026-12-09):** new components are styled with **Tailwind utility classes in the markup** (the UI basics in
+`src/shop/ui` are the model), using the `@theme` tokens as Tailwind names (`bg-brand`, `text-ink`, `border-line`, `rounded-pill`,
+`shadow-card`, `ease-out-soft`, `animate-shimmer`). No hex in class strings: a missing colour, shadow or keyframe becomes a token in
+`@theme` (tokens.css), documented here. Variants live in a const map inside the component; every component takes `className` and
+merges it with `cn()` (`src/shop/ui/cn.ts`: clsx + tailwind-merge, taught our theme names), so a caller can override one property.
+Use Tailwind variants for states (`hover:`, `focus-visible:`, `disabled:`, `aria-busy:`, `aria-[current=page]:`, `motion-safe:`,
+`motion-reduce:`, `forced-colors:`). The named classes in `styles/` stay for the older components until they are touched; delete a
+rule there only when nothing uses it. Utilities are in a later cascade layer than `components`, so they win over those files.
 
 ## Brand idea
 
@@ -36,7 +44,7 @@ WCAG 2.x, measured with a script (sRGB relative luminance), not estimated. Text 
 
 | Token | Hex | Use | Contrast (measured) |
 |---|---|---|---|
-| `brand` | `#F7791F` | header bar, primary buttons (`.btn`, `.btn-add`, Shop now), selected chips, tile names, bag count, section stroke | ink on it 6.35; on `night` 6.14; never text on white (2.72) |
+| `brand` | `#F7791F` | header bar, primary buttons (Button, `.btn`, Shop now), selected chips, tile names, bag count, section stroke | ink on it 6.35; on `night` 6.14; never text on white (2.72) |
 | `brand-strong` | `#EB6A12` | hover/press of `brand`, edge of selected chips | ink on it 5.44 |
 | `brand-deep` | `#923B06` | orange words and links, text on tints, focus ring on light, stepper signs | on white 7.37; on `surface` 6.91; on `brand-tint` 6.66; on `brand-tint-strong` 5.87; white on it 7.37 |
 | `brand-edge` | `#D9600D` | 1 px rim of the white search pill on the bar | 3.73 against the white field |
@@ -123,23 +131,20 @@ fewer than 4 categories), children as a plain list. Light tinted backdrop; fade 
 **Product card** (`.card`, the card guide). White, radius `lg`, line border, `card` shadow; hover: lift 2 px, `raised`
 shadow, title turns `brand-deep`; press: scale 0.985; keyboard: 3 px `brand-deep` ring on the whole card. Regions in order:
 picture (square, white frame, `object-fit: contain`, 6% inset; no picture = tinted frame with the outline bag), then
-`.delivery-line` (optional), title (2 lines kept, clamped), then the content `div` (price, sold-out, `.btn-add`). Corner slots:
-`.discount-flag` top-left, `.badge` top-right. Sold out: picture greyed, a "Sold out" pill in words.
+`.delivery-line` (optional), title (2 lines kept, clamped), then the content `div` (price, sold-out, a full `Button`). Corner slots:
+`DiscountFlag` top-left (`absolute top-2 start-4`), `Badge` top-right (`absolute top-4 end-4`). The picture is `ProductImage`
+(`framed={false}`: its look stays in page-card.css). Sold out: picture greyed, a "Sold out" pill in words.
 
 **Price** (`.price`). Now-price 1.125rem/800 ink; with an old price the now-price turns sale red and the old one is muted
 and struck (and read as "Was ..." to screen readers). "From" in muted small type before a range.
 
 **Slots ready in CSS (to be built by later slices):**
-- `.btn-add`: full-width tangerine pill with ink words, "+ Add to bag", 44 px; hover `brand-strong`; press scale 0.97; `:disabled` = surface with
-  muted text. The quantity stepper (`.qty-stepper`: button, output, button) that replaces it after adding: same pill size, `-` qty `+`,
-  `brand-tint` background, `brand-deep` signs.
+- Add to bag: a full primary `Button` (`full icon="plus"`); after adding, the `QuantityStepper` takes its place.
 - `.bag-button` (+ `.bag-count`, `.bag-total`): in the header `actions` area, espresso pill with a bag icon, tangerine count,
   total. Announce changes with an `aria-live` region (RULES.md section 5). On a phone also show a sticky bottom bar
   "View bag - 3 items - K 58.20" (espresso, 56 px, above the safe area) once the bag is not empty.
-- `.badge` with `data-tone`: default `fresh` ("New"), `top` `fresh-deep` ("Top seller"), `picked` honey with ink ("Most picked").
-- `.discount-flag`: sale-red pennant hanging from the picture's top edge, two short lines ("K5" / "OFF").
 - `.delivery-line`: small `fresh-deep` text with a green dot ("Delivery in 1-2 hours"), only when the server says so.
-- `.btn`: the general primary button (also used by the error notice).
+- `.btn`: the older pages' primary button (not-found link, error retry); new code uses `Button`.
 
 **Empty and error states** (`.empty`, `.notice`): white, dashed `line-strong` border, the outline bag on a `brand-tint`
 disc, centred muted text (the error's sentence in ink), a primary button
@@ -193,7 +198,7 @@ right (its name is "See all <title>").
 
 ## Catalogue pages (built: `ProductView.tsx`, `Pagination.tsx`, the category, search, not-found and error pages)
 
-**Trail** (`.trail`, the breadcrumbs guide). Plain `brand-deep` links with a drawn chevron between them, the deepest category
+**Trail** (`Breadcrumb`, the breadcrumbs guide). Plain `brand-deep` links with a drawn chevron between them, the product itself (current page)
 in ink and bold, underlined on hover, 44 px hit areas.
 
 **Product page** (`.product`). Phone: trail, gallery, then the facts. Gallery (`.product-gallery`): one picture fills the width
@@ -205,7 +210,7 @@ row (`.product-price`: now-price 2rem/800, red only beside a struck-out old pric
 tick, or the grey "Sold out" pill), the options (`.options`: boxes with the size bold and its price; a sold-out one dashed and
 muted with its pill; the bag slice turns them into radio buttons in the same boxes), then the description (`pre-line`, 65ch).
 No picture: the outline bag on cream. Sold out: pictures greyed.
-**Slot `.product-buy`** (bag slice): one row after the price row, `.qty-stepper` then `.btn-add` (52 px tall, fills the rest).
+**Slot `.product-buy`** (bag slice): one row after the price row, `QuantityStepper` then a `Button` (`className="flex-1 min-h-13 text-base"`).
 
 **Category page.** Title, then `.subcategories`: white pills with a soft shadow (a sideways row on a phone, wrapping from
 48rem), tinted on hover. Then the grid and the pagination.
@@ -218,6 +223,34 @@ forward chevron (the way on is the stronger one). Each keeps its column when the
 
 **Not found** (`.lost`). Centred: a drawn tangerine bag with a question mark and a green leaf on an apricot disc, the title, and
 "Back to the shop" as the primary button.
+
+## UI basics (built: `src/shop/ui/`, Tailwind utilities, all states in the gallery at `/design/components`)
+
+Small, typed, server-safe unless marked "client". Each takes `className` (merged with `cn`). Text comes from `t()` (`en.ts`).
+- **Button** `variant: primary | secondary | quiet`, `size: md | sm`, `full`, `icon`/`iconEnd`, `pending`, `disabled`; with
+  `href` it is a link that looks like a button (it goes somewhere), without it a `<button type="button">` (or `type="submit"`).
+  `pending` = `aria-busy` + spinner over the words, keeps focus and name, ignores presses, never submits twice. `sm` looks 36 px but
+  keeps a 44 px target. Primary = the one main action per area; secondary = the other choices; quiet = low-key actions in text.
+  On the tangerine bar pass `focus-visible:outline-ink` (brand-deep on brand is only 2.7:1).
+- **IconButton** `label` (required, the name), `icon`, `variant`, `pressed` (only for a toggle). 44x44. **Icon** `name, size`:
+  our own line icons (`IconName`), always decorative. **Spinner** `size`, `label` (only when it stands alone: a named
+  `<progress>`); turns, or fades under reduced motion.
+- **Alert** `tone: info | success | warning | error`, `title?`, `action?`: inside the page; info/success are `role="status"`,
+  warning/error `role="alert"`; colour + icon + words. Field errors stay next to the field (forms, next pass).
+- **EmptyState** `title, text?, action?, icon?` (default: the drawn bag): empty bag, no results, no orders.
+- **Skeleton** `shape: card | line | block (3:1), count`: hidden from screen readers; say "Loading" once elsewhere.
+- **Announcer** (client): `<AnnouncerProvider>` + one `<Announcer />` near the root; `useAnnounce()("Added Rice to your bag")`
+  for bag changes (RULES 5). One polite region; repeats are spoken again. Use it for things that change out of sight; an Alert
+  for messages that stay on the page.
+- **QuantityStepper** (client) `value, min (1; 0 = remove mode), max, onChange, label, pending, disabled`: the caller holds the
+  number and debounces the bag. Typed digits commit on leave/Enter; arrows step; at `max` "Only N left" (polite).
+- **Badge** `tone: new | top-seller | most-picked | neutral` (+ words); **DiscountFlag** `text` ("K5 OFF", formatted by the
+  caller); **StockNotice** `state: in | low (left) | out`. Each is a word plus a drawn mark. The caller positions badge and flag.
+- **Chip** (toggle button, `pressed`) / **ChipLink** (`href, current`): the chosen one gets a tick, bold words and the
+  tangerine fill. Filters use Chip; category rows use ChipLink. (The rail, category-bar and sub-category pills still have their own
+  CSS; move them to ChipLink when those components are next touched.)
+- **Breadcrumb** `items: {label, href?}[]`, `label?`: the last item is the current page. **ProductImage** `src | null, alt, size,
+  priority, framed`: the one place for the `<img>` vs `next/image` choice (why `<img>`: the file's header).
 
 ## Checks for every new component
 

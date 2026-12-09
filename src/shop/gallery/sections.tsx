@@ -9,6 +9,8 @@ import { PromoBanner } from "@/shop/home/PromoBanner"
 import { TrustStrip, trustItems } from "@/shop/home/TrustStrip"
 import { Pagination } from "@/shop/layout/Pagination"
 import { banner, card, cards, sampleImage } from "@/shop/testing/fixtures"
+import { actionSections } from "./basics-actions"
+import { displaySections } from "./basics-display"
 
 export type GallerySection = { id: string; title: string; /** One line: what to look at. */ note?: string; render: () => ReactNode }
 
@@ -60,7 +62,7 @@ export const gallerySections: GallerySection[] = [
           variant="deal"
           title="This week's deals"
           products={cards(7, { wasMinor: 1400, priceMinor: 1000 })}
-          chips={[{ label: "All", href: "#", current: true }, { label: "Rice", href: "#" }, { label: "Oil", href: "#" }]}
+          chips={[{ label: "All", href: "#deal-all", current: true }, { label: "Rice", href: "#deal-rice" }, { label: "Oil", href: "#deal-oil" }]}
           promo={{ image: sampleImage("Deals", "#FFBE3D", 480), alt: "Save on staples", href: "/search?q=staples" }}
         />
       </>
@@ -78,4 +80,7 @@ export const gallerySections: GallerySection[] = [
   { id: "promo-banner", title: "Promo banner", render: () => <PromoBanner banner={banner({ placement: "after_hero", image: sampleImage("Cook something new", "#FFBE3D", 800) })} /> },
   { id: "bag-float", title: "Bag tab", note: "Only on a wide screen (64rem and up).", render: () => <BagFloat count={3} totalText="K 58.20" href="/cart" /> },
   { id: "pagination", title: "Pagination", render: () => <Pagination page={2} pages={5} hrefFor={(n) => `#page-${n}`} /> },
+  // the UI basics (src/shop/ui), in two files to keep each short
+  ...actionSections,
+  ...displaySections,
 ]

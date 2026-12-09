@@ -145,8 +145,7 @@
       transition: none;
     }
     .pagination-link,
-    .btn,
-    .btn-add {
+    .btn {
       scale: none;
     }
     @starting-style {

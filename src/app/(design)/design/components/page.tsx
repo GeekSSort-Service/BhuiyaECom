@@ -20,9 +20,9 @@ export default function GalleryPage() {
         </ul>
       </nav>
       {gallerySections.map((s) => (
-        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} style={{ marginBlockEnd: "3rem" }}>
-          <h2 id={`${s.id}-title`}>{s.title}</h2>
-          {s.note ? <p>{s.note}</p> : null}
+        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} style={{ marginBlockEnd: "3rem", paddingBlockStart: "1.5rem", borderBlockStart: "1px solid var(--color-line)" }}>
+          <h2 id={`${s.id}-title`} className="font-display text-2xl font-extrabold">{s.title}</h2>
+          {s.note ? <p className="mb-4 max-w-[70ch] text-[0.9375rem] text-muted">{s.note}</p> : null}
           {s.render()}
         </section>
       ))}

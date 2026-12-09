@@ -81,6 +81,14 @@ describe("ProductView", () => {
     expect(within(trail).getByRole("link", { name: "Rice" })).toHaveAttribute("href", "/category/rice")
   })
 
+  it("ends the trail with the product itself, marked as the current page", () => {
+    render(<ProductView product={detail()} />)
+    const trail = screen.getByRole("navigation", { name: "You are here" })
+    const steps = within(trail).getAllByRole("listitem")
+    expect(steps.at(-1)).toHaveTextContent("Basmati rice")
+    expect(within(trail).getByRole("link", { name: "Basmati rice" })).toHaveAttribute("aria-current", "page")
+  })
+
   it("leaves out the description and the subtitle when there are none", () => {
     render(<ProductView product={detail({ description: null, subtitle: null })} />)
     expect(screen.queryByText("Long grain rice.")).not.toBeInTheDocument()

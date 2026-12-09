@@ -21,6 +21,16 @@ describe("gallery sections", () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
   })
 
+  it("shows the UI basics in their hard states: pending and disabled buttons, every alert tone, a stepper at its limits", () => {
+    const { container } = render(<>{gallerySections.map((s) => <div key={s.id}>{s.render()}</div>)}</>)
+    expect(container.querySelector('button[data-variant][aria-busy="true"]')).not.toBeNull()
+    expect(container.querySelector("button[data-variant]:disabled")).not.toBeNull()
+    for (const tone of ["info", "success", "warning", "error"]) expect(container.querySelector(`.alert[data-tone="${tone}"]`), tone).not.toBeNull()
+    expect(container.textContent).toContain("Only 5 left")
+    expect(container.querySelector(".skeleton")).not.toBeNull()
+    expect(container.querySelector('nav [aria-current="page"]')).not.toBeNull()
+  })
+
   it("covers the states that are easy to get wrong: sold out, a sale, no picture", () => {
     const { container } = render(<>{gallerySections.map((s) => <div key={s.id}>{s.render()}</div>)}</>)
     expect(container.textContent).toContain("Sold out")

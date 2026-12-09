@@ -2,50 +2,7 @@
 @layer components {
   /* ==== catalogue pages (docs/storefront-design.md, "Catalogue pages"): product, category, search, pages, not found ==== */
 
-  /* -- trail: plain links with a drawn chevron between them (the breadcrumbs guide); the deepest one in ink and bold -- */
-  .trail ol {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    margin: -0.625rem 0 0.25rem;
-    padding: 0;
-    list-style: none;
-    font-size: 0.8125rem;
-  }
-  .trail li {
-    display: flex;
-    align-items: center;
-  }
-  .trail li + li::before {
-    content: "";
-    flex: none;
-    inline-size: 0.375rem;
-    block-size: 0.375rem;
-    margin-inline: 0.375rem 0.625rem;
-    border-block-start: 1.5px solid currentColor;
-    border-inline-end: 1.5px solid currentColor;
-    rotate: 45deg;
-    color: var(--color-line-strong);
-  }
-  .trail a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.75rem;
-    font-weight: 600;
-    text-decoration: none;
-    text-underline-offset: 0.2em;
-  }
-  .site-main .trail a {
-    color: var(--color-brand-deep); /* 6.9 on the page */
-  }
-  .site-main .trail li:last-child a {
-    color: var(--color-ink);
-    font-weight: 700;
-  }
-  .trail a:hover {
-    text-decoration: underline;
-  }
-
+  /* -- trail: Breadcrumb (src/shop/ui) styles itself; the page only places it -- */
   /* -- product page: phone = gallery, then the facts; from 48rem two columns, the facts stick beside the pictures -- */
   .product {
     display: grid;
@@ -219,52 +176,13 @@
     white-space: pre-line; /* the owner's line breaks */
   }
 
-  /* slot for the bag slice: the quantity stepper and the Add to bag button, in one row after the price */
+  /* slot for the bag slice: QuantityStepper and a full Button (src/shop/ui), in one row after the price */
   .product-buy {
     align-self: stretch;
     display: flex;
     gap: 0.625rem;
     align-items: stretch;
   }
-  .product-buy .btn-add {
-    flex: 1;
-    min-block-size: 3.25rem;
-    font-size: 1rem;
-  }
-  .qty-stepper {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem;
-    border: 1px solid var(--color-brand-tint-strong);
-    border-radius: var(--radius-pill);
-    background: var(--color-brand-tint);
-    font-variant-numeric: tabular-nums;
-  }
-  .qty-stepper button {
-    display: grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    padding: 0;
-    border: 1px solid transparent;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--color-brand-deep); /* 6.66 */
-    font-size: 1.25rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color var(--duration-fast) ease-out;
-  }
-  .qty-stepper button:hover {
-    background: var(--color-brand-tint-strong);
-  }
-  .qty-stepper output {
-    min-inline-size: 2rem;
-    font-weight: 800;
-    text-align: center;
-  }
-
   @media (min-width: 48rem) {
     .product {
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);

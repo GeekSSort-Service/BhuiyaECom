@@ -17,7 +17,6 @@ export const en = {
   "catalogue.empty": "No products to show yet.",
   "price.from": "From",
   "price.was": "Was {price}",
-  "card.soldOut": "Sold out",
   "error.retry": "Try again",
   "search.label": "Search products",
   "search.placeholder": "Search for rice, eggs, tea...",
@@ -37,9 +36,7 @@ export const en = {
   "category.sub": "Sub-categories",
   "category.empty": "No products in this category yet.",
   "product.options": "Options",
-  "product.trail": "You are here",
   "product.pictures": "Pictures of {name}",
-  "product.inStock": "In stock",
   "notFound.title": "Page not found",
   "notFound.home": "Back to the shop",
   // home page sections (docs/storefront-design.md, "Home page sections"). The hero, trust and footer wording waits for the
@@ -83,6 +80,19 @@ export const en = {
   "footer.pay": "Ways to pay",
   "footer.cod": "Cash on delivery",
   "footer.copyright": "© {year} {name}",
+  // shared UI basics (src/shop/ui, docs/storefront-design.md "UI basics")
+  "ui.loading": "Loading",
+  "nav.trail": "You are here",
+  "stock.in": "In stock",
+  "stock.low": "Only {n} left",
+  "stock.out": "Sold out",
+  "badge.new": "New",
+  "badge.topSeller": "Top seller",
+  "badge.mostPicked": "Most picked",
+  "qty.label": "Quantity of {name}",
+  "qty.less": "One less {name}",
+  "qty.more": "One more {name}",
+  "qty.remove": "Remove {name} from your bag",
 } as const
 
 export type TextKey = keyof typeof en
