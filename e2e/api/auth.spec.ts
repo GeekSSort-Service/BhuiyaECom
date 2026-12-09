@@ -1,7 +1,7 @@
 // Who may call what. The first test is built from docs/openapi/admin.json, so a new admin route that forgets its guard fails here.
 import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
-import { KEY, staffHeaders, uniqueName } from "./helpers"
+import { KEY, signIn, staffHeaders, strangerEmail, uniqueName } from "./helpers"
 
 type Spec = { paths: Record<string, Record<string, unknown>> }
 const spec = JSON.parse(readFileSync("docs/openapi/admin.json", "utf8")) as Spec
@@ -60,22 +60,30 @@ test.describe("a cashier: roles, wrong passwords and signing out", () => {
     staff = found as Record<string, string>
   })
 
+  // the server keeps staff for ever, so the throwaway cashier is switched off when the test ends
+  let switchOff: string | undefined
+  test.afterEach(async ({ request }) => {
+    if (switchOff && staff) await request.post(`/admin/staff/${switchOff}`, { headers: staff, data: { disabled: true } })
+    switchOff = undefined
+  })
+
   test("the till is open to a cashier, the rest is the owner's; wrong passwords reveal nothing; sign out kills the token", async ({ request }) => {
     const email = `${uniqueName("cashier").replace(/ /g, "-")}@example.com`
     const made = await request.post("/admin/staff", { headers: staff, data: { name: "Api Test Cashier", email, role: "cashier" } })
     expect(made.status(), await made.text()).toBe(200)
     const created = await made.json()
+    switchOff = created.staff?.id
     const password = created.password ?? created.staff?.password ?? created.one_time_password
     test.skip(!password, "the server did not hand back a first password to sign in with")
 
     // a wrong password for a real account and an unknown e-mail give the same answer: no hint which one was wrong
-    const wrong = await request.post("/admin/login", { data: { email, password: "definitely-wrong-password" } })
-    const unknown = await request.post("/admin/login", { data: { email: "nobody-apitest@example.com", password: "definitely-wrong-password" } })
+    const wrong = await signIn(request, email, "definitely-wrong-password")
+    const unknown = await signIn(request, strangerEmail(), "definitely-wrong-password")
     expect(wrong.status()).toBe(401)
     expect(unknown.status()).toBe(401)
     expect(await wrong.json()).toEqual(await unknown.json())
 
-    const login = await request.post("/admin/login", { data: { email, password } })
+    const login = await signIn(request, email, password)
     expect(login.status()).toBe(200)
     const { token } = await login.json()
     const cashier = { authorization: `Bearer ${token}` }

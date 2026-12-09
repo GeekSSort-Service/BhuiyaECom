@@ -14,8 +14,12 @@ export const storeHeaders = { "x-publishable-api-key": KEY }
  * a fresh address from the 198.18.0.0/15 range that is set aside for tests, so tests do not use up one shared limit.
  */
 export function shopper(): Record<string, string> {
-  const ip = `198.${18 + Math.floor(Math.random() * 2)}.${Math.floor(Math.random() * 256)}.${1 + Math.floor(Math.random() * 254)}`
-  return { ...storeHeaders, "x-forwarded-for": ip }
+  return { ...storeHeaders, "x-forwarded-for": testAddress() }
+}
+
+/** A client address nobody else uses, from the range set aside for tests (198.18.0.0/15). */
+export function testAddress(): string {
+  return `198.${18 + Math.floor(Math.random() * 2)}.${Math.floor(Math.random() * 256)}.${1 + Math.floor(Math.random() * 254)}`
 }
 
 /** The owner's Authorization header, or undefined when no staff login is configured (the tests then skip). */
@@ -31,7 +35,7 @@ export const uniqueName = (what: string) => `apitest ${what} ${Date.now().toStri
 
 export type TestProduct = { id: string; handle: string; variantId: string; storeVariantId: string }
 
-type NewProduct = { title?: string; status?: "draft" | "published"; pricePaisa?: number; stock?: number | null; categoryIds?: string[] }
+type NewProduct = { title?: string; status?: "draft" | "published"; pricePaisa?: number; stock?: number | null; categoryIds?: string[]; sku?: string }
 
 /** A product with one variant, made through the admin API. */
 export async function createProduct(request: APIRequestContext, staff: Record<string, string>, options: NewProduct = {}) {
@@ -41,7 +45,7 @@ export async function createProduct(request: APIRequestContext, staff: Record<st
       title: options.title ?? uniqueName("product"),
       status: options.status ?? "published",
       category_ids: options.categoryIds ?? [],
-      variants: [{ title: "one", price_paisa: options.pricePaisa ?? 10_000, stock: options.stock === undefined ? 10 : options.stock }],
+      variants: [{ title: "one", price_paisa: options.pricePaisa ?? 10_000, stock: options.stock === undefined ? 10 : options.stock, ...(options.sku ? { sku: options.sku } : {}) }],
     },
   })
   if (answer.status() !== 200) throw new Error(`could not create the test product: ${answer.status()} ${await answer.text()}`)
@@ -76,3 +80,28 @@ export async function readyCart(request: APIRequestContext, variantId: string, q
 export async function cancelOrder(request: APIRequestContext, staff: Record<string, string>, id: string) {
   await request.post(`/admin/orders/${id}/cancel`, { headers: staff, data: {} })
 }
+
+export type TestStaff = { id: string; email: string; password: string }
+
+/** A throwaway staff login. The server keeps staff for ever (they can only be switched off), so always `disableStaff` it. */
+export async function newStaff(request: APIRequestContext, owner: Record<string, string>, role: "owner" | "cashier"): Promise<TestStaff> {
+  const email = `${uniqueName(role).replace(/ /g, "-")}@example.com`
+  const made = await request.post("/admin/staff", { headers: owner, data: { name: `Api Test ${role}`, email, role } })
+  if (made.status() !== 200) throw new Error(`could not add a ${role}: ${made.status()} ${await made.text()}`)
+  const body = await made.json()
+  return { id: body.staff.id as string, email, password: body.password as string }
+}
+
+export async function disableStaff(request: APIRequestContext, owner: Record<string, string>, id: string) {
+  await request.post(`/admin/staff/${id}`, { headers: owner, data: { disabled: true } })
+}
+
+/** Signs in from an address of its own, so the server's per-address limit is not shared with other tests. */
+export function signIn(request: APIRequestContext, email: string, password: string, address = testAddress()) {
+  return request.post("/admin/login", { headers: { "x-forwarded-for": address }, data: { email, password } })
+}
+
+export const bearer = (token: string) => ({ authorization: `Bearer ${token}` })
+
+/** An e-mail no login has, different each time: the server counts wrong tries per e-mail, so a fixed one would fill up over runs. */
+export const strangerEmail = () => `${uniqueName("stranger").replace(/ /g, "-")}@example.com`
