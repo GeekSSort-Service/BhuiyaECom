@@ -16,7 +16,7 @@ export function BagFloat() {
         <span key={count} className="motion-safe:animate-bump">
           {countText}
         </span>
-      </span>
+      </span>{" "}
       <span className="bag-float-total">{totalText}</span>
     </a>
   )

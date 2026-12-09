@@ -226,7 +226,7 @@ forward chevron (the way on is the stronger one). Each keeps its column when the
 **Not found** (`.lost`). Centred: a drawn tangerine bag with a question mark and a green leaf on an apricot disc, the title, and
 "Back to the shop" as the primary button.
 
-## UI basics (built: `src/shop/ui/`, Tailwind utilities, all states in the gallery at `/design/components`)
+## UI basics (built: `src/shop/ui/`, Tailwind utilities, all states in Storybook: `pnpm storybook`, stories next to each component)
 
 Small, typed, server-safe unless marked "client". Each takes `className` (merged with `cn`). Text comes from `t()` (`en.ts`).
 - **Button** `variant: primary | secondary | quiet`, `size: md | sm`, `full`, `icon`/`iconEnd`, `pending`, `disabled`; with
@@ -254,7 +254,7 @@ Small, typed, server-safe unless marked "client". Each takes `className` (merged
 - **Breadcrumb** `items: {label, href?}[]`, `label?`: the last item is the current page. **ProductImage** `src | null, alt, size,
   priority, framed`: the one place for the `<img>` vs `next/image` choice (why `<img>`: the file's header).
 
-**Forms** (all native controls with our look; gallery sections "Form fields", "Checkboxes and radio cards", "Rating").
+**Forms** (all native controls with our look; stories "UI/Field", "UI/Checkbox", "UI/RadioGroup", "UI/Rating").
 - **Field** `label, hint?, error?, required?, optional?, id?, children: (field) => control`. The render prop gets
   `{id, aria-describedby, invalid, required}`: spread it onto the control (`{(f) => <TextInput {...f} name="phone" />}`), so the
   label's `for`, the description (hint, then error) and `aria-invalid` are always wired. Order: label, hint, error, control (an
@@ -298,7 +298,7 @@ the summary. Stack with a gap for an FAQ or product details; avoid `name` (one-o
 
 Field errors use `sale` red like the error Alert, always with an icon and words (red is never the only cue).
 
-## Shop shell (built: `src/shop/shell/`, gallery sections "Category menu" to "Notice, help...", not yet mounted)
+## Shop shell (built: `src/shop/shell/`, stories "Shell/...", not yet mounted)
 
 The parts around every page, shwapno-like in layout, ours in look. Props only, no data fetching; the layout passes the
 category tree (`MenuCategory`: any depth; the API's `CategoryNode` fits) and the counts. Text is under `shell.*` in `en.ts`.
@@ -342,7 +342,7 @@ category tree (`MenuCategory`: any depth; the API's `CategoryNode` fits) and the
   `--fab-bottom` (back to top 4.25rem above help).
 - **Price** got `unit?` ("per 100 g"): muted 0.8125rem after the price (and after an old price).
 
-## Checkout and orders (built: `src/shop/checkout/`, `src/shop/order/`, gallery sections "Checkout: ..." to "Track an order", not yet mounted)
+## Checkout and orders (built: `src/shop/checkout/`, `src/shop/order/`, stories "Checkout/..." and "Order/...", not yet mounted)
 
 Props in, callbacks out: no component calls the API. View types: `checkout/types.ts` (`CheckoutSummary`, `SummaryLine`,
 `SummaryTotals`, `DeliveryOption`, `PaymentMethod`, `AddressChoices`, `CheckoutValues`, `FieldErrors`, `PlaceResult`, `PhoneRules`)
@@ -393,12 +393,12 @@ suburb or area, town or district, province, landmark note (300); no postcode. On
   (`inputmode=numeric`, autocomplete off) + PhoneField. Not found = one sentence for a wrong number and a wrong phone, no field
   marked; too many tries = warning Alert; found = **TrackedOrderCard** (heading takes the focus; first name and town only).
 
-## Bag (built: `src/shop/bag/`, mounted for every page by the layout; gallery sections "Add to bag" to "Promo code")
+## Bag (built: `src/shop/bag/`, mounted for every page by the layout; stories "Bag/...")
 
 **Wiring.** `src/app/(shop)/layout.tsx` reads the bag once per request with `pageBag()` (read-only: a page render may not write
 cookies; never throws, an unreadable bag shows empty) and wraps the page in `BagRoot` (client): `BagProviders` (announcer + its one
 live region, `BagProvider` with the Server Actions, `BagUiProvider` = drawer open state + which control made the last change), then
-the bag UI mounted once: `BagBar`, `BagFloat`, `BagDrawer`. Tests and the gallery use `BagProviders` with `memoryActions`
+the bag UI mounted once: `BagBar`, `BagFloat`, `BagDrawer`. Tests and stories use `BagProviders` with `memoryActions`
 (`src/shop/testing/bag-fixtures.ts`). Outside any provider `AddToBagButton` renders inert (a card shown alone in a test).
 **Refusals** ("out of stock", "the shop is having trouble") are spoken once by the announcer and shown in words with an alert icon
 beside the control that caused them only (`BagError`, sale red), never beside every "Add to bag" on the page.
@@ -407,7 +407,7 @@ taps: the per-address limits); a waiting change is sent when the control goes aw
 (owner decision): the count pops (motion-safe) and the announcer says "Added Rice to your bag".
 
 - **AddToBagButton** (client; `variantId|null, title, max?, soldOut?, chooseHref?, size: md|lg`). Look: `AddToBag` (props only, every
-  state in the gallery). Ready = full primary `Button` "+ Add to bag" (name "Add to bag: Rice": the words first, the product for
+  state in Storybook). Ready = full primary `Button` "+ Add to bag" (name "Add to bag: Rice": the words first, the product for
   screen readers); adding = `pending`; in the bag = the line's `QuantityStepper` (`min 0`: at 1 the minus is "Remove Rice from your
   bag"), full width; sold out = disabled "Sold out"; several options = secondary link "Choose options" to the product page. When the
   focused control is swapped, the focus moves to the new one ("One more Rice" after adding, "Add to bag" after removing).
@@ -442,3 +442,14 @@ taps: the per-address limits); a waiting change is sent when the control goes aw
 - Contrast from the table above; no meaning by colour alone; `forced-colors` edges.
 - Motion only on opacity/transform, and none under reduced motion.
 - `pnpm test:e2e` (includes axe) stays green.
+
+## Storybook (the component workshop)
+
+Every storefront component has its stories next to it (`Button.stories.tsx`), one story per state, written in CSF 4 (`preview.meta`,
+`meta.story`). `pnpm storybook` opens it on http://localhost:6006; `pnpm test:stories` runs every story as a real-browser test, and
+`.storybook/preview.tsx` sets the accessibility check to `error`, so a violation fails the story. Interactions (open a menu, type,
+add to the bag) are `play` functions. Our Tailwind 4 styles are loaded by the preview (`src/app/(shop)/globals.css`); components that
+need the bag use `BagProviders` with `memoryActions` from `src/shop/testing/bag-fixtures.ts`, and sample data comes from
+`src/shop/testing/fixtures.ts`, `checkout.ts` and `shell-fixtures.ts`. Not storied: async server components that read the API
+(`SiteHeader`), providers and internal helpers. Telemetry is off and no Chromatic addon is installed. This replaced the
+`/design/components` gallery page.

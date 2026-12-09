@@ -55,6 +55,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
+    "test:stories": "vitest run --project storybook",
     "test:db": "sh scripts/test-db.sh",
     "test:e2e": "playwright test --project=desktop --project=phone",
     "test:api": "playwright test --project=api",
