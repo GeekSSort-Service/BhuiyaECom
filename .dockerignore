@@ -19,3 +19,8 @@ backups
 scripts
 .mcp.json
 coverage
+# test files and their configs: the image only builds the app (and `next build` would type-check tests without tests/setup)
+**/*.test.ts
+**/*.test.tsx
+vitest.config.ts
+playwright.config.ts
