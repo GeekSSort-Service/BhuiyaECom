@@ -27,10 +27,6 @@ fn empty_page(name: &str, limit: u32) -> Json<Value> {
     Json(json!({ name: [], "count": 0_u32, "offset": 0_u32, "limit": limit }))
 }
 
-pub async fn collections() -> Json<Value> {
-    empty_page("collections", 100)
-}
-
 pub async fn product_tags() -> Json<Value> {
     empty_page("product_tags", 50)
 }

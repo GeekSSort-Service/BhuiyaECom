@@ -19,7 +19,6 @@ fn fixed() -> Vec<(&'static str, Value)> {
     let page =
         |name: &str, limit: u32| json!({ name: [], "count": 0, "offset": 0, "limit": limit });
     vec![
-        ("/store/collections", page("collections", 100)),
         ("/store/product-tags", page("product_tags", 50)),
         ("/store/kc/popular", json!({ "product_ids": [] })),
         (

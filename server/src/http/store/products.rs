@@ -142,6 +142,7 @@ pub async fn list(
             .map(|values| values.into_iter().map(str::to_owned).collect()),
         ids: ids("id", wire::PRODUCT),
         category_ids: ids("category_id", wire::CATEGORY),
+        collection_ids: ids("collection_id", wire::COLLECTION),
         search: params.one("q").map(str::to_owned),
         order,
         has_video: params.one("has_video") == Some("true"),
@@ -150,10 +151,8 @@ pub async fn list(
         admin: false,
     };
 
-    // there are no collections or tags yet, so nothing is in one
-    let asks_for_what_is_not_there =
-        params.all("collection_id").is_some() || params.all("tag_id").is_some();
-    let (found, count) = if asks_for_what_is_not_there {
+    // there are no tags yet, so nothing has one
+    let (found, count) = if params.all("tag_id").is_some() {
         (Vec::new(), 0)
     } else {
         catalogue::page(&db, &filter, i64::from(limit), i64::from(offset)).await?

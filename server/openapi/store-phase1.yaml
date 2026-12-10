@@ -132,7 +132,7 @@ paths:
         - { name: has_video, in: query, schema: { type: boolean }, description: "true: only products that have a video (for a row of shoppable videos). Anything else: all products." }
         - { name: in_stock, in: query, schema: { type: boolean }, description: "true: only products that can be bought now (some option is not counted, or has some left). Anything else: all products." }
         - { name: on_sale, in: query, schema: { type: boolean }, description: "true: only products with a saving (an option whose old price is higher than its price, or a live automatic sale that covers the product). Anything else: all products." }
-        - { name: collection_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } }, description: "No collections in Phase 1: any value matches nothing. It must not be ignored." }
+        - { name: collection_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } }, description: "Only products in one of these collections (ids from GET /store/collections). An id of no active collection matches nothing; it must not be ignored." }
         - { name: tag_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } }, description: "No tags in Phase 1: any value matches nothing. It must not be ignored." }
         - { name: q, in: query, schema: { type: string }, description: "Case-insensitive substring of title, description, handle or a variant's SKU." }
         - { name: order, in: query, schema: { type: string, enum: [created_at, -created_at, price, -price], default: -created_at }, description: "`price` is the cheapest variant first, `-price` the dearest first. Same price: newest first." }
@@ -146,6 +146,49 @@ paths:
                 required: [products, count, offset, limit]
                 properties:
                   products: { type: array, items: { $ref: "#/components/schemas/Product" } }
+                  count: { type: integer, description: "Total matches." }
+                  offset: { type: integer }
+                  limit: { type: integer }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        default: { $ref: "#/components/responses/ServerError" }
+
+  /store/collections:
+    get:
+      tags: [catalogue]
+      operationId: listCollections
+      summary: The owner's active collections (hand-picked lists such as "School lunch"), for the menu row and collection pages.
+      description: |
+        Only active, not deleted ones, smallest position first, then by title.
+        Their products come from `GET /store/products?collection_id[]=`.
+      x-who-may-call: anyone with the publishable key
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 100, minimum: 1 }, description: "Values above 100 are treated as 100." }
+        - { name: offset, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+        - { name: handle, in: query, schema: { type: string }, description: "Exact match. No match is an empty list (the page then shows 404)." }
+      responses:
+        "200":
+          description: A page of collections.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [collections, count, offset, limit]
+                properties:
+                  collections:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, handle, title, description, metadata]
+                      properties:
+                        id: { type: string, pattern: "^pcol_[0-9a-f]{32}$" }
+                        handle: { type: string }
+                        title: { type: string }
+                        description: { type: string, description: "\"\" when there is none." }
+                        metadata:
+                          type: object
+                          required: [in_menu]
+                          properties:
+                            in_menu: { type: boolean, description: "Show it in the website's top menu row." }
                   count: { type: integer, description: "Total matches." }
                   offset: { type: integer }
                   limit: { type: integer }
@@ -671,22 +714,6 @@ paths:
         default: { $ref: "#/components/responses/ServerError" }
 
   # ---- stubs: fixed empty answers ----
-  /store/collections:
-    get:
-      tags: [stub]
-      operationId: listCollections
-      x-phase1: stub
-      x-who-may-call: anyone with the publishable key
-      summary: No collections (brands) in Phase 1.
-      responses:
-        "200":
-          description: Empty.
-          content:
-            application/json:
-              schema: { type: object, required: [collections, count, offset, limit], properties: { collections: { type: array, maxItems: 0 }, count: { type: integer }, offset: { type: integer }, limit: { type: integer } } }
-              example: { collections: [], count: 0, offset: 0, limit: 100 }
-        "400": { $ref: "#/components/responses/BadPublishableKey" }
-
   /store/product-tags:
     get:
       tags: [stub]

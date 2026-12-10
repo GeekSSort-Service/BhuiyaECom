@@ -349,7 +349,7 @@ async fn the_list_can_be_filtered_searched_and_paged(db: PgPool) {
         // the search signs of the database are ordinary letters here
         ("q=%25".to_owned(), vec!["Apple 100%"]),
         ("q=_".to_owned(), vec!["Cherry_x"]),
-        // there are no collections or tags, so nothing has one
+        // no such collection, and there are no tags: nothing matches (tests/collections.rs has the real ones)
         ("collection_id[0]=pcol_a".to_owned(), vec![]),
         ("tag_id[0]=ptag_a".to_owned(), vec![]),
     ] {

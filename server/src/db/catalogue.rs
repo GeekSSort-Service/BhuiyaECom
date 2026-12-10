@@ -103,6 +103,8 @@ pub struct Filter {
     pub handles: Option<Vec<String>>,
     pub ids: Option<Vec<Uuid>>,
     pub category_ids: Option<Vec<Uuid>>,
+    /// Only products in one of these collections, while it is on and not deleted.
+    pub collection_ids: Option<Vec<Uuid>>,
     /// Text to find, as typed.
     pub search: Option<String>,
     pub order: Order,
@@ -145,7 +147,10 @@ macro_rules! matching {
                     OR (s.scope = 'category' AND EXISTS (
                          SELECT 1 FROM automatic_sale_categories sc
                          JOIN product_categories pc ON pc.category_id = sc.category_id
-                         WHERE sc.sale_id = s.id AND pc.product_id = p.id)))))"
+                         WHERE sc.sale_id = s.id AND pc.product_id = p.id)))))
+           AND ($10::uuid[] IS NULL OR EXISTS (
+                SELECT 1 FROM collection_products cp JOIN collections c ON c.id = cp.collection_id
+                WHERE cp.product_id = p.id AND c.id = ANY($10) AND c.active AND c.deleted_at IS NULL))"
     };
 }
 
@@ -175,6 +180,7 @@ pub async fn page(
         .bind(filter.has_video)
         .bind(filter.in_stock)
         .bind(filter.on_sale)
+        .bind(&filter.collection_ids)
         .fetch_one(db)
         .await?;
 
@@ -182,10 +188,10 @@ pub async fn page(
         "SELECT p.id, p.handle, p.title, p.subtitle, p.description, p.status, p.created_at, p.updated_at,
                 p.page_details, p.restricted ",
         matching!(),
-        " ORDER BY CASE WHEN $10 THEN p.created_at END,
-                   CASE WHEN $11 = 1 THEN (SELECT min(v.price_paisa) FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL) END ASC,
-                   CASE WHEN $11 = 2 THEN (SELECT min(v.price_paisa) FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL) END DESC,
-                   p.created_at DESC, p.id DESC LIMIT $12 OFFSET $13"
+        " ORDER BY CASE WHEN $11 THEN p.created_at END,
+                   CASE WHEN $12 = 1 THEN (SELECT min(v.price_paisa) FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL) END ASC,
+                   CASE WHEN $12 = 2 THEN (SELECT min(v.price_paisa) FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL) END DESC,
+                   p.created_at DESC, p.id DESC LIMIT $13 OFFSET $14"
     ))
     .bind(&filter.status)
     .bind(&filter.handles)
@@ -196,6 +202,7 @@ pub async fn page(
     .bind(filter.has_video)
     .bind(filter.in_stock)
     .bind(filter.on_sale)
+    .bind(&filter.collection_ids)
     .bind(filter.order == Order::Oldest)
     .bind(match filter.order {
         Order::PriceLowToHigh => 1_i32,
