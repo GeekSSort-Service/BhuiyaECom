@@ -1,17 +1,48 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { installDialog, uninstallDialog } from "@/shop/testing/dialog"
 import { ProductGallery } from "./ProductGallery"
 
 const three = [{ id: "a", url: "https://x/a.jpg" }, { id: "b", url: "https://x/b.jpg" }, { id: "c", url: "https://x/c.jpg" }]
 
+describe("ProductGallery, the ribbon and the enlarged picture", () => {
+  beforeEach(installDialog)
+  afterEach(uninstallDialog)
+
+  it("hangs the caller's ribbon on the picture", () => {
+    render(<ProductGallery images={three} title="Rice" flag={<span data-testid="ribbon">K3 off</span>} />)
+    expect(screen.getByTestId("ribbon")).toBeInTheDocument()
+  })
+
+  it("offers to enlarge the picture being shown, and not when there is no picture", () => {
+    const { rerender } = render(<ProductGallery images={three} title="Rice" />)
+    expect(screen.getByRole("button", { name: "Enlarge picture" })).toBeInTheDocument()
+    rerender(<ProductGallery images={[]} title="Rice" />)
+    expect(screen.queryByRole("button", { name: "Enlarge picture" })).not.toBeInTheDocument()
+  })
+
+  it("opens the picture large in a dialog named after the product, and closes it with its button", async () => {
+    const user = userEvent.setup()
+    const { container } = render(<ProductGallery images={three} title="Rice" />)
+    const dialog = container.querySelector("dialog") as HTMLDialogElement
+    expect(dialog).not.toHaveAttribute("open")
+    await user.click(screen.getByRole("button", { name: "Enlarge picture" }))
+    expect(dialog).toHaveAttribute("open")
+    expect(dialog).toHaveAccessibleName("Rice, enlarged")
+    expect(dialog.querySelector("img")).toHaveAttribute("alt", "Rice")
+    await user.click(screen.getByRole("button", { name: "Close" }))
+    expect(dialog).not.toHaveAttribute("open")
+  })
+})
+
 describe("ProductGallery", () => {
-  it("shows one picture as just a picture: no group, no thumbnails", () => {
+  it("shows one picture as just a picture: no group, no thumbnails (only the enlarge button)", () => {
     render(<ProductGallery images={three.slice(0, 1)} title="Rice" />)
     expect(screen.getAllByRole("img")).toHaveLength(1)
     expect(screen.queryByRole("group", { name: "Pictures of Rice" })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Enlarge picture"])
   })
 
   it("keeps the room with the drawn bag when there is no picture", () => {

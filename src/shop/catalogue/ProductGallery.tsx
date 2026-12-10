@@ -2,21 +2,76 @@
 // The product's pictures (the carousel guide): native scroll-snap, one picture in view, so swipe, trackpad and the keyboard work
 // with no script. Several pictures: the row is a named group the keyboard can focus (arrows, Home, End move a picture at a
 // time), with one thumbnail button per picture ("Show picture 2 of 3", the current one ringed: shape, not colour alone) and,
-// from 48rem, back/next buttons that wrap. A polite status says "Picture 2 of 3" only after the shopper moves it. No zoom.
+// from 48rem, back/next buttons that wrap. A polite status says "Picture 2 of 3" only after the shopper moves it. A ribbon from the page (the saving) hangs on the picture;
+// "Enlarge picture" opens the one being shown large in a native modal <dialog> (Esc, its Close button or a click on the backdrop closes it).
 // No picture: the drawn bag on cream. Sold out: greyed.
-import { useEffect, useRef, useState, type KeyboardEvent } from "react"
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { t } from "@/shop/i18n/t"
+import { ShellIcon } from "@/shop/shell/ShellIcon"
 import { cn } from "@/shop/ui/cn"
 import { IconButton } from "@/shop/ui/IconButton"
 import { ProductImage } from "@/shop/ui/ProductImage"
 
-type Props = { images: Array<{ id: string; url: string }>; title: string; soldOut?: boolean; className?: string }
+type Props = {
+  images: Array<{ id: string; url: string }>
+  title: string
+  soldOut?: boolean
+  /** Hangs on the top-left of the picture (the page passes the saving). Decorative: the words are also in the buy box. */
+  flag?: ReactNode
+  className?: string
+}
+
+/** The enlarge button and the dialog it opens, over a picture frame (the frame must be `relative`). */
+function Enlarge({ image, title, flag }: { image: { url: string }; title: string; flag?: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const node = dialog.current
+    if (!node) return
+    if (open && !node.open) node.showModal()
+    else if (!open && node.open) node.close()
+  }, [open])
+  return (
+    <>
+      {flag}
+      <button
+        type="button"
+        aria-label={t("product.enlarge")}
+        onClick={() => setOpen(true)}
+        className="absolute end-3 bottom-3 grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-card text-ink shadow-card transition-colors duration-120 hover:border-brand-deep hover:text-brand-deep"
+      >
+        <ShellIcon name="expand" size={20} />
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label={t("product.enlarged", { name: title })}
+        onClose={() => setOpen(false)}
+        onClick={(event) => {
+          // a click on the backdrop lands on the dialog element itself
+          if (event.target === event.currentTarget) dialog.current?.close()
+        }}
+        className="m-auto max-h-[92dvh] w-[min(92vw,56rem)] overflow-hidden rounded-xl border-0 bg-card p-0 backdrop:bg-ink/60"
+      >
+        <div className="relative grid place-items-center p-3">
+          {open ? <ProductImage src={image.url} alt={title} size={1600} framed={false} className="max-h-[84dvh] w-auto max-w-full object-contain" /> : null}
+          <button
+            type="button"
+            onClick={() => dialog.current?.close()}
+            className="absolute end-3 top-3 grid h-11 cursor-pointer place-items-center rounded-pill border border-line bg-card px-4 text-sm font-bold text-ink shadow-card hover:border-brand-deep"
+          >
+            {t("sheet.close")}
+          </button>
+        </div>
+      </dialog>
+    </>
+  )
+}
 
 const frame = "aspect-square w-full rounded-xl border border-line bg-card"
 const picture = "size-full object-contain p-[7%]"
 const grey = "opacity-60 grayscale"
 
-export function ProductGallery({ images, title, soldOut, className }: Props) {
+export function ProductGallery({ images, title, soldOut, flag, className }: Props) {
   const track = useRef<HTMLDivElement>(null)
   const [current, setCurrent] = useState(0)
   const [status, setStatus] = useState("")
@@ -42,8 +97,9 @@ export function ProductGallery({ images, title, soldOut, className }: Props) {
   if (total === 0) return <ProductImage src={null} alt={title} className={cn(frame, "bg-surface", className)} />
   if (total === 1) {
     return (
-      <div className={cn(frame, "overflow-hidden", className)}>
+      <div className={cn(frame, "relative overflow-hidden", className)}>
         <ProductImage src={images[0].url} alt={title} size={800} priority framed={false} className={cn(picture, soldOut && grey)} />
+        <Enlarge image={images[0]} title={title} flag={flag} />
       </div>
     )
   }
@@ -80,6 +136,7 @@ export function ProductGallery({ images, title, soldOut, className }: Props) {
             </div>
           ))}
         </div>
+        <Enlarge image={images[current] ?? images[0]} title={title} flag={flag} />
         <IconButton icon="chevron-left" variant="secondary" label={t("product.prevPicture")} onClick={() => go(current - 1)} className="absolute start-3 top-1/2 hidden -translate-y-1/2 shadow-card md:inline-grid" />
         <IconButton icon="chevron-right" variant="secondary" label={t("product.nextPicture")} onClick={() => go(current + 1)} className="absolute end-3 top-1/2 hidden -translate-y-1/2 shadow-card md:inline-grid" />
       </div>

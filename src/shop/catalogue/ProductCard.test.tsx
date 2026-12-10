@@ -37,6 +37,21 @@ describe("ProductCard", () => {
     expect(screen.getByText(/was \$125\.00/i)).toBeInTheDocument()
   })
 
+  it("hangs a discount flag with the amount saved on a reduced product, and none otherwise", () => {
+    const { rerender } = render(<ProductCard product={card()} />)
+    expect(document.querySelector(".discount-flag")).toBeNull()
+    rerender(<ProductCard product={card({ priceMinor: 9000, wasMinor: 12500 })} />)
+    // 12500 - 9000 = 3500 minor units; the flag is for the eye (the old price is already named for a screen reader)
+    const flag = document.querySelector(".discount-flag")
+    expect(flag).toHaveTextContent("$35.00 off")
+    expect(flag).toHaveAttribute("aria-hidden", "true")
+  })
+
+  it("shows no flag on a 'From' card, where the saving is not one amount", () => {
+    render(<ProductCard product={card({ priceMinor: 9000, wasMinor: 12500, fromPrice: true })} />)
+    expect(document.querySelector(".discount-flag")).toBeNull()
+  })
+
   it("says 'From' when the variants have different prices", () => {
     render(<ProductCard product={card({ fromPrice: true })} />)
     expect(screen.getByText(/from/i)).toBeInTheDocument()

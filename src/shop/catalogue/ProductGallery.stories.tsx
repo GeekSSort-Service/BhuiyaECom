@@ -5,9 +5,9 @@ import { ProductGallery } from "./ProductGallery"
 
 const pictures = [
   { id: "g1", url: sampleImage("Front", "#E8D2A6", 800) },
-  { id: "g2", url: sampleImage("Back", "#FFBE3D", 800) },
+  { id: "g2", url: sampleImage("Back", "#FFD97A", 800) },
   { id: "g3", url: sampleImage("Label", "#9CC8F0", 800) },
-  { id: "g4", url: sampleImage("Inside", "#2E7D32", 800) },
+  { id: "g4", url: sampleImage("Inside", "#2E7D4F", 800) },
 ]
 
 const meta = preview.meta({
@@ -47,3 +47,22 @@ export const Keyboard = meta.story({
 export const OnePicture = meta.story({ args: { title: "Tea sample", images: pictures.slice(0, 1) } })
 export const NoPicture = meta.story({ args: { title: "Salt sample", images: [] } })
 export const SoldOut = meta.story({ args: { title: "Bread sample", soldOut: true } })
+
+/** The saving hangs on the picture as a ribbon; the enlarge button sits in the corner. */
+export const WithRibbon = meta.story({
+  args: { flag: <span className="absolute start-4 top-0 bg-sale px-2 pt-1.5 pb-3 text-xs font-extrabold text-white uppercase">K1 off</span> },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("K1 off")).toBeVisible()
+    await expect(canvas.getByRole("button", { name: "Enlarge picture" })).toBeVisible()
+  },
+})
+/** Enlarge opens the picture large in a modal dialog named after the product; Close returns to the page. */
+export const Enlarged = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Enlarge picture" }))
+    const dialog = await canvas.findByRole("dialog", { name: "Rice sample, enlarged" })
+    await expect(dialog).toBeVisible()
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }))
+    await expect(canvas.queryByRole("dialog")).not.toBeInTheDocument()
+  },
+})

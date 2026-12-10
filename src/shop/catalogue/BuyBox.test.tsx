@@ -23,6 +23,22 @@ const view = (product: ProductDetail) =>
     </BagProviders>,
   )
 
+describe("BuyBox savings", () => {
+  it("says what the shopper saves on a reduced option, and drops it for an option with no reduction", async () => {
+    view(choice)
+    expect(screen.getByText("You save $2.00 (17%)")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("radio", { name: /5 kg/ }))
+    expect(screen.queryByText(/You save/)).not.toBeInTheDocument()
+  })
+})
+
+describe("BuyBox, its place on the page", () => {
+  it("wears the id the phone's sticky bar watches and links to", () => {
+    const { container } = render(<BuyBox product={detail()} />)
+    expect(container.firstElementChild).toHaveAttribute("id", "product-buy")
+  })
+})
+
 describe("BuyBox", () => {
   it("starts on the first option that can be bought, with its price and stock", () => {
     view(choice)

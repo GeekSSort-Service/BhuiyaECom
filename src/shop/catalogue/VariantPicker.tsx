@@ -1,6 +1,6 @@
 "use client"
 // Choose a size or pack: a <fieldset> of real radios (arrow keys move and pick, as the browser does), each drawn as a chip-card
-// with the option's name and its price. Picked = tangerine tint, doubled brand-deep edge and a tick (shape and colour). A
+// with the option's name and its price. Picked = gold tint, doubled brand-deep edge and a tick (shape and colour). A
 // sold-out option is dashed and muted, says "Sold out" in words, and cannot be picked. One option = nothing to choose: no picker.
 import { useId } from "react"
 import { t } from "@/shop/i18n/t"

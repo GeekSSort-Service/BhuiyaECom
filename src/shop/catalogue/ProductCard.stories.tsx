@@ -28,7 +28,7 @@ export const SoldOut = meta.story({ args: { product: card(4, { soldOut: true, va
 export const NoPicture = meta.story({ args: { product: card(5, { imageUrl: null }) } })
 export const WithPicture = meta.story({ args: { product: card(6, { imageUrl: sampleImage("Rice", "#E8D2A6"), title: "Rice sample" }), priority: true } })
 export const LongName = meta.story({
-  args: { product: card(7, { imageUrl: sampleImage("Tea", "#2E7D32"), title: "A very long product name that has to wrap onto two or three lines in the card" }) },
+  args: { product: card(7, { imageUrl: sampleImage("Tea", "#2E7D4F"), title: "A very long product name that has to wrap onto two or three lines in the card" }) },
 })
 /** Add to bag turns into the quantity stepper. */
 export const AddToBag = meta.story({

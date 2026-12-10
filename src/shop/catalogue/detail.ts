@@ -1,4 +1,5 @@
 import { toMinor } from "@/shop/money/money"
+import { readPageDetails, type PageDetailData } from "./pageDetails"
 import { isSoldOut, maxQuantity } from "./stock"
 import type { StoreProduct } from "./types"
 
@@ -19,6 +20,10 @@ export type ProductDetail = {
   /** More than one variant: the shopper has a choice to make, so the variants are named. */
   hasChoice: boolean
   variants: DetailVariant[]
+  /** The first option's product code, when the owner gave one. */
+  sku: string | null
+  /** The owner's page details: benefits, ingredients, how to use, questions. */
+  about: PageDetailData
 }
 
 export function toDetail(product: StoreProduct): ProductDetail {
@@ -42,5 +47,7 @@ export function toDetail(product: StoreProduct): ProductDetail {
     soldOut: variants.every((v) => v.soldOut),
     hasChoice: variants.length > 1,
     variants,
+    sku: product.variants[0]?.sku ?? null,
+    about: readPageDetails(product.metadata),
   }
 }

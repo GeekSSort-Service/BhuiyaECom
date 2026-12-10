@@ -21,6 +21,22 @@ describe("listProducts", () => {
     expect(page.products[0]).toMatchObject({ handle: "a", priceMinor: 300 })
   })
 
+  it("asks for an order when one is given, and for none by default", async () => {
+    const fetchImpl = vi.fn(async (..._args: unknown[]) => answer({ count: 0, products: [] })) // a fresh answer per call: a body can be read once
+    await listProducts({ limit: 24, offset: 0, order: "-price" }, { fetchImpl })
+    expect(fetchImpl.mock.calls[0][0]).toContain("&order=-price")
+    await listProducts({ limit: 24, offset: 0 }, { fetchImpl })
+    expect(fetchImpl.mock.calls[1][0]).not.toContain("order=")
+  })
+
+  it("asks for only what is in stock and on sale when asked", async () => {
+    const fetchImpl = vi.fn(async (..._args: unknown[]) => answer({ count: 0, products: [] }))
+    await listProducts({ limit: 24, offset: 0, inStock: true, onSale: true }, { fetchImpl })
+    expect(fetchImpl.mock.calls[0][0]).toContain("&in_stock=true&on_sale=true")
+    await listProducts({ limit: 24, offset: 0, inStock: false }, { fetchImpl })
+    expect(fetchImpl.mock.calls[1][0]).not.toContain("in_stock")
+  })
+
   it("passes the search words on, encoded", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(answer({ count: 0, products: [] }))
     await listProducts({ limit: 24, offset: 0, q: "rice & dal" }, { fetchImpl })

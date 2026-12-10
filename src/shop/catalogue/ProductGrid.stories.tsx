@@ -30,7 +30,7 @@ export const AllStates = meta.story({
       pictured(3, "Milk", "#9CC8F0", { fromPrice: true }),
       pictured(4, "Bread", "#C99A5B", { soldOut: true, variantId: null }),
       card(5, { title: "A product with no picture yet" }),
-      pictured(6, "Tea", "#2E7D32", { title: "A very long product name that has to wrap onto two or three lines in the card" }),
+      pictured(6, "Tea", "#2E7D4F", { title: "A very long product name that has to wrap onto two or three lines in the card" }),
     ],
   },
   play: async ({ canvas }) => {

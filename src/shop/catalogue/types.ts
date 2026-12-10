@@ -2,6 +2,7 @@
 export type StoreVariant = {
   id: string
   title: string
+  sku?: string | null
   manage_inventory: boolean
   allow_backorder: boolean
   /** on_hand - reserved; present only when manage_inventory is true. */
@@ -25,6 +26,8 @@ export type StoreProduct = {
   thumbnail: string | null
   images: Array<{ id: string; url: string }>
   variants: StoreVariant[]
+  /** The owner's page details (`kc_*` keys). */
+  metadata?: Record<string, unknown>
 }
 
 /** A category as the store API lists it (`/store/product-categories`). Children come as short references. */
