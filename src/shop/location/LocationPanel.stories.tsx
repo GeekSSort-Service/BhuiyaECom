@@ -1,6 +1,6 @@
 import { expect, fn } from "storybook/test"
 import preview from "../../../.storybook/preview"
-import { LocationPanel, type LocationStatus } from "./LocationPanel"
+import { LocationPanel } from "./LocationPanel"
 
 const meta = preview.meta({
   title: "Location/LocationPanel",
