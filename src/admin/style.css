@@ -400,6 +400,8 @@ button.chip.chosen { background: var(--acc2); border-color: var(--acc); color: v
 .sales-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
 .bundles-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
 .bundle-part-grid { grid-template-columns: 40px minmax(0, 1fr) auto auto; }
+.collections-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
+.collection-part-grid { grid-template-columns: 40px minmax(0, 1fr) auto; }
 .loyalty-grid { grid-template-columns: minmax(0, 1fr) auto auto; }
 .moves-grid { grid-template-columns: 70px minmax(0, 1fr); }
 .reviews-grid { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }

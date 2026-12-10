@@ -43,6 +43,7 @@ const GROUPS: Group[] = [
     label: "Website and marketing",
     folded: true,
     pages: [
+      { key: "collections", label: "Collections" },
       { key: "discounts", label: "Discount codes" },
       { key: "reviews", label: "Reviews" },
       { key: "loyalty", label: "Loyalty" },
