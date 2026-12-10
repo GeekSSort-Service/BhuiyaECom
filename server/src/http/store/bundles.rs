@@ -153,7 +153,7 @@ pub async fn list(
     let params = Params::new(query);
     if params
         .one("region_id")
-        .is_some_and(|region| region != "reg_bd")
+        .is_some_and(|region| region != crate::domain::locale::REGION_ID)
     {
         return Ok(Json(List {
             bundles: Vec::new(),

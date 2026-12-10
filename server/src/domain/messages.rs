@@ -68,7 +68,7 @@ pub const PLACEHOLDERS: [Placeholder; 15] = [
     ph(
         "shop_phone",
         "The shop's phone (Shop settings)",
-        "01700-000000",
+        "7000 0000",
     ),
     ph("customer_name", "The customer's name", "Sample Buyer"),
     ph("order_number", "The order number", "1042"),

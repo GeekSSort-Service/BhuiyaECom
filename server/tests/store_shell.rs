@@ -43,11 +43,11 @@ async fn the_fixed_empty_answers(db: PgPool) {
 #[sqlx::test]
 async fn the_one_region(db: PgPool) {
     let app = app(db).await;
-    let region = json!({ "id": "reg_bd", "name": "Bangladesh", "currency_code": "bdt",
-                         "countries": [{ "iso_2": "bd" }] });
+    let region = json!({ "id": "reg_png", "name": "Papua New Guinea", "currency_code": "pgk",
+                         "countries": [{ "iso_2": "pg" }] });
 
     let list = app.store("/store/regions").await;
-    let one = app.store("/store/regions/reg_bd").await;
+    let one = app.store("/store/regions/reg_png").await;
     let other = app.store("/store/regions/reg_us").await;
 
     assert_eq!(

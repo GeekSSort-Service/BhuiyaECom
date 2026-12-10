@@ -130,10 +130,12 @@ paths:
         - { name: id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } } }
         - { name: category_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } } }
         - { name: has_video, in: query, schema: { type: boolean }, description: "true: only products that have a video (for a row of shoppable videos). Anything else: all products." }
+        - { name: in_stock, in: query, schema: { type: boolean }, description: "true: only products that can be bought now (some option is not counted, or has some left). Anything else: all products." }
+        - { name: on_sale, in: query, schema: { type: boolean }, description: "true: only products with a saving (an option whose old price is higher than its price, or a live automatic sale that covers the product). Anything else: all products." }
         - { name: collection_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } }, description: "No collections in Phase 1: any value matches nothing. It must not be ignored." }
         - { name: tag_id, in: query, style: form, explode: true, schema: { type: array, items: { type: string } }, description: "No tags in Phase 1: any value matches nothing. It must not be ignored." }
         - { name: q, in: query, schema: { type: string }, description: "Case-insensitive substring of title, description, handle or a variant's SKU." }
-        - { name: order, in: query, schema: { type: string, enum: [created_at, -created_at], default: -created_at } }
+        - { name: order, in: query, schema: { type: string, enum: [created_at, -created_at, price, -price], default: -created_at }, description: "`price` is the cheapest variant first, `-price` the dearest first. Same price: newest first." }
       responses:
         "200":
           description: A page of products.
@@ -1769,7 +1771,7 @@ components:
       required: [id, name, amount]
       properties:
         id: { type: string, enum: [so_inside_dhaka, so_outside_dhaka] }
-        name: { type: string, enum: [Inside Dhaka, Outside Dhaka] }
+        name: { type: string, enum: [Port Moresby, Rest of PNG] }
         amount: { $ref: "#/components/schemas/Money" }
 
     CartItem:

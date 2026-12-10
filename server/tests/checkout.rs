@@ -45,7 +45,7 @@ async fn a_cash_order_is_placed_and_everything_is_written_together(db: PgPool) {
     assert_eq!(order["display_id"], 1);
     assert_eq!(order["status"], "pending");
     assert_eq!(order["metadata"], json!({ "kc_confirmation": "pending" }));
-    assert_eq!(order["currency_code"], "bdt");
+    assert_eq!(order["currency_code"], "pgk");
     assert_eq!(order["item_subtotal"].to_string(), "399");
     assert_eq!(order["shipping_total"], 60);
     assert_eq!(order["total"], 459);
@@ -53,7 +53,7 @@ async fn a_cash_order_is_placed_and_everything_is_written_together(db: PgPool) {
     assert_eq!(order["tax_total"], 0);
     assert_eq!(
         order["shipping_methods"],
-        json!([{ "name": "Inside Dhaka", "amount": 60 }])
+        json!([{ "name": "Port Moresby", "amount": 60 }])
     );
     assert_eq!(
         order["payment_collections"],
@@ -61,8 +61,8 @@ async fn a_cash_order_is_placed_and_everything_is_written_together(db: PgPool) {
     );
     assert_eq!(
         order["shipping_address"],
-        json!({ "first_name": "Sample", "last_name": "Buyer", "phone": "01712345678",
-            "address_1": "House 1, Road 2", "address_2": "Sample area", "city": "Dhaka City",
+        json!({ "first_name": "Sample", "last_name": "Buyer", "phone": "+67571234567",
+            "address_1": "House 1, Road 2", "address_2": "Sample area", "city": "National Capital District",
             "province": "Dhaka", "postal_code": "", "country_code": "bd" })
     );
     let line = &order["items"][0];
@@ -198,7 +198,7 @@ async fn an_order_that_is_not_ready_is_refused_and_nothing_stays(db: PgPool) {
     );
 
     let cart = app.ready_cart(&sold.variant, 1).await;
-    let phone = "A valid Bangladeshi mobile number (01XXXXXXXXX) is needed to place an order";
+    let phone = "A valid Papua New Guinea mobile number (for example 7000 0000) is needed to place an order";
     let incomplete = "Please give your name, address and district";
     for (field, value, said) in [
         ("phone", "", phone),

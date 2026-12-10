@@ -21,6 +21,7 @@ pub mod handle;
 pub mod import;
 pub mod inventory;
 pub mod language;
+pub mod locale;
 pub mod loyalty;
 pub mod messages;
 pub mod money;

@@ -16,7 +16,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 /// The phone of `common::address()`, as it is stored.
-const PHONE: &str = "01712345678";
+const PHONE: &str = "+67571234567";
 
 fn rules(on: bool) -> Value {
     json!({ "on": on, "earn_per_taka": 100, "point_taka": 1, "min_redeem": 500, "since": null })
@@ -152,7 +152,7 @@ async fn a_delivered_order_earns_points_once(db: PgPool) {
     assert!(shown["recent"][0]["order_number"].is_i64());
 
     let history = app
-        .get("/admin/loyalty/customers/+8801712345678", Some(&admin))
+        .get("/admin/loyalty/customers/+67571234567", Some(&admin))
         .await;
     assert_eq!(history.status, 200, "{}", history.body);
     assert_eq!(history.body["points"], 51);
@@ -252,7 +252,7 @@ async fn the_owner_gives_and_takes_points_but_never_below_zero(db: PgPool) {
     let app = app(db).await;
     let admin = app.signed_in("owner@example.test", "owner").await;
     let key = Uuid::now_v7();
-    let given = adjust(&app, &admin, "+88 01712-345678", 120, key).await;
+    let given = adjust(&app, &admin, "+675 7123-4567", 120, key).await;
     assert_eq!(given.status, 200, "{}", given.body);
     assert_eq!(given.body["balance"], 120);
     assert_eq!(given.body["created"], true);
@@ -281,7 +281,7 @@ async fn the_owner_gives_and_takes_points_but_never_below_zero(db: PgPool) {
         adjust(&app, &admin, "12345", 5, Uuid::now_v7())
             .await
             .message(),
-        "Enter a valid mobile number (01XXXXXXXXX)"
+        "Enter a valid mobile number (like 7000 0000)"
     );
     let entries: i64 = sqlx::query_scalar("SELECT count(*) FROM loyalty_entries")
         .fetch_one(&app.db)

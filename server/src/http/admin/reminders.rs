@@ -456,7 +456,7 @@ pub async fn contact(
     Body(body): Body<ContactBody>,
 ) -> Result<impl IntoResponse, ApiError> {
     let phone = Phone::parse(&body.phone)
-        .map_err(|_| ApiError::invalid("That mobile number is not valid (01XXXXXXXXX)"))?;
+        .map_err(|_| ApiError::invalid("That mobile number is not valid (like 7000 0000)"))?;
     let phone = phone.as_str();
     let how =
         How::parse(&body.how).ok_or_else(|| ApiError::invalid("Invalid request: unknown how"))?;
@@ -634,7 +634,7 @@ pub async fn customer(
 ) -> Result<impl IntoResponse, ApiError> {
     let params = Params::new(query);
     let phone = Phone::parse(params.one("phone").unwrap_or_default())
-        .map_err(|_| ApiError::invalid("That mobile number is not valid (01XXXXXXXXX)"))?;
+        .map_err(|_| ApiError::invalid("That mobile number is not valid (like 7000 0000)"))?;
     let phone = phone.as_str();
     let crm_settings = db::crm::settings(&db).await?;
     let (today, _) = db::crm::dhaka_now(&db).await?;

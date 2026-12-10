@@ -381,7 +381,7 @@ pub async fn write(
         return Err(invalid(problem));
     }
     let phone = Phone::parse(written.phone.trim())
-        .map_err(|_| invalid("Please enter a valid Bangladeshi mobile number"))?;
+        .map_err(|_| invalid("Please enter a valid Papua New Guinea mobile number"))?;
     let rating =
         i32::try_from(written.rating).map_err(|_| invalid("Please choose 1 to 5 stars"))?;
 

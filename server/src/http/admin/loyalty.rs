@@ -39,7 +39,7 @@ impl From<LoyaltyError> for ApiError {
 
 pub fn phone(typed: &str) -> Result<Phone, ApiError> {
     Phone::parse(typed)
-        .map_err(|_| ApiError::invalid("Enter a valid mobile number (01XXXXXXXXX)").at("phone"))
+        .map_err(|_| ApiError::invalid("Enter a valid mobile number (like 7000 0000)").at("phone"))
 }
 
 #[derive(Serialize, Deserialize, Validate, utoipa::ToSchema)]

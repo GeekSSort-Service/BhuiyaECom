@@ -4,10 +4,11 @@ use axum::Json;
 use axum::extract::Path;
 use serde_json::{Value, json};
 
+use crate::domain::locale;
 use crate::http::error::ApiError;
 
 pub fn region_body() -> Value {
-    json!({ "id": "reg_bd", "name": "Bangladesh", "currency_code": "bdt", "countries": [{ "iso_2": "bd" }] })
+    json!({ "id": locale::REGION_ID, "name": locale::REGION_NAME, "currency_code": locale::CURRENCY_LOWER, "countries": [{ "iso_2": locale::COUNTRY_ISO2 }] })
 }
 
 pub async fn regions() -> Json<Value> {
@@ -15,7 +16,7 @@ pub async fn regions() -> Json<Value> {
 }
 
 pub async fn region(Path(id): Path<String>) -> Result<Json<Value>, ApiError> {
-    if id == "reg_bd" {
+    if id == locale::REGION_ID {
         Ok(Json(json!({ "region": region_body() })))
     } else {
         Err(ApiError::not_found("Region not found"))

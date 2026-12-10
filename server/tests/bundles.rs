@@ -57,7 +57,7 @@ fn public(id: &str) -> String {
 
 async fn website_bundles(app: &App, query: &str) -> Vec<Value> {
     let got = app
-        .store(&format!("/store/bundles?region_id=reg_bd{query}"))
+        .store(&format!("/store/bundles?region_id=reg_png{query}"))
         .await;
     assert_eq!(got.status, 200, "{}", got.body);
     got.body["bundles"].as_array().unwrap().clone()
