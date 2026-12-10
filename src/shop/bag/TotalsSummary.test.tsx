@@ -15,7 +15,14 @@ describe("Totals", () => {
     render(<Totals totals={totals()} />)
     expect(valueOf("Items (3)")).toHaveTextContent("$25.00")
     expect(valueOf("Delivery")).toHaveTextContent("Calculated at checkout")
-    expect(valueOf("Total so far")).toHaveTextContent("$25.00")
+    expect(valueOf("Total without delivery")).toHaveTextContent("$25.00")
+  })
+
+  it("names the delivery row after the area and says what to do while delivery is not known", () => {
+    const { rerender } = render(<Totals totals={totals()} deliveryPending="Choose your area" />)
+    expect(valueOf("Delivery")).toHaveTextContent("Choose your area")
+    rerender(<Totals totals={totals({ deliveryMinor: 750, totalMinor: 3250 })} deliveryLabel="Delivery to Port Moresby" />)
+    expect(valueOf("Delivery to Port Moresby")).toHaveTextContent("$7.50")
   })
 
   it("says the total plainly once delivery is known, and 'Free' for free delivery", () => {

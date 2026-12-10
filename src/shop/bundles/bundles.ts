@@ -15,3 +15,9 @@ export async function listBundles(productId: string, call: StoreCall = {}): Prom
     return []
   }
 }
+
+/** Every bundle on offer now, the owner's order first (the value packs page). A failed read throws: there the packs are the page. */
+export async function listAllBundles(call: StoreCall = {}): Promise<Bundle[]> {
+  const answer = await storeGet<{ bundles: StoreBundle[] }>("/store/bundles", call)
+  return answer.bundles.map(toBundle)
+}

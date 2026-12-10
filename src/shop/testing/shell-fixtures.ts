@@ -27,7 +27,23 @@ export const shellTree: MenuCategory[] = [
   node("Household & cleaning", [["Laundry", ["Powder", "Liquid"]], "Dishwashing", "Paper & tissue"]),
 ]
 
-export type SampleBrand = { name: string; imageUrl: string | null; href: string }
+/** The shop's own 12 departments and their sub-categories (scripts/seed-categories.mjs), for the menus at their real length. */
+export const departmentTree: MenuCategory[] = [
+  node("Rice, Noodles & Tinned Food", ["Rice", "Noodles & Pasta", "Tinned Fish", "Tinned Meat", "Baked Beans, Spaghetti & Soups"]),
+  node("Cooking & Baking", ["Cooking Oil", "Sauces, Pickles & Dressings", "Spices, Herbs & Stock Cubes", "Flour & Baking", "Sugar & Salt", "Dhal, Dried Beans, Nuts & Seeds"]),
+  node("Breakfast, Tea & Coffee", ["Cereal", "Jam, Spreads & Honey", "Milk & Milo", "Coffee", "Tea"]),
+  node("Drinks", ["Soft Drinks", "Water", "Juice & Cordial", "Energy, Iced Tea & Iced Coffee"]),
+  node("Biscuits & Snacks", ["Sweet Biscuits & Cookies", "Cream Biscuits", "Crackers & Savoury Biscuits", "Wafers", "Packet Cakes & Indian Sweets", "Chips & Savoury Snacks", "Peanuts, Peas & Snack Mixes"]),
+  node("Lollies & Chocolate", ["Lollies & Chewy Sweets", "Lollipops", "Bubble Gum & Chewing Gum", "Chocolate", "Gummies, Jelly & Dried Fruit Snacks"]),
+  node("Frozen, Meat & Dairy", ["Chicken", "Sausages & Saveloys", "Lamb, Seafood & Other Meat", "Frozen Chips & Vegetables", "Eggs, Butter & Cheese", "Ice Cream & Ice Blocks"]),
+  node("Bakery & Fresh Food", ["Bread & Rolls", "Scones, Buns & Cakes", "Fruit & Vegetables", "Hot Food (Kai Bar)"]),
+  node("Health, Beauty & Baby", ["Nappies, Wipes & Baby Care", "Baby Food & Formula", "Soap, Body Wash & Hand Wash", "Hair Care", "Toothpaste & Toothbrushes", "Deodorant, Perfume & Body Spray", "Pads & Liners", "Skin, Shaving & First Aid"]),
+  node("Cleaning, Laundry & Tissue", ["Laundry Powder & Soap", "Bleach & Fabric Softener", "Dishwashing", "Floor, Toilet & Surface Cleaners", "Scourers, Sponges & Brooms", "Toilet Paper & Tissues", "Insect Killer & Air Freshener"]),
+  node("Kitchen & Home", ["Cups, Glasses & Bottles", "Plates, Bowls & Cutlery", "Pots, Pans & Kitchen Tools", "Containers, Buckets & Baskets", "Foil, Wrap, Bags & Disposables", "Appliances & Electronics", "Torches, Batteries, Candles & Lighters", "Hardware, Gas & Animal Feed"]),
+  node("Clothing, School & Toys", ["Clothing", "Footwear", "Bags, Towels & Bedding", "School & Office Supplies", "Toys & Games", "Party & Gift Supplies"]),
+]
+
+export type SampleBrand ={ name: string; imageUrl: string | null; href: string }
 
 /** A drawn sample logo, 8:5: a coloured mark and the name. For the gallery and tests only, never a real brand. */
 function sampleLogo(name: string, color: string): string {

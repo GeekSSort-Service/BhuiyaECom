@@ -33,13 +33,16 @@ describe("BagDrawer", () => {
     expect(within(drawer).getByRole("link", { name: "Rice" })).toBeInTheDocument()
   })
 
-  it("ends with the summary and the ways on: the bag page and checkout", async () => {
+  it("ends with the delivery area, the summary and one button that names the next step", async () => {
     view(two)
     await open()
     const drawer = screen.getByRole("dialog")
-    expect(within(drawer).getByText("Total so far", { selector: "dt" })).toBeInTheDocument()
-    expect(within(drawer).getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout")
-    expect(within(drawer).getByRole("link", { name: "View bag" })).toHaveAttribute("href", "/cart")
+    expect(within(drawer).getByRole("group", { name: "Deliver to" })).toBeInTheDocument()
+    expect(within(drawer).getByText("Total without delivery", { selector: "dt" })).toBeInTheDocument()
+    expect(within(drawer).getByRole("button", { name: "Choose delivery area" })).toBeInTheDocument()
+    await userEvent.click(within(drawer).getByRole("radio", { name: /Rest of PNG/ }))
+    expect(within(drawer).getByRole("link", { name: /^Checkout · / })).toHaveAttribute("href", "/checkout")
+    expect(within(drawer).queryByRole("link", { name: "View bag" })).not.toBeInTheDocument()
   })
 
   it("says the bag is empty and offers a way back to the shop", async () => {
@@ -47,8 +50,9 @@ describe("BagDrawer", () => {
     await open()
     const drawer = screen.getByRole("dialog", { name: "Your bag (0)" })
     expect(within(drawer).getByText("Your bag is empty")).toBeInTheDocument()
-    expect(within(drawer).getByRole("link", { name: "Start shopping" })).toHaveAttribute("href", "/")
-    expect(within(drawer).queryByRole("link", { name: "Checkout" })).not.toBeInTheDocument()
+    expect(within(drawer).getByRole("link", { name: "Start shopping" })).toHaveAttribute("href", "/deals")
+    expect(within(drawer).queryByRole("link", { name: /Checkout/ })).not.toBeInTheDocument()
+    expect(within(drawer).queryByRole("group", { name: "Deliver to" })).not.toBeInTheDocument()
   })
 
   it("shows a refusal on the line that asked, and keeps the line", async () => {

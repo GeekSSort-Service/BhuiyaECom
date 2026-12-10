@@ -5,6 +5,7 @@ import { optional } from "@/shop/api/optional"
 import { listCategories } from "@/shop/catalogue/categories"
 import { listProducts } from "@/shop/catalogue/products"
 import { ProductGrid } from "@/shop/catalogue/ProductGrid"
+import { withSubcategories } from "@/shop/catalogue/scope"
 import { t } from "@/shop/i18n/t"
 import { listBanners } from "@/shop/home/banners"
 import { Hero } from "@/shop/home/Hero"
@@ -33,13 +34,13 @@ export default async function Home() {
   const rails = (
     await Promise.all(
       categories.slice(0, RAIL_CANDIDATES).map((category) =>
-        optional("a category rail", async () => ({ category, ...(await listProducts({ limit: RAIL_SIZE, offset: 0, categoryId: category.id }, call)) }), null),
+        optional("a category rail", async () => ({ category, ...(await listProducts({ limit: RAIL_SIZE, offset: 0, categoryId: withSubcategories(category) }, call)) }), null),
       ),
     )
   )
     .filter((rail): rail is NonNullable<typeof rail> => rail !== null && rail.products.length > 0)
     .slice(0, RAILS)
-  const tiles = categories.map(({ id, name, handle }) => ({ id, name, handle, imageUrl: null }))
+  const tiles = categories.map(({ id, name, handle, children }) => ({ id, name, handle, imageUrl: null, children }))
   // Banner places, in the order a shopper meets them (the Shwapno pattern): the big slides, a wide strip under them, then
   // a tall poster beside the first rail ("deals") and wide strips between the later rails ("strip").
   const promo = banners.find((b) => b.placement === "after_hero" && b.image)

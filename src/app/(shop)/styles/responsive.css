@@ -46,85 +46,15 @@
     .category-chevron {
       display: block;
     }
-    .category-chips {
-      padding-inline: 0.5rem 2rem;
+    .offer-nav {
+      padding-inline-start: 0.25rem;
       border-inline-start: 1px solid var(--color-line);
-      scrollbar-width: thin;
     }
-    .category-chips a::before {
-      border-color: transparent;
-      background: transparent;
-    }
-    .category-panel {
-      right: auto;
-      left: 1.5rem;
-      left: anchor(--category-button left);
-      inset-block-end: 1.5rem;
-      inline-size: min(62rem, 100dvw - 3rem);
-      margin-block-start: 0.5rem;
-      padding: 1.25rem 1.5rem 0.5rem; /* each section keeps 1rem below it */
-      border-radius: var(--radius-xl);
-      columns: 13rem 4;
-      column-gap: 2rem;
-    }
-    /* fewer categories than columns: a narrower panel, not empty columns */
-    .category-panel:not(:has(> li:nth-child(4))) {
-      inline-size: min(48rem, 100dvw - 3rem);
-      columns: 3;
-    }
-    .category-panel:not(:has(> li:nth-child(3))) {
-      inline-size: min(32rem, 100dvw - 3rem);
-      columns: 2;
-    }
-    .category-panel:not(:has(> li:nth-child(2))) {
-      inline-size: min(18rem, 100dvw - 3rem);
-      columns: 1;
-    }
-    .category-panel::backdrop {
-      background: rgb(42 26 18 / 0.14);
-    }
-    .category-panel > li {
-      break-inside: avoid;
-      padding-block: 0 1rem;
-      border: 0;
-    }
-    .category-top {
-      min-block-size: 2.5rem;
-      margin-inline: -0.5rem;
-    }
-    .category-top::after {
-      display: none;
-    }
-    .category-panel ul {
-      display: block;
-      padding: 0;
-    }
-    .category-panel ul a {
-      display: flex;
-      min-block-size: 2.25rem;
-      padding-inline: 0;
-      border: 0;
-      background: none;
-      color: var(--color-muted);
-      font-size: 0.9375rem;
-    }
-    .category-panel ul a:hover {
-      background: none;
-      color: var(--color-brand-deep);
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
+    .offer-chips {
+      scrollbar-width: thin; /* a mouse has no swipe: a thin bar shows the row scrolls */
     }
     .site-main {
       padding-block-start: 2rem;
-    }
-    .footer-inner {
-      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
-      gap: 2rem;
-      padding-block: 3rem 2rem;
-    }
-    .footer-brand,
-    .footer-column:last-child {
-      grid-column: auto;
     }
     .product-grid {
       grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
@@ -132,6 +62,13 @@
     }
     .card {
       padding: 0.625rem 0.625rem 0.875rem;
+    }
+  }
+
+  /* ---- desktop: the tabbed category menu (CategoryMegaMenu) takes over from the phone's button and sheet ---- */
+  @media (min-width: 64rem) {
+    .category-nav > .category-button {
+      display: none;
     }
   }
 

@@ -1,23 +1,24 @@
 import { t } from "@/shop/i18n/t"
 import { Arrow } from "./Arrow"
 import { BannerPicture } from "./BannerPicture"
-import { CategoryGlyph } from "./glyphs"
 import { HeroArt } from "./HeroArt"
 import { CategoryTiles } from "./CategoryTiles"
+import { HeroAisles } from "./HeroAisles"
 import { CarouselControls } from "./ScrollControls"
+import type { MenuCategory } from "@/shop/shell/types"
 import type { Banner, CategoryTile } from "./types"
 
 const TRACK = "hero-track"
-/** As many rows (44 px each) as fit beside a 3:1 slide on a wide screen, so the slide is barely cropped. */
-const AISLES = 7
+/** The shop's departments (12, the owner's category report): all of them fit beside the slide as compact rows. */
+const AISLES = 12
 /** Wide 3:1, phone 2:1: upload slides at 1500x500 and 800x400 (docs/storefront-design.md). */
 const SIZE = { width: 1500, height: 500, phoneWidth: 800, phoneHeight: 400 }
 
 type Props = {
   /** Banners of placement "slide", in the server's order. Banners without a picture are left out. */
   banners: Banner[]
-  /** Top categories: the list beside the carousel (wide screens only) and the tiles under it; none = neither. */
-  categories?: CategoryTile[]
+  /** Top categories: the list beside the carousel (wide screens only, with a fly-out of the children) and the tiles under it; none = neither. */
+  categories?: (CategoryTile & { children?: MenuCategory[] })[]
   /** The brand panel's headline level: "h1" when the page has no other title. */
   titleAs?: "h1" | "h2"
 }
@@ -30,7 +31,7 @@ export function Hero({ banners, categories = [], titleAs = "h2" }: Props) {
   const slides = banners.filter((b) => b.image)
   return (
     <div className="hero">
-      {categories.length > 0 ? <Aisles categories={categories.slice(0, AISLES)} /> : null}
+      {categories.length > 0 ? <HeroAisles categories={categories.slice(0, AISLES)} /> : null}
       <div className="hero-main">
         {slides.length > 0 ? <Carousel slides={slides} /> : <BrandPanel titleAs={titleAs} />}
         <CategoryTiles categories={categories} inline />
@@ -80,24 +81,5 @@ function BrandPanel({ titleAs: Title }: { titleAs: "h1" | "h2" }) {
       </div>
       <HeroArt />
     </div>
-  )
-}
-
-function Aisles({ categories }: { categories: CategoryTile[] }) {
-  return (
-    <nav className="hero-aisles" aria-label={t("home.aisles")}>
-      <ul role="list">
-        {categories.map((c) => (
-          <li key={c.id}>
-            <a href={`/category/${c.handle}`}>
-              <span className="aisle-art" aria-hidden="true">
-                <CategoryGlyph name={c.name} />
-              </span>
-              {c.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   )
 }

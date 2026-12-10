@@ -15,14 +15,17 @@ export type TotalsView = {
   count?: number
 }
 
-/** The bag's summary. Only adds up what the server already priced (RULES 3.2: amounts are never worked out here). */
-export function bagTotals(bag: Bag): TotalsView {
+/**
+ * The bag's summary. Only adds up what the server already priced (RULES 3.2), plus the delivery fee checkout will charge for the
+ * chosen area (area.ts) once it is known; delivery is not taxed, so the server's total then grows by exactly that fee.
+ */
+export function bagTotals(bag: Bag, deliveryMinor: number | null = null): TotalsView {
   const savedMinor = bag.lines.reduce((sum, line) => sum + (line.wasUnitMinor === null ? 0 : (line.wasUnitMinor - line.unitMinor) * line.quantity), 0)
   return {
     itemsMinor: bag.itemsMinor,
     discountMinor: bag.discountMinor,
-    deliveryMinor: null,
-    totalMinor: bag.totalMinor,
+    deliveryMinor,
+    totalMinor: bag.totalMinor + (deliveryMinor ?? 0),
     savedMinor,
     currencyCode: bag.currencyCode,
     promoCode: bag.promoCode,

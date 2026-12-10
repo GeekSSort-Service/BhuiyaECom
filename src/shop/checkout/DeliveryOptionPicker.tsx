@@ -39,7 +39,7 @@ export function DeliveryOptionPicker({ options, currencyCode, name = "deliveryOp
     return (
       <div className={cn("flex items-start gap-3.5 rounded-lg border border-line bg-card p-4 text-ink shadow-card", className)}>
         <input type="hidden" name={name} value={only.id} />
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-deep forced-colors:border">
+        <span className="grid size-11 shrink-0 place-items-center rounded-md bg-brand-tint text-brand-deep forced-colors:border">
           <Icon name="truck" size={24} />
         </span>
         <span className="grid min-w-0 flex-1 gap-0.5 self-center">

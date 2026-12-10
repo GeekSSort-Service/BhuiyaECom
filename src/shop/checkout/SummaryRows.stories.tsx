@@ -23,3 +23,11 @@ export const DiscountWithCode = meta.story({
 
 /** Delivery not chosen yet: the total does not claim a price. */
 export const DeliveryNotChosen = meta.story({ args: { totals: { ...totals, count: 1, deliveryMinor: null } } })
+
+/** The shopper saves against the regular prices: said under the total. */
+export const WithSavings = meta.story({
+  args: { totals: { ...totals, deliveryMinor: 750, totalMinor: 6550, savedMinor: 900 } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("You save K9.00")).toBeVisible()
+  },
+})

@@ -86,7 +86,7 @@ export function CategoryBrowser({ categories, initialPath = [] }: Props) {
       <ul role="list" className="grid divide-y divide-line">
         {rows.map((c) => {
           const art = !here ? (
-            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-deep [&_.glyph-letter]:font-display [&_.glyph-letter]:font-extrabold [&_svg]:size-5">
+            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-md bg-brand-tint text-brand-deep [&_.glyph-letter]:font-display [&_.glyph-letter]:font-extrabold [&_svg]:size-5">
               <CategoryGlyph name={c.name} />
             </span>
           ) : null

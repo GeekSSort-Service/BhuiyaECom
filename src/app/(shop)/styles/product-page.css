@@ -60,7 +60,7 @@
   .product-price .price s {
     font-size: 1rem;
   }
-  /* the category above the name: a small gold-tint pill that leads back to the aisle */
+  /* the category above the name: a small sage-tint pill that leads back to the aisle */
   .product-category {
     display: inline-flex;
     align-items: center;
@@ -342,7 +342,7 @@
     gap: 0.5rem 0.75rem;
     align-items: center;
   }
-  .bundle-head h3 {
+  .bundle-head :is(h2, h3) {
     margin: 0;
     font-size: 1.0625rem;
     font-weight: 800;

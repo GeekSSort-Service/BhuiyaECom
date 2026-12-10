@@ -82,7 +82,7 @@ type InputProps = {
 }
 
 const option =
-  "group/star relative grid size-11 cursor-pointer place-items-center rounded-full text-line transition-colors duration-120 " +
+  "group/star relative grid size-11 cursor-pointer place-items-center rounded-md text-line transition-colors duration-120 " +
   "has-checked:text-accent [&:has(~*_:checked)]:text-accent hover:text-accent " +
   "has-focus-visible:outline-3 has-focus-visible:outline-offset-0 has-focus-visible:outline-brand-deep forced-colors:has-checked:text-[Highlight]"
 

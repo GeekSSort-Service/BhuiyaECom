@@ -50,7 +50,8 @@ test.describe("the bag", () => {
     await expect(bag).toBeVisible()
     await expect(bag).toHaveAccessibleName("Your bag (1)")
     await expect(bag.getByRole("link", { name: tea.title })).toBeVisible()
-    await expect(bag.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout")
+    // one button that names the next step: the delivery area first (docs/checkout-flow.md)
+    await expect(bag.getByRole("button", { name: "Choose delivery area" })).toBeVisible()
 
     await bag.getByRole("button", { name: `One more ${tea.title}` }).click()
     await expect(bag.getByRole("textbox", { name: `Quantity of ${tea.title}` })).toHaveValue("2")
@@ -63,6 +64,21 @@ test.describe("the bag", () => {
     await page.keyboard.press("Escape")
     await expect(bag).toBeHidden()
     await expect(headerBag(page)).toHaveAccessibleName("Your bag")
+  })
+
+  test("Checkout in the drawer opens the checkout popup in its place, over the same page (one dialog at a time)", async ({ page }) => {
+    await addFromGrid(page)
+    await headerBag(page).click()
+    const bag = drawer(page)
+    await bag.getByRole("radio", { name: /Port Moresby/ }).check()
+    const opener = bag.getByRole("link", { name: /^Checkout · / })
+    await expect(opener).toHaveAttribute("href", "/checkout")
+    await opener.click()
+    await expect(page.getByRole("dialog", { name: "Checkout" })).toBeVisible()
+    await expect(bag).toBeHidden()
+    await expect(page).toHaveURL(/\/$/)
+    await page.getByRole("dialog", { name: "Checkout" }).getByRole("button", { name: "Close" }).click()
+    await expect(page.getByRole("dialog", { name: "Checkout" })).toBeHidden()
   })
 
   test("keeps the bag after a reload (the cookie remembers the cart)", async ({ page }) => {

@@ -144,7 +144,7 @@
     color: var(--color-ink);
     font-size: 0.875rem;
     font-weight: 800;
-    box-shadow: 0 6px 16px -6px rgb(29 29 31 / 0.5);
+    box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--color-ink) 50%, transparent);
     transition: background-color var(--duration-fast) ease-out;
   }
   .hero-link:hover .hero-cta {
@@ -170,7 +170,7 @@
     block-size: 2.75rem;
     padding: 0;
     border: 1px solid var(--color-line);
-    border-radius: 50%;
+    border-radius: var(--radius-md);
     background: rgb(255 255 255 / 0.94);
     color: var(--color-ink);
     box-shadow: var(--shadow-raised);
@@ -206,7 +206,7 @@
     border: 1px solid transparent;
     border-radius: var(--radius-pill);
     background: rgb(255 255 255 / 0.92);
-    box-shadow: 0 2px 8px -2px rgb(29 29 31 / 0.3);
+    box-shadow: 0 2px 8px -2px color-mix(in oklab, var(--color-ink) 30%, transparent);
   }
   .hero-carousel:has(.hero-cta) .hero-dots {
     inset-inline: auto clamp(0.75rem, 3.5cqi, 2.5rem);
@@ -258,10 +258,10 @@
     overflow: hidden;
     border: 1px solid transparent;
     border-radius: var(--radius-xl);
-    /* light gold to gold: charcoal words stay 12:1 or more everywhere */
+    /* pale sage to soft sage with a little saffron warmth at the end: sage-ink words stay 11:1 or more everywhere */
     background:
       radial-gradient(60% 80% at 92% 100%, rgb(255 255 255 / 0.55), transparent 70%),
-      linear-gradient(110deg, #fff4d6 0%, var(--color-brand-tint-strong) 55%, var(--color-accent) 100%);
+      linear-gradient(110deg, var(--color-brand-tint) 0%, var(--color-brand-tint-strong) 60%, var(--color-accent-soft) 100%);
     color: var(--color-ink);
   }
   /* faint leaves and seeds over the panel, like a printed paper bag */
@@ -270,8 +270,8 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    opacity: 0.22;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='%23f4b63b'%3E%3Cpath d='M20 34c-1-12 6-21 20-23 1 13-7 21-20 23Z'/%3E%3Cpath d='M66 82c-1-10 5-17 16-19 1 11-5 18-16 19Z'/%3E%3Ccircle cx='72' cy='24' r='5'/%3E%3Ccircle cx='24' cy='74' r='3'/%3E%3C/svg%3E");
+    opacity: 0.1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='%23285b47'%3E%3Cpath d='M20 34c-1-12 6-21 20-23 1 13-7 21-20 23Z'/%3E%3Cpath d='M66 82c-1-10 5-17 16-19 1 11-5 18-16 19Z'/%3E%3Ccircle cx='72' cy='24' r='5'/%3E%3Ccircle cx='24' cy='74' r='3'/%3E%3C/svg%3E");
   }
   .hero-brand :focus-visible {
     outline-color: var(--color-ink);
@@ -283,7 +283,7 @@
     display: inline-flex;
     margin: 0 0 0.875rem;
     padding: 0.25rem 0.75rem;
-    border: 1px solid rgb(29 29 31 / 0.18);
+    border: 1px solid color-mix(in oklab, var(--color-ink) 18%, transparent);
     border-radius: var(--radius-pill);
     background: rgb(255 255 255 / 0.55);
     font-size: 0.8125rem;
@@ -317,7 +317,7 @@
     color: white; /* 16.8:1 */
     font-weight: 800;
     text-decoration: none;
-    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.55);
+    box-shadow: 0 8px 20px -8px color-mix(in oklab, var(--color-ink) 55%, transparent);
     transition:
       background-color var(--duration-fast) ease-out,
       scale var(--duration-fast) ease-out;
@@ -360,58 +360,127 @@
     }
   }
 
-  /* categories beside the slides (wide screens): the rows of the category panel, each with its drawing */
+  /* departments beside the slides (wide screens, src/shop/home/HeroAisles): compact rows, each a link with its drawing and,
+     when it has sub-categories, a chevron button whose fly-out covers the slides at the list's full height */
   .hero-aisles ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .hero-aisles a {
+  .aisle {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-block-size: 2.75rem;
-    padding-inline: 0.375rem 0.75rem;
+    align-items: stretch;
     border-radius: var(--radius-md);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    text-decoration: none;
     transition: background-color var(--duration-fast) ease-out;
   }
-  .hero-aisles a::after {
-    content: "";
-    flex: none;
-    inline-size: 0.4375rem;
-    block-size: 0.4375rem;
-    margin-inline-start: auto;
-    border-block-start: 2px solid currentColor;
-    border-inline-end: 2px solid currentColor;
-    rotate: 45deg;
-    color: var(--color-line-strong);
-  }
-  .hero-aisles a:hover {
+  .aisle:hover,
+  .aisle[data-open] {
     background: var(--color-brand-tint);
+  }
+  .aisle-link {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-inline-size: 0;
+    padding-inline: 0.25rem 0.375rem;
+    border-radius: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .aisle-name {
+    min-inline-size: 0;
+    text-wrap: balance;
+  }
+  .aisle:hover .aisle-link,
+  .aisle[data-open] .aisle-link {
     color: var(--color-brand-deep);
   }
-  .hero-aisles a:hover::after {
-    color: currentColor;
-  }
-  .hero-aisles a:focus-visible {
+  .aisle-link:focus-visible,
+  .aisle-more:focus-visible {
     outline-offset: -3px;
+  }
+  .aisle-more {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+  .aisle:hover .aisle-more,
+  .aisle-more[aria-expanded="true"] {
+    color: var(--color-brand-deep);
+  }
+  .aisle-more:hover {
+    background: var(--color-brand-tint-strong);
+  }
+  /* the fly-out: a native popover in the top layer, tied to the list (position-anchor is set inline, one name per list) */
+  .aisle-flyout {
+    position: fixed;
+    inset: auto;
+    top: anchor(top);
+    bottom: anchor(bottom);
+    left: calc(anchor(right) + 0.75rem);
+    inline-size: min(46rem, calc(100dvw - 24rem));
+    block-size: auto; /* the popover's own fit-content would leave it short of the list's bottom */
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: white;
+    color: var(--color-ink);
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    translate: -0.5rem 0;
+    transition:
+      opacity var(--duration-base) ease-out,
+      translate var(--duration-base) var(--ease-out-soft),
+      display var(--duration-base),
+      overlay var(--duration-base);
+    transition-behavior: allow-discrete;
+  }
+  .aisle-flyout:popover-open {
+    opacity: 1;
+    translate: 0;
+  }
+  @starting-style {
+    .aisle-flyout:popover-open {
+      opacity: 0;
+      translate: -0.5rem 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aisle-flyout {
+      translate: none;
+    }
+    @starting-style {
+      .aisle-flyout:popover-open {
+        translate: none;
+      }
+    }
   }
   .aisle-art {
     flex: none;
     display: grid;
     place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border-radius: 50%;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: var(--radius-md);
     background: var(--color-brand-tint);
     color: var(--color-brand-deep);
   }
   .aisle-art .glyph {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
   }
   .aisle-art .glyph-letter {
     font-family: var(--font-display);
@@ -422,13 +491,21 @@
     .hero:has(> .hero-aisles) {
       grid-template-columns: clamp(16rem, 18vw, 19.6875rem) minmax(0, 1fr);
     }
+    /* the rows share the height of slides plus tiles, never below 36 px each (WCAG 2.5.8 asks 24 px of a pointer) */
     .hero-aisles {
-      display: block;
-      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      padding: 0.375rem;
       border: 1px solid var(--color-line);
       border-radius: var(--radius-xl);
       background: white;
       box-shadow: var(--shadow-card);
+    }
+    .hero-aisles > ul {
+      flex: 1;
+      display: grid;
+      grid-auto-rows: minmax(2.25rem, 1fr);
+      gap: 0.0625rem;
     }
     /* the slides keep their own 3:1 shape; the list stretches to the height of slides plus tiles */
     .hero-main {

@@ -18,3 +18,6 @@ export const WithDiscount = meta.story({ args: { summary: checkoutSummary("pgk",
 
 /** On a phone the panel is a closed disclosure with the count and total in its line. */
 export const Phone = meta.story({ globals: { viewport: { value: "mobile2", isRotated: false } } })
+
+/** Folded (the checkout popup): a closed disclosure at every width. */
+export const Folded = meta.story({ tags: ["ai-generated"], args: { folded: true } })

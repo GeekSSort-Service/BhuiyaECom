@@ -10,8 +10,11 @@ export function deliveryPriceText(priceMinor: number | null, currencyCode: strin
   return priceMinor === 0 ? t("checkout.delivery.free") : formatMoney(priceMinor, currencyCode)
 }
 
-/** The server's totals with the picked option's price added, only while the server has not priced delivery itself. */
+/**
+ * The server's totals with the picked option's price in place of whatever delivery the cart holds now (none, or the other zone
+ * after a province change). Option prices are the server's own for this cart (GET /store/shipping-options); delivery is not taxed.
+ */
 export function withDelivery(totals: SummaryTotals, option: DeliveryOption | undefined): SummaryTotals {
-  if (totals.deliveryMinor !== null || !option || option.priceMinor === null) return totals
-  return { ...totals, deliveryMinor: option.priceMinor, totalMinor: totals.totalMinor + option.priceMinor }
+  if (!option || option.priceMinor === null || option.priceMinor === totals.deliveryMinor) return totals
+  return { ...totals, deliveryMinor: option.priceMinor, totalMinor: totals.totalMinor - (totals.deliveryMinor ?? 0) + option.priceMinor }
 }

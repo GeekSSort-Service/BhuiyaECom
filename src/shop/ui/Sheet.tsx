@@ -4,6 +4,8 @@
 // when it closes, and closes it on Esc or the phone's back gesture; closedby="any" adds a click on the backdrop (with a small
 // fallback for Safari, which lacks closedby). No role, aria-modal, focus trap or Esc handler of our own.
 // The caller holds `open`; every close (button, Esc, backdrop, back) ends in the dialog's "close" event, which calls onClose.
+// dismiss="request" drops the backdrop click (closedby="closerequest", the modal default): for a form, where a stray click
+// outside must not hide what was typed; Esc, the back gesture and the close button still close it.
 // Scroll: the page stays put without touching <html> or <body> (no scrollbar jump): overscroll-behavior on the dialog and its
 // backdrop stops the gesture there (the prevent-page-scroll guide); the content scrolls inside its own box.
 // Motion: fade in/out always (short); the slide (from the end or the bottom, or a small rise for center) only under
@@ -36,6 +38,10 @@ export const sheetSides = {
   center:
     "inset-0 m-auto h-fit max-h-[min(85dvh,40rem)] w-[min(32rem,calc(100%-2rem))] rounded-xl " +
     "motion-safe:translate-y-4 motion-safe:open:translate-y-0 motion-safe:starting:open:translate-y-4",
+  // a whole task (the checkout): the full screen on a phone, a tall centred box from 48rem
+  tall:
+    "inset-0 m-auto h-dvh w-full pt-[env(safe-area-inset-top)] md:h-[min(92dvh,56rem)] md:w-[min(42rem,calc(100%-3rem))] md:rounded-xl md:pt-0 " +
+    "motion-safe:translate-y-4 motion-safe:open:translate-y-0 motion-safe:starting:open:translate-y-4",
 } as const
 
 type Props = {
@@ -48,6 +54,8 @@ type Props = {
   children: ReactNode
   /** Actions that stay in view under the scrolling content ("Go to checkout"). */
   footer?: ReactNode
+  /** What closes it besides its button: "any" adds a click on the backdrop (the default); "request" is Esc and back only. */
+  dismiss?: "any" | "request"
   className?: string
 }
 
@@ -57,7 +65,7 @@ const outside = (event: PointerEvent<HTMLDialogElement>) => {
   return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
 }
 
-export function Sheet({ open, onClose, side = "end", title, children, footer, className }: Props) {
+export function Sheet({ open, onClose, side = "end", title, children, footer, dismiss = "any", className }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const pressedOutside = useRef(false)
   const titleId = useId()
@@ -67,11 +75,11 @@ export function Sheet({ open, onClose, side = "end", title, children, footer, cl
     if (open && !dialog.open) dialog.showModal()
     else if (!open && dialog.open) dialog.close()
   }, [open])
-  const noClosedBy = () => typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)
+  const noClosedBy = () => dismiss === "any" && typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)
   return (
     <dialog
       ref={ref}
-      closedby="any"
+      closedby={dismiss === "any" ? "any" : "closerequest"}
       aria-labelledby={titleId}
       data-side={side}
       onClose={onClose}
@@ -91,12 +99,13 @@ export function Sheet({ open, onClose, side = "end", title, children, footer, cl
         </h1>
         <IconButton icon="close" label={t("sheet.close")} onClick={() => ref.current?.close()} />
       </header>
-      {/* focusable, so the arrow keys can scroll it even when it holds no link or button (a list of bag lines) */}
+      {/* focusable, so the arrow keys can scroll it even when it holds no link or button (a list of bag lines); relative, so
+          an absolute child (an sr-only text, a hidden error line) is clipped here instead of making the dialog itself scroll */}
       <div
         role="group"
         aria-labelledby={titleId}
         tabIndex={0}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:-outline-offset-3"
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:-outline-offset-3"
       >
         {children}
       </div>

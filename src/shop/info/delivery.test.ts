@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { readDeliveryFees } from "./delivery"
+import { feesForPages, readDeliveryFees } from "./delivery"
 
 const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
@@ -29,5 +29,29 @@ describe("readDeliveryFees", () => {
   it("is null for an answer that is not amounts", async () => {
     expect(await readDeliveryFees({ fetchImpl: async () => answer({ delivery: { inside_fee: "ten", outside_fee: 25, free_over: 0 } }) })).toBeNull()
     expect(await readDeliveryFees({ fetchImpl: async () => answer({}) })).toBeNull()
+  })
+})
+
+describe("feesForPages (the bag panel on every page)", () => {
+  const fees = { insideMinor: 750, outsideMinor: 1500, freeOverMinor: 0 }
+
+  it("reads once a minute for the whole server, not once per visitor", async () => {
+    let clock = 0
+    const read = vi.fn(async () => fees)
+    const get = feesForPages(read, () => clock)
+    expect(await get()).toEqual(fees)
+    clock = 59_000
+    await get()
+    expect(read).toHaveBeenCalledTimes(1)
+    clock = 61_000
+    await get()
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not keep a failed read (a hiccup must not hide the fees for a minute)", async () => {
+    const read = vi.fn<() => Promise<typeof fees | null>>().mockResolvedValueOnce(null).mockResolvedValueOnce(fees)
+    const get = feesForPages(read, () => 0)
+    expect(await get()).toBeNull()
+    expect(await get()).toEqual(fees)
   })
 })

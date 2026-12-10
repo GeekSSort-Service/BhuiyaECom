@@ -97,7 +97,7 @@
     place-items: center;
     inline-size: 2.75rem;
     block-size: 2.75rem;
-    border-radius: 50%;
+    border-radius: var(--radius-md);
     background: var(--color-brand-tint);
     color: var(--color-brand-deep);
   }

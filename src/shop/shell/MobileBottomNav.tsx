@@ -75,7 +75,7 @@ export function MobileBottomNav({ onCategories, categoriesOpen = false, current,
       data-keyboard={keyboard ? "open" : undefined}
       inert={keyboard}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-30 box-content h-(--bottom-nav-h) border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_24px_-16px_rgb(52_28_12/0.35)] backdrop-blur-md md:hidden",
+        "fixed inset-x-0 bottom-0 z-30 box-content h-(--bottom-nav-h) border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_24px_-16px_color-mix(in_oklab,var(--color-ink)_35%,transparent)] backdrop-blur-md md:hidden",
         "transition-[translate,opacity] duration-200 ease-out-soft data-keyboard:pointer-events-none data-keyboard:translate-y-full data-keyboard:opacity-0 motion-reduce:data-keyboard:translate-y-0",
         "forced-colors:border-[CanvasText]",
         className,

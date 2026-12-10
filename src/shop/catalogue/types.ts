@@ -32,4 +32,9 @@ export type StoreProduct = {
 
 /** A category as the store API lists it (`/store/product-categories`). Children come as short references. */
 export type StoreCategoryRef = { id: string; name: string; handle: string; rank: number }
-export type StoreCategory = StoreCategoryRef & { parent_category_id: string | null; category_children?: StoreCategoryRef[] }
+export type StoreCategory = StoreCategoryRef & {
+  parent_category_id: string | null
+  category_children?: StoreCategoryRef[]
+  /** The owner's pictures as full addresses, each only when set: `kc_image` (square tile), `kc_hero_image` (wide home banner). */
+  metadata?: Record<string, unknown>
+}

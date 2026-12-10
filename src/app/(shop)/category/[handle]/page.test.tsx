@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }))
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ "x-forwarded-for": "203.0.113.9" })) }))
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND") } }))
-type Query = { limit: number; offset: number; categoryId?: string; order?: string; inStock?: boolean; onSale?: boolean }
+type Query = { limit: number; offset: number; categoryId?: string | string[]; order?: string; inStock?: boolean; onSale?: boolean }
 const api = vi.hoisted(() => ({
   calls: [] as unknown[][],
   category: (async () => null) as () => Promise<unknown>,
@@ -17,7 +17,7 @@ vi.mock("@/shop/catalogue/products", () => ({ listProducts: (...a: unknown[]) =>
 import CategoryPage from "./page"
 
 const card = (n: number) => ({ id: `prod_${n}`, handle: `p-${n}`, title: `Product ${n}`, imageUrl: null, priceMinor: 1000, wasMinor: null, currencyCode: "usd", fromPrice: false, soldOut: false, variantId: `v${n}` })
-const rice = { id: "pcat_rice", name: "Rice & Flour", handle: "rice", children: [{ id: "pcat_r2", name: "Basmati", handle: "basmati" }] }
+const rice = { id: "pcat_rice", name: "Rice & Flour", handle: "rice", children: [{ id: "pcat_r2", name: "Basmati", handle: "basmati" }], parent: null, imageUrl: null }
 const open = (handle = "rice", page?: string, sort?: string, more: { stock?: string; sale?: string } = {}) => CategoryPage({ params: Promise.resolve({ handle }), searchParams: Promise.resolve({ ...(page ? { page } : {}), ...(sort ? { sort } : {}), ...more }) })
 
 describe("category page", () => {
@@ -34,8 +34,14 @@ describe("category page", () => {
   })
 
   it("asks for the first 24 products of that category and passes the shopper's address on", async () => {
+    api.category = async () => ({ ...rice, children: [] })
     await open()
     expect(api.calls).toEqual([[{ limit: 24, offset: 0, categoryId: "pcat_rice", inStock: false, onSale: false }, { clientIp: "203.0.113.9" }]])
+  })
+
+  it("lists a department's own products and its sub-categories' products together", async () => {
+    await open()
+    expect((api.calls[0][0] as Query).categoryId).toEqual(["pcat_rice", "pcat_r2"])
   })
 
   it("lets the shopper sort by price: asks the server for that order, ticks the choice, and keeps it on the page links", async () => {
@@ -90,10 +96,35 @@ describe("category page", () => {
     expect(within(sub).getByRole("link", { name: "Basmati" })).toHaveAttribute("href", "/category/basmati")
   })
 
+  it("opens with the hero: the way back and how many products the category has", async () => {
+    render(await open())
+    expect(within(screen.getByRole("navigation", { name: "You are here" })).getByRole("link", { name: "Rice & Flour" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByText("2 products")).toBeInTheDocument()
+  })
+
+  it("leaves the count out while a filter is on, since the number is then only part of the category", async () => {
+    render(await open("rice", undefined, undefined, { stock: "1" }))
+    expect(screen.queryByText("2 products")).not.toBeInTheDocument()
+  })
+
+  it("shows a sub-category inside its department: the department in the way back, the siblings as chips", async () => {
+    api.category = async () => ({ ...rice.children[0], children: [], imageUrl: null, parent: { ...rice } })
+    render(await open("basmati"))
+    expect(within(screen.getByRole("navigation", { name: "You are here" })).getByRole("link", { name: "Rice & Flour" })).toHaveAttribute("href", "/category/rice")
+    expect(within(screen.getByRole("navigation", { name: "Sub-categories" })).getByRole("link", { name: "Basmati" })).toHaveAttribute("aria-current", "page")
+  })
+
   it("says so plainly when the category has no products", async () => {
     api.products = async () => ({ products: [], total: 0 })
     render(await open())
     expect(screen.getByText("No products in this category yet.")).toBeInTheDocument()
+  })
+
+  it("offers a way on from an empty category: every category, and the home page", async () => {
+    api.products = async () => ({ products: [], total: 0 })
+    render(await open())
+    expect(screen.getByRole("link", { name: "See all categories" })).toHaveAttribute("href", "/category")
+    expect(screen.getByRole("link", { name: "Back to the home page" })).toHaveAttribute("href", "/")
   })
 
   it("is the shop's 404 for a category that does not exist", async () => {

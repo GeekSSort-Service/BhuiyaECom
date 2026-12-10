@@ -25,7 +25,7 @@ export function BagBar() {
           "forced-colors:border-[ButtonText]"
         }
       >
-        <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-white/12">
+        <span className="relative grid size-10 shrink-0 place-items-center rounded-md bg-white/12">
           <Icon name="bag" size={22} />
           <span
             key={count}

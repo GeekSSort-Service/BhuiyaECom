@@ -3,8 +3,11 @@
 // `shipping ...` autofill token (the address-form guide); the country goes along hidden. Towns are a list when the shop gives
 // one, else typed. Required is the common case here, so the rare optional fields say "(optional)" (Field's rule).
 // Server-safe and uncontrolled: the form reads the values by name (values.ts); reused later by the account address book.
+// `foldNote` (the checkout popup) puts the optional note in a closed <details>: it is still sent with the form, and it opens
+// by itself when it holds something or has an error.
 import { t } from "@/shop/i18n/t"
 import { cn } from "@/shop/ui/cn"
+import { Disclosure } from "@/shop/ui/Disclosure"
 import { Field } from "@/shop/ui/Field"
 import { Select } from "@/shop/ui/Select"
 import { Textarea } from "@/shop/ui/Textarea"
@@ -17,6 +20,8 @@ type Props = {
   choices: AddressChoices
   defaults?: Partial<CheckoutValues>
   errors?: FieldErrors
+  /** The note starts folded away (the checkout popup). */
+  foldNote?: boolean
   className?: string
 }
 
@@ -31,8 +36,13 @@ const options = (prompt: string, list: Choice[]) => (
   </>
 )
 
-export function AddressFields({ idPrefix, choices, defaults = {}, errors = {}, className }: Props) {
+export function AddressFields({ idPrefix, choices, defaults = {}, errors = {}, foldNote, className }: Props) {
   const id = (name: string) => `${idPrefix}-${name}`
+  const note = (
+    <Field id={id("note")} label={t("checkout.note")} optional hint={t("checkout.note.hint")} error={errors.note} className="@lg:col-span-2">
+      {(f) => <Textarea {...f} name="note" rows={2} maxLength={fieldMax.note} defaultValue={defaults.note} />}
+    </Field>
+  )
   return (
     <div className={cn("@container", className)}>
       <div className="grid gap-5 @lg:grid-cols-2">
@@ -65,9 +75,13 @@ export function AddressFields({ idPrefix, choices, defaults = {}, errors = {}, c
             )}
           </Field>
         ) : null}
-        <Field id={id("note")} label={t("checkout.note")} optional hint={t("checkout.note.hint")} error={errors.note} className="@lg:col-span-2">
-          {(f) => <Textarea {...f} name="note" rows={2} maxLength={fieldMax.note} defaultValue={defaults.note} />}
-        </Field>
+        {foldNote ? (
+          <Disclosure summary={t("checkout.note.toggle")} defaultOpen={Boolean(defaults.note || errors.note)} className="shadow-none @lg:col-span-2">
+            <div className="-ms-10">{note}</div>
+          </Disclosure>
+        ) : (
+          note
+        )}
       </div>
     </div>
   )

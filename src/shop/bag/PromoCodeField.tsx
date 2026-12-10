@@ -1,8 +1,9 @@
 "use client"
 // A promo code: a field and "Apply"; once applied, the code with a way to take it off. Props only: the caller applies and
 // removes (the bag page wires the shop's action). Codes are sent trimmed and in capitals. An empty try or the shop's refusal is
-// the Field's error (polite, icon and words). Its own <form>, so Enter applies; never put it inside another form.
-import { useState, type FormEvent } from "react"
+// the Field's error (polite, icon and words). Its own <form>, so Enter applies. Inside another form (the checkout) pass `nested`:
+// forms cannot nest, so it is a group whose Enter and "Apply" apply the code and never send the outer form.
+import { useState } from "react"
 import { t } from "@/shop/i18n/t"
 import { Button } from "@/shop/ui/Button"
 import { cn } from "@/shop/ui/cn"
@@ -17,15 +18,17 @@ type Props = {
   code: string | null
   onApply: (code: string) => Promise<PromoAnswer>
   onRemove: () => Promise<void>
+  /** It sits inside another form. */
+  nested?: boolean
   className?: string
 }
 
-export function PromoCodeField({ code, onApply, onRemove, className }: Props) {
+export function PromoCodeField({ code, onApply, onRemove, nested, className }: Props) {
   const [value, setValue] = useState("")
   const [error, setError] = useState("")
   const [pending, setPending] = useState(false)
 
-  const apply = async (event: FormEvent) => {
+  const apply = async (event: { preventDefault(): void }) => {
     event.preventDefault()
     const wanted = value.trim().toUpperCase()
     if (!wanted) return setError(t("promo.empty"))
@@ -61,28 +64,33 @@ export function PromoCodeField({ code, onApply, onRemove, className }: Props) {
     )
   }
 
+  const field = (
+    <Field label={t("promo.label")} error={error || undefined}>
+      {(f) => (
+        <div className="flex gap-2">
+          <TextInput
+            {...f}
+            name="promo"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            enterKeyHint="go"
+            onKeyDown={nested ? (event) => event.key === "Enter" && void apply(event) : undefined}
+            className="min-w-0 flex-1 uppercase placeholder:normal-case"
+          />
+          <Button type={nested ? "button" : "submit"} variant="secondary" pending={pending} onClick={nested ? apply : undefined}>
+            {t("promo.apply")}
+          </Button>
+        </div>
+      )}
+    </Field>
+  )
+  if (nested) return <div className={className}>{field}</div>
   return (
     <form onSubmit={apply} noValidate className={className}>
-      <Field label={t("promo.label")} error={error || undefined}>
-        {(field) => (
-          <div className="flex gap-2">
-            <TextInput
-              {...field}
-              name="promo"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              enterKeyHint="go"
-              className="min-w-0 flex-1 uppercase placeholder:normal-case"
-            />
-            <Button type="submit" variant="secondary" pending={pending}>
-              {t("promo.apply")}
-            </Button>
-          </div>
-        )}
-      </Field>
+      {field}
     </form>
   )
 }

@@ -41,7 +41,7 @@ export function VariantPicker({ variants, value, onChange, currencyCode, classNa
             <span className="text-sm tabular-nums">
               {variant.soldOut ? t("stock.out") : formatMoney(variant.priceMinor, currencyCode)}
             </span>
-            <span aria-hidden="true" className="absolute end-2 top-2 hidden size-5 place-items-center rounded-full bg-brand-deep text-white peer-checked:grid">
+            <span aria-hidden="true" className="absolute end-2 top-2 hidden size-5 place-items-center rounded-md bg-brand-deep text-white peer-checked:grid">
               <Icon name="check" size={14} />
             </span>
           </label>

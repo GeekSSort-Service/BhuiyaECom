@@ -1,6 +1,7 @@
 // The server's cart, shipping options and order become what the checkout and order components take (checkout/types.ts and
 // order/types.ts). Pure functions, no server-only imports, so tests and stories use them. Amounts arrive as decimals in whole units
 // and leave in minor units, once, here (money/money.ts: toMinor). The only file besides bag/mapper.ts that reads the server's shapes.
+import type { DeliveryArea } from "@/shop/bag/area"
 import { toMinor } from "@/shop/money/money"
 import type { OrderStatus, OrderView } from "@/shop/order/types"
 import { cashOnDelivery } from "./payment"
@@ -19,7 +20,16 @@ export type StoreCheckoutCart = {
   total: number
   promotions: Array<{ code: string }>
   shipping_methods: Array<{ name: string; amount: number }>
-  items: Array<{ id: string; title: string; product_title: string; variant_title: string; thumbnail: string | null; quantity: number; unit_price: number; total: number }>
+  items: Array<{ id: string; title: string; product_title: string; variant_title: string; thumbnail: string | null; quantity: number; unit_price: number; total: number; compare_at_unit_price?: number | null }>
+}
+
+/** (regular - now) x quantity per line, only where the regular price is higher: the same sum as the bag's "You save". */
+function savedOn(items: StoreCheckoutCart["items"]): number {
+  return items.reduce((sum, item) => {
+    const was = item.compare_at_unit_price == null ? 0 : toMinor(item.compare_at_unit_price)
+    const now = toMinor(item.unit_price)
+    return sum + (was > now ? (was - now) * item.quantity : 0)
+  }, 0)
 }
 
 export function toCheckoutSummary(cart: StoreCheckoutCart): CheckoutSummary {
@@ -38,6 +48,7 @@ export function toCheckoutSummary(cart: StoreCheckoutCart): CheckoutSummary {
       count: cart.items.reduce((sum, item) => sum + item.quantity, 0),
       discountMinor: toMinor(cart.discount_total),
       promoCode: cart.promotions[0]?.code ?? null,
+      savedMinor: savedOn(cart.items),
       // no delivery method on the cart yet = not chosen: the total then has no delivery in it
       deliveryMinor: cart.shipping_methods.length > 0 ? toMinor(cart.shipping_total) : null,
       totalMinor: toMinor(cart.total),
@@ -58,6 +69,13 @@ export const CAPITAL_DISTRICT = "National Capital District"
 export function deliveryForProvince(province: string): string | undefined {
   if (!province) return undefined
   return province === CAPITAL_DISTRICT ? INSIDE_ZONE : OUTSIDE_ZONE
+}
+
+/** The bag panel's area as the checkout's start: Port Moresby is the capital district; elsewhere the province is the shopper's to pick. */
+export function defaultsForArea(area: DeliveryArea | null): Partial<CheckoutValues> {
+  if (area === "pom") return { province: CAPITAL_DISTRICT, deliveryOptionId: INSIDE_ZONE }
+  if (area === "png") return { deliveryOptionId: OUTSIDE_ZONE }
+  return {}
 }
 
 /** What to save on the cart before it is placed. The server reads the delivery zone from `city`, so Port Moresby sends the district's own name. */

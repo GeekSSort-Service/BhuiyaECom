@@ -2,7 +2,9 @@ import preview from "../../../.storybook/preview"
 import { expect } from "storybook/test"
 import { TopBar } from "./TopBar"
 
-// From 48rem, above the header. Each slot is left out when there is no data.
+// Above the header. Each slot is left out when there is no data; a phone gets only the delivery control. The control here is a
+// stand-in: its own states are in Location/DeliveryLocation.
+const sample = (area: string) => <span>Delivering to {area}</span>
 const meta = preview.meta({
   title: "Shell/TopBar",
   component: TopBar,
@@ -11,10 +13,10 @@ const meta = preview.meta({
 })
 
 export const Full = meta.story({
-  args: { deliveryArea: "Sample area", phone: { label: "7000 0000", href: "tel:+67570000000" } },
+  args: { delivery: sample("Sample area"), phone: { label: "7000 0000", href: "tel:+67570000000" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("region", { name: "Shop information" })).toBeVisible()
-    await expect(canvas.getByText("Sample area")).toBeVisible()
+    await expect(canvas.getByText("Delivering to Sample area")).toBeVisible()
     await expect(canvas.getByRole("link", { name: /7000 0000/ })).toHaveAttribute("href", "tel:+67570000000")
     await expect(canvas.getByRole("link", { name: "Track order" })).toHaveAttribute("href", "/track")
     await expect(canvas.getByRole("link", { name: "Help" })).toHaveAttribute("href", "/contact")
@@ -30,15 +32,16 @@ export const Bare = meta.story({
   },
 })
 
-export const DeliveryAreaOnly = meta.story({ args: { deliveryArea: "Port Moresby" } })
+export const DeliveryAreaOnly = meta.story({ args: { delivery: sample("Port Moresby") } })
 
 export const PhoneOnly = meta.story({ args: { phone: { label: "7000 0000", href: "tel:+67570000000" } } })
 
-/** Hidden on a phone, where the header and the bottom bar carry these. */
-export const HiddenOnPhone = meta.story({
-  args: { deliveryArea: "Sample area", phone: { label: "7000 0000", href: "tel:+67570000000" } },
+/** On a phone only the delivery control stays; the header and the bottom bar carry the links. */
+export const OnPhone = meta.story({
+  args: { delivery: sample("Sample area"), phone: { label: "7000 0000", href: "tel:+67570000000" } },
   globals: { viewport: { value: "mobile2", isRotated: false } },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("region")).toBeNull()
+    await expect(canvas.getByText("Delivering to Sample area")).toBeVisible()
+    await expect(canvas.queryByRole("link")).toBeNull()
   },
 })

@@ -5,6 +5,8 @@ import { BagButton } from "@/shop/bag/BagButton"
 import { t } from "@/shop/i18n/t"
 import { BrandMark } from "./BrandMark"
 import { CategoryBar } from "./CategoryBar"
+import { offerLinks } from "./offers"
+import { onOffer } from "./onOffer"
 import { SearchForm } from "./SearchForm"
 
 /** The menu is a convenience: when it cannot be read the shop still works (brand, search, every page), so the failure is logged, not shown. */
@@ -19,7 +21,7 @@ async function categoriesOrNone(): Promise<CategoryNode[]> {
 
 export async function SiteHeader() {
   await connection()
-  const categories = await categoriesOrNone()
+  const [categories, offers] = await Promise.all([categoriesOrNone(), onOffer()])
   return (
     <header className="site-header">
       <div className="site-header-bar">
@@ -30,7 +32,7 @@ export async function SiteHeader() {
         <SearchForm />
         <BagButton />
       </div>
-      <CategoryBar categories={categories} />
+      <CategoryBar categories={categories} links={offerLinks(offers)} />
     </header>
   )
 }

@@ -49,6 +49,12 @@ describe("listProducts", () => {
     expect(fetchImpl.mock.calls[0][0]).toContain("&category_id[]=pcat_abc")
   })
 
+  it("filters by several categories at once (a department and its sub-categories)", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(answer({ count: 0, products: [] }))
+    await listProducts({ limit: 12, offset: 0, categoryId: ["pcat_dept", "pcat_sub"] }, { fetchImpl })
+    expect(fetchImpl.mock.calls[0][0]).toContain("&category_id[]=pcat_dept&category_id[]=pcat_sub")
+  })
+
   it("sends no q when there is no search", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(answer({ count: 0, products: [] }))
     await listProducts({ limit: 24, offset: 0 }, { fetchImpl })

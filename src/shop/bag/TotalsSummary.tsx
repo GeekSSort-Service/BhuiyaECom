@@ -8,11 +8,18 @@ import { cn } from "@/shop/ui/cn"
 import { Icon } from "@/shop/ui/Icon"
 import type { TotalsView } from "./totals"
 
-type Props = { totals: TotalsView; className?: string }
+type Props = {
+  totals: TotalsView
+  /** The delivery row's name ("Delivery to Port Moresby"); "Delivery" when left out. */
+  deliveryLabel?: string
+  /** What the delivery row says while it is not known ("Choose your area"); "Calculated at checkout" when left out. */
+  deliveryPending?: string
+  className?: string
+}
 
 const row = "flex items-baseline justify-between gap-4 py-1"
 
-export function Totals({ totals, className }: Props) {
+export function Totals({ totals, deliveryLabel, deliveryPending, className }: Props) {
   const money = (minor: number) => formatMoney(minor, totals.currencyCode)
   const { deliveryMinor, discountMinor, savedMinor = 0 } = totals
   return (
@@ -29,9 +36,9 @@ export function Totals({ totals, className }: Props) {
           </div>
         ) : null}
         <div className={row}>
-          <dt className="text-muted">{t("totals.delivery")}</dt>
+          <dt className="text-muted">{deliveryLabel ?? t("totals.delivery")}</dt>
           <dd className={cn("text-end", deliveryMinor === null ? "text-sm text-muted" : "font-semibold")}>
-            {deliveryMinor === null ? t("totals.deliveryLater") : deliveryMinor === 0 ? t("totals.free") : money(deliveryMinor)}
+            {deliveryMinor === null ? (deliveryPending ?? t("totals.deliveryLater")) : deliveryMinor === 0 ? t("totals.free") : money(deliveryMinor)}
           </dd>
         </div>
         <div className={cn(row, "mt-2 border-t border-line pt-3")}>

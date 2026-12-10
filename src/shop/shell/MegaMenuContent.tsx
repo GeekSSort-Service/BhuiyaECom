@@ -87,7 +87,7 @@ export function MegaMenuContent({ categories, currentHandle }: Props) {
           >
             <span
               aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-deep [&_.glyph-letter]:font-display [&_.glyph-letter]:text-sm [&_.glyph-letter]:font-extrabold [&_svg]:size-[1.125rem]"
+              className="grid size-8 shrink-0 place-items-center rounded-md bg-brand-tint text-brand-deep [&_.glyph-letter]:font-display [&_.glyph-letter]:text-sm [&_.glyph-letter]:font-extrabold [&_svg]:size-[1.125rem]"
             >
               <CategoryGlyph name={c.name} />
             </span>
@@ -107,14 +107,15 @@ export function MegaMenuContent({ categories, currentHandle }: Props) {
           hidden={i !== active}
           className="col-start-2 row-start-1 min-h-0 overflow-y-auto overscroll-contain"
         >
-          <Panel category={c} />
+          <MegaMenuPanel category={c} />
         </div>
       ))}
     </div>
   )
 }
 
-function Panel({ category }: { category: MenuCategory }) {
+/** One top category's sub-categories as columns of links, under its name and a "See all" link. Also the home page's fly-out (HeroAisles). */
+export function MegaMenuPanel({ category }: { category: MenuCategory }) {
   const subs = childrenOf(category)
   return (
     <div className="px-7 py-5">

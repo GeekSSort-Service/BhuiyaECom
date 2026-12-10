@@ -53,7 +53,7 @@ export function OrderStatusTimeline({ steps, cancelled = false, cancelledAt = nu
               row.state === "done" ? "before:bg-brand" : "before:bg-line",
             )}
           >
-            <span aria-hidden="true" className={cn("relative grid size-8 shrink-0 place-items-center rounded-full forced-colors:border", disc[row.state])}>
+            <span aria-hidden="true" className={cn("relative grid size-8 shrink-0 place-items-center rounded-md forced-colors:border", disc[row.state])}>
               {row.state === "next" ? <span className="size-2 rounded-full bg-current" /> : <Icon name={row.state === "cancelled" ? "close" : "check"} size={18} />}
             </span>
             <span className="grid gap-0.5 pt-1 @2xl:pt-0">

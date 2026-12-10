@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { deliveryForProvince, toAddressBody, toCheckoutSummary, toDeliveryOptions, toOrderView, type StoreCheckoutCart, type StoreOrder } from "./mapper"
+import { defaultsForArea, deliveryForProvince, toAddressBody, toCheckoutSummary, toDeliveryOptions, toOrderView, type StoreCheckoutCart, type StoreOrder } from "./mapper"
 import type { CheckoutValues } from "./types"
 
 const cart = (over: Partial<StoreCheckoutCart> = {}): StoreCheckoutCart => ({
@@ -25,6 +25,13 @@ describe("toCheckoutSummary", () => {
     expect(toCheckoutSummary(cart()).totals.deliveryMinor).toBeNull()
     const chosen = toCheckoutSummary(cart({ shipping_methods: [{ name: "Port Moresby", amount: 7.5 }], shipping_total: 7.5, total: 41.5 }))
     expect(chosen.totals).toMatchObject({ deliveryMinor: 750, totalMinor: 4150 })
+  })
+
+  it("adds up what the shopper saves against the regular prices, only where the regular price is higher", () => {
+    const items = cart().items
+    const saved = toCheckoutSummary(cart({ items: [{ ...items[0]!, compare_at_unit_price: 14 }, { ...items[1]!, compare_at_unit_price: 8 }] }))
+    expect(saved.totals.savedMinor).toBe(300) // (14 - 12.50) x 2; the milk's "regular" price is lower, so no saving
+    expect(toCheckoutSummary(cart()).totals.savedMinor).toBe(0)
   })
 
   it("carries the promotion code the server applied", () => {
@@ -101,5 +108,13 @@ describe("toOrderView", () => {
 
   it("leaves the empty parts of the address as empty text", () => {
     expect(toOrderView(order({ shipping_address: { first_name: "Mere", address_1: "Lot 5" } })).address).toMatchObject({ fullName: "Mere", address1: "Lot 5", area: "", city: "", province: "", note: "" })
+  })
+})
+
+describe("defaultsForArea (the bag panel's area starts the checkout)", () => {
+  it("Port Moresby picks the capital district and the inside zone; the rest of the country the outside zone, with the province left to the shopper", () => {
+    expect(defaultsForArea("pom")).toEqual({ province: "National Capital District", deliveryOptionId: "so_inside_dhaka" })
+    expect(defaultsForArea("png")).toEqual({ deliveryOptionId: "so_outside_dhaka" })
+    expect(defaultsForArea(null)).toEqual({})
   })
 })

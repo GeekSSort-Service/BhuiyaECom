@@ -108,3 +108,16 @@ test.describe("the home page", () => {
     expect(result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes[0]?.target}`)).toEqual([])
   })
 })
+
+test.describe("the offer row under the search", () => {
+  test("holds the offer pages, not the departments, is visible on every screen and marks the page the shopper is on", async ({ page }) => {
+    await page.goto("/")
+    const offers = page.getByRole("navigation", { name: "Offers" })
+    await expect(offers.getByRole("link", { name: "Deals" })).toBeVisible()
+    await offers.getByRole("link", { name: "New arrivals" }).click()
+    await expect(page).toHaveURL(/\/new$/)
+    await expect(page.getByRole("heading", { level: 1, name: "New arrivals" })).toBeVisible()
+    await expect(page.getByRole("navigation", { name: "Offers" }).getByRole("link", { name: "New arrivals" })).toHaveAttribute("aria-current", "page")
+    await expect(card(page, bought.title)).toBeVisible() // made just now, so among the newest
+  })
+})

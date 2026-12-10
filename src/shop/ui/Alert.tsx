@@ -28,7 +28,7 @@ export function Alert({ tone, title, children, action, className }: Props) {
     <div role={look.role} data-tone={tone} className={cn("alert @container rounded-lg border p-4 text-ink", look.box, className)}>
       <div className="flex flex-col gap-3 @md:flex-row @md:items-center">
         <div className="flex flex-1 items-start gap-3">
-          <span className={cn("grid size-9 shrink-0 place-items-center rounded-full forced-colors:border", look.disc)}>
+          <span className={cn("grid size-9 shrink-0 place-items-center rounded-md forced-colors:border", look.disc)}>
             <Icon name={look.icon} size={20} />
           </span>
           <div className="min-w-0 flex-1 self-center text-[0.9375rem] leading-normal">

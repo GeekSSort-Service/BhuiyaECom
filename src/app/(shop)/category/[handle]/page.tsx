@@ -4,15 +4,17 @@ import { connection } from "next/server"
 import { cache } from "react"
 import { shopperAddress } from "@/shop/api/address"
 import { findCategory } from "@/shop/catalogue/categories"
+import { CategoryHero } from "@/shop/catalogue/CategoryHero"
 import { listProducts } from "@/shop/catalogue/products"
+import { EmptyShelf } from "@/shop/catalogue/EmptyShelf"
 import { ProductGrid } from "@/shop/catalogue/ProductGrid"
+import { withSubcategories } from "@/shop/catalogue/scope"
 import { FilterChips } from "@/shop/catalogue/FilterChips"
 import { listHref, stateFrom, type ListState } from "@/shop/catalogue/listing"
 import { orderParam } from "@/shop/catalogue/sort"
 import { SortChips } from "@/shop/catalogue/SortChips"
 import { t } from "@/shop/i18n/t"
 import { Pagination, pageFrom } from "@/shop/layout/Pagination"
-import { PageTitle } from "@/shop/layout/PageTitle"
 
 const PAGE_SIZE = 24
 
@@ -42,7 +44,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const query = await searchParams
   const state = stateFrom(query, pageFrom(query.page))
   const { products, total } = await listProducts(
-    { limit: PAGE_SIZE, offset: (state.page - 1) * PAGE_SIZE, categoryId: category.id, order: orderParam(state.sort), inStock: state.inStock, onSale: state.onSale },
+    { limit: PAGE_SIZE, offset: (state.page - 1) * PAGE_SIZE, categoryId: withSubcategories(category), order: orderParam(state.sort), inStock: state.inStock, onSale: state.onSale },
     { clientIp: await shopperAddress() },
   )
   const base = `/category/${encodeURIComponent(handle)}`
@@ -52,21 +54,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const controls = total > 0 || state.inStock || state.onSale
   return (
     <>
-      <PageTitle>{category.name}</PageTitle>
-      {category.children.length > 0 ? (
-        <nav className="subcategories" aria-label={t("category.sub")}>
-          <ul role="list">
-            {category.children.map((child) => (
-              <li key={child.id}>
-                <a href={`/category/${encodeURIComponent(child.handle)}`}>{child.name}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
+      {/* the count describes the whole category, so it is left out while a filter narrows the list */}
+      <CategoryHero category={category} count={state.inStock || state.onSale ? undefined : total} />
       {controls ? <FilterChips value={{ inStock: state.inStock, onSale: state.onSale }} hrefFor={(next) => hrefFor(next)} /> : null}
       {controls ? <SortChips current={state.sort} hrefFor={(sort) => hrefFor({ sort })} /> : null}
-      <ProductGrid products={products} label={category.name} emptyText={t("category.empty")} />
+      {products.length > 0 ? <ProductGrid products={products} label={category.name} /> : <EmptyShelf text={t("category.empty")} />}
       <Pagination page={state.page} pages={Math.ceil(total / PAGE_SIZE)} hrefFor={(n) => hrefFor({ page: n })} />
     </>
   )

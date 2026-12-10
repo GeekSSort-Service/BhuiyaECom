@@ -38,7 +38,7 @@ function Enlarge({ image, title, flag }: { image: { url: string }; title: string
         type="button"
         aria-label={t("product.enlarge")}
         onClick={() => setOpen(true)}
-        className="absolute end-3 bottom-3 grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-card text-ink shadow-card transition-colors duration-120 hover:border-brand-deep hover:text-brand-deep"
+        className="absolute end-3 bottom-3 grid size-11 cursor-pointer place-items-center rounded-md border border-line bg-card text-ink shadow-card transition-colors duration-120 hover:border-brand-deep hover:text-brand-deep"
       >
         <ShellIcon name="expand" size={20} />
       </button>

@@ -1,8 +1,9 @@
 # Brand brief: Bhuiya online shop
 
-Status: **colour direction chosen by the owner on 2026-12-09: A, Fresh Gold** (white and cream pages, Bhuiya gold actions with
-charcoal words, dark amber links). The first bronze-and-charcoal trial was rejected ("brown, bold, brutalist") and is kept in
-`git stash`. Layout follows Shwapno's structure (side menu, wide slider, tiles under it, deal rail with a poster, banner strips).
+Status: **colour direction chosen by the owner on 2026-12-10: Sage** ("cool, eye-soothing": a very light sage page, white cards,
+deep sage-ink words, a deep forest footer, Bhuiya saffron kept for actions, the mark and the footer band). It replaces Fresh Gold
+(2026-12-09). The first bronze-and-charcoal trial was rejected ("brown, bold, brutalist") and is kept in `git stash`. Layout follows
+Shwapno's structure (side menu, wide slider, tiles under it, deal rail with a poster, banner strips).
 
 Sources: the group's own site (bhuiyaneltd.com, read 2026-12-09; its figures are the group's own claims) and a browser visit to
 Shwapno, MetroMart, Zepto, Milkbasket and Instamart. Chaldal would not load, so it is missing. Anything marked **(assumption)** is
@@ -64,25 +65,29 @@ natural. **All Tok Pisin must be checked by a Papua New Guinean before use; I on
 Rules: no exclamation marks, no countdowns unless a real deadline, no "lightning/blazing" speed words, every error says what to do next,
 always a phone number nearby (owner to supply).
 
-## 5. Colour (Fresh Gold)
+## 5. Colour (Sage)
 
-White and warm cream pages; Bhuiya gold for actions; charcoal for words. Contrast is computed (WCAG), not guessed. The token names in
-`src/app/(shop)/styles/tokens.css` are unchanged, so `brand` is now the gold.
+Calm and restful: a light sage page, pure white cards with a faint sage line, sage-ink words (never pure black), a deep forest
+footer and top bar. Bhuiya saffron stays for primary actions, the mark and the footer band, so the shop stays recognisable. Contrast
+is computed (WCAG), not guessed. Token names in `src/app/(shop)/styles/tokens.css` are unchanged: `brand` is the saffron fill,
+`brand-tint` the soft sage panels.
 
 | Token | Hex | Use | Checked |
 |---|---|---|---|
-| `brand` | `#F4B63B` | primary buttons, search button, bag, selected chips | ink on it 9.3:1 |
-| `brand-strong` | `#E8A623` | hover and pressed | ink on it 7.94 |
-| `brand-deep` | `#7A5200` | links, focus rings, gold-coloured words on light | 6.92 on white |
-| `brand-tint` | `#FDF3D8` | soft panels, hover, selected tints | ink on it 15.2 |
-| `ink` | `#1D1D1F` | text, dark fills, footer | 15.8 on cream |
-| `surface` | `#F8F6F0` | page background | |
+| `brand` | `#F4B63B` | primary buttons, search button, bag, footer band | ink on it 8.81:1 |
+| `brand-strong` | `#E8A623` | hover and pressed | ink on it 7.53 |
+| `brand-deep` | `#285B47` | links, focus rings, brand-coloured words | 7.84 on white, 7.24 on surface |
+| `brand-tint` / `-strong` | `#E5F3E7` / `#CEE5D2` | soft panels, hover, selected tints | ink 13.9 / 12.0 |
+| `ink` | `#1A241F` | text, dark fills | 14.7 on surface, 16.0 on white |
+| `muted` | `#57645C` | secondary text | 5.73 on surface, 6.21 on white |
+| `line` / `line-strong` | `#DEE5DF` / `#7F8D85` | card edges / field edges | field edge 3.47 on white |
+| `surface` | `#F2F7F3` | page background | |
 | `card` | `#FFFFFF` | header, cards, fields | |
-| `muted` | `#6B6B70` | secondary text | 4.9 on cream, 5.3 on white |
-| `fresh` | `#2E7D4F` | in stock, success | 5.05 on white |
-| `sale` | `#C62828` | money off, always with words or a struck price | 5.62 on white |
+| `night` / `night-text` | `#1B372B` / `#EBF0E7` | footer, top bar | 11.15; saffron on night 7.13 |
+| `fresh` | `#2E7D4F` | in stock, success (unchanged) | white on it 5.05 |
+| `sale` | `#C62828` | money off, always with words or a struck price (unchanged) | 5.62 on white |
 
-Rule: gold is a fill, never words on white (1.9:1). Words in gold hue use `brand-deep`.
+Rule: saffron is a fill, never words on white. Words in the brand hue use `brand-deep`.
 
 ## 6. Type
 
@@ -123,7 +128,7 @@ An earlier idea to load Playfair Display and Geist was dropped with the first pa
 
 ## 10. How it is applied (when approved)
 
-1. Swap the tokens in `src/app/(shop)/styles/tokens.css`. Done 2026-12-09.
+1. Swap the tokens in `src/app/(shop)/styles/tokens.css`. Done 2026-12-09 (Fresh Gold), again 2026-12-10 (Sage).
 2. Re-run `pnpm test:stories` (the axe checks catch any contrast slip) and update the Storybook stories that show colour.
 3. Header, footer and hero get the dark treatment; cards and forms keep the light surface.
 4. Rewrite microcopy in the components per section 4.

@@ -18,4 +18,11 @@ describe("bagTotals", () => {
     ])
     expect(bagTotals(bag).savedMinor).toBe(600 + 98)
   })
+
+  it("adds a known delivery fee to the server's total, and leaves it out while it is not known", () => {
+    const bag = bagOf([bagLine(1, { lineMinor: 2000 })])
+    expect(bagTotals(bag, 750)).toMatchObject({ deliveryMinor: 750, totalMinor: 2750 })
+    expect(bagTotals(bag, 0)).toMatchObject({ deliveryMinor: 0, totalMinor: 2000 })
+    expect(bagTotals(bag, null)).toMatchObject({ deliveryMinor: null, totalMinor: 2000 })
+  })
 })

@@ -32,6 +32,44 @@ describe("BagUi", () => {
     expect(screen.getByTestId("open-a")).toHaveTextContent("false")
   })
 
+  it("opens the checkout popup in place of the drawer (one dialog at a time), only where the shop has one", async () => {
+    function Checkout() {
+      const ui = useBagUi()
+      return (
+        <div>
+          <p data-testid="checkout">{String(ui.checkoutOpen)}</p>
+          <button onClick={() => ui.openCheckout?.()}>checkout</button>
+          <button onClick={ui.closeCheckout}>close checkout</button>
+        </div>
+      )
+    }
+    const { unmount } = render(
+      <BagUiProvider checkout>
+        <Probe id="a" />
+        <Checkout />
+      </BagUiProvider>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "open a" }))
+    await userEvent.click(screen.getByRole("button", { name: "checkout" }))
+    expect(screen.getByTestId("checkout")).toHaveTextContent("true")
+    expect(screen.getByTestId("open-a")).toHaveTextContent("false")
+    await userEvent.click(screen.getByRole("button", { name: "close checkout" }))
+    expect(screen.getByTestId("checkout")).toHaveTextContent("false")
+    unmount()
+
+    let seen: unknown = "unset"
+    function Without() {
+      seen = useBagUi().openCheckout
+      return null
+    }
+    render(
+      <BagUiProvider>
+        <Without />
+      </BagUiProvider>,
+    )
+    expect(seen).toBeNull()
+  })
+
   it("remembers which control made the last change, so only that one shows a refusal", async () => {
     render(
       <BagUiProvider>

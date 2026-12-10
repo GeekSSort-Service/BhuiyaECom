@@ -13,7 +13,7 @@ type Props = {
   className?: string
 }
 
-const disc = "empty-state-art mb-2 grid size-18 place-items-center rounded-full bg-brand-tint text-brand-deep forced-colors:border"
+const disc = "empty-state-art mb-2 grid size-18 place-items-center rounded-md bg-brand-tint text-brand-deep forced-colors:border"
 
 export function EmptyState({ title, text, action, icon, className }: Props) {
   return (

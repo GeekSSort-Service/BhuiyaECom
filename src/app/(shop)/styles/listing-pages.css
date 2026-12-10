@@ -70,60 +70,6 @@
     flex: none;
   }
 
-  /* -- category page: the sub-categories as a row of pills under the title (sideways on a phone, wrapping on a wide screen) -- */
-  .subcategories ul {
-    display: flex;
-    gap: 0.375rem;
-    margin: -0.25rem calc(-1 * var(--gutter)) 1.25rem;
-    padding: 0.25rem var(--gutter);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    list-style: none;
-  }
-  .subcategories ul::-webkit-scrollbar {
-    display: none;
-  }
-  .subcategories li {
-    flex: none;
-  }
-  .subcategories a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.75rem;
-    padding-inline: 1.125rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-pill);
-    background: var(--color-card);
-    box-shadow: var(--shadow-card);
-    font-size: 0.875rem;
-    font-weight: 600;
-    white-space: nowrap;
-    text-decoration: none;
-    transition:
-      background-color var(--duration-fast) ease-out,
-      border-color var(--duration-fast) ease-out;
-  }
-  .subcategories a:hover {
-    border-color: var(--color-brand-tint-strong);
-    background: var(--color-brand-tint);
-    color: var(--color-brand-deep);
-  }
-  .subcategories a:focus-visible {
-    outline-offset: -3px; /* inside the scroller */
-  }
-  @media (min-width: 48rem) {
-    .subcategories ul {
-      flex-wrap: wrap;
-      margin-inline: 0;
-      padding-inline: 0;
-      overflow: visible;
-    }
-    .subcategories a:focus-visible {
-      outline-offset: 2px;
-    }
-  }
-
   /* -- search: the count under the title -- */
   .result-count {
     display: flex;
@@ -231,7 +177,7 @@
     inline-size: 4.5rem;
     block-size: 4.5rem;
     margin: 0 auto 1rem;
-    border-radius: 50%;
+    border-radius: var(--radius-md);
     background: var(--color-brand-tint) var(--art-bag) center / 58% no-repeat;
   }
   .notice p {
@@ -276,5 +222,63 @@
   }
   .lost .btn {
     text-decoration: none;
+  }
+  /* -- an empty category: a calm card with a way on (src/shop/catalogue/EmptyShelf) -- */
+  .empty-shelf {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 2.5rem 1.25rem;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    text-align: center;
+  }
+  .empty-shelf-art {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    padding: 0.875rem;
+    border-radius: var(--radius-md);
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep);
+  }
+  .empty-shelf-title {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--color-ink);
+  }
+  .empty-shelf-text {
+    max-inline-size: 36ch;
+    margin: 0;
+    color: var(--color-muted);
+    text-wrap: pretty;
+  }
+  .empty-shelf-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+  }
+  .empty-shelf-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1.125rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .empty-shelf-link:first-child {
+    border-color: var(--color-brand-strong);
+    background: var(--color-brand);
+  }
+  .empty-shelf-link:hover {
+    background: var(--color-brand-tint-strong);
   }
 }

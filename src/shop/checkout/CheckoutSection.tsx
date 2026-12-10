@@ -10,7 +10,7 @@ export function CheckoutSection({ step, title, hint, children, className }: Prop
   return (
     <section aria-labelledby={id} className={cn("rounded-xl border border-line bg-card p-5 shadow-card sm:p-6", className)}>
       <h2 id={id} className="flex items-center gap-3 font-display text-xl font-extrabold text-ink">
-        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-base text-ink tabular-nums forced-colors:border">
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-md bg-brand text-base text-ink tabular-nums forced-colors:border">
           {step}
         </span>
         {title}

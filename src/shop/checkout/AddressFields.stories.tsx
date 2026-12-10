@@ -41,3 +41,14 @@ export const TownsFromTheShop = meta.story({
 })
 
 export const Phone = meta.story({ globals: { viewport: { value: "mobile2", isRotated: false } } })
+
+/** In the checkout popup the rider's note starts folded away; it is still sent with the form. */
+export const FoldedNote = meta.story({
+  tags: ["ai-generated"],
+  args: { foldNote: true },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("textbox", { name: /Landmark or note for the rider/ })).not.toBeVisible()
+    await userEvent.click(canvas.getByText("Add a landmark or note for the rider (optional)"))
+    await expect(canvas.getByRole("textbox", { name: /Landmark or note for the rider/ })).toBeVisible()
+  },
+})

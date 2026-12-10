@@ -35,7 +35,7 @@ export function TrackedOrderCard({ order, timeZone, headingRef }: Props) {
       <ul aria-label={t("order.items")} className="flex flex-wrap gap-2">
         {order.items.map((item) => (
           <li key={item.title} className="flex items-center gap-2 rounded-pill border border-line bg-card py-1 ps-1 pe-3.5 text-sm text-ink">
-            <ProductImage src={item.imageUrl} alt="" size={64} className="size-8 rounded-full border border-line bg-card p-0.5" />
+            <ProductImage src={item.imageUrl} alt="" size={64} className="size-8 rounded-md border border-line bg-card p-0.5" />
             <span>
               {item.title} <span className="font-bold text-muted tabular-nums">× {item.quantity}</span>
             </span>

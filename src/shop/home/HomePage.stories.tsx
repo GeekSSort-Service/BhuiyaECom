@@ -3,8 +3,10 @@ import { BagButton } from "@/shop/bag/BagButton"
 import { BagProviders } from "@/shop/bag/BagProviders"
 import { BrandMark } from "@/shop/layout/BrandMark"
 import { CategoryBar } from "@/shop/layout/CategoryBar"
+import { offerLinks } from "@/shop/layout/offers"
 import { SearchForm } from "@/shop/layout/SearchForm"
 import { SiteFooter } from "@/shop/layout/SiteFooter"
+import { DeliveryLocation } from "@/shop/location/DeliveryLocation"
 import { TopBar } from "@/shop/shell/TopBar"
 import { bagOf, memoryActions } from "@/shop/testing/bag-fixtures"
 import { banner, card, category, samplePoster, sampleImage } from "@/shop/testing/fixtures"
@@ -49,7 +51,7 @@ const strip = banner({
 function Page({ withSlides }: { withSlides: boolean }) {
   return (
     <BagProviders initial={bagOf([])} actions={memoryActions(bagOf([]))}>
-      <TopBar deliveryArea="Port Moresby" />
+      <TopBar delivery={<DeliveryLocation />} />
       <header className="site-header">
         <div className="site-header-bar">
           <a className="brand" href="#top">
@@ -59,7 +61,7 @@ function Page({ withSlides }: { withSlides: boolean }) {
           <SearchForm />
           <BagButton />
         </div>
-        <CategoryBar categories={tree} />
+        <CategoryBar categories={tree} links={offerLinks({ popular: true, packs: true, collections: [{ title: "Christmas Table", handle: "christmas-table" }] })} />
       </header>
       <main className="site-main">
         <Hero banners={withSlides ? slides : []} categories={tiles} />

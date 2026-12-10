@@ -16,13 +16,14 @@ const view = (lines = [bagLine(1, { title: "Rice 5kg", unitMinor: 2500, lineMino
 }
 
 describe("BagPageView", () => {
-  it("has the page's one h1 with the count, the lines as a list, the summary and a way on to checkout", () => {
+  it("has the page's one h1 with the count, the lines as a list, the summary and the same one button as the bag panel", async () => {
     view()
     expect(screen.getByRole("heading", { level: 1, name: "Your bag (3)" })).toBeInTheDocument()
     expect(within(screen.getByRole("list", { name: "Your bag" })).getAllByRole("listitem")).toHaveLength(2)
     expect(screen.getAllByText("$34.00", { selector: "dd" })).toHaveLength(2) // the items and, with no delivery yet, the total
-    expect(screen.getByRole("link", { name: /Checkout/ })).toHaveAttribute("href", "/checkout")
-    expect(screen.getByRole("link", { name: "Keep shopping" })).toHaveAttribute("href", "/")
+    await userEvent.click(screen.getByRole("button", { name: "Choose delivery area" }))
+    await userEvent.click(screen.getByRole("radio", { name: /Port Moresby/ }))
+    expect(screen.getByRole("link", { name: /^Checkout · / })).toHaveAttribute("href", "/checkout")
   })
 
   it("takes a promo code, shows the discount the server worked out, and lets the shopper take it off", async () => {
@@ -45,7 +46,7 @@ describe("BagPageView", () => {
   it("is a friendly empty page with a way back to the shop, and no checkout", () => {
     view([])
     expect(screen.getByRole("heading", { level: 1, name: "Your bag" })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Start shopping" })).toHaveAttribute("href", "/")
+    expect(screen.getByRole("link", { name: "Start shopping" })).toHaveAttribute("href", "/deals")
     expect(screen.queryByRole("link", { name: /Checkout/ })).not.toBeInTheDocument()
   })
 })

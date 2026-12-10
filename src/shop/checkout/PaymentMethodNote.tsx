@@ -30,7 +30,7 @@ export function PaymentMethodNote({ methods, name = "paymentMethodId", className
   return (
     <div className={cn("flex items-start gap-3.5 rounded-lg border border-fresh/30 bg-fresh-tint p-4 text-ink", className)}>
       <input type="hidden" name={name} value={only.id} />
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-fresh-deep shadow-card forced-colors:border">
+      <span className="grid size-11 shrink-0 place-items-center rounded-md bg-card text-fresh-deep shadow-card forced-colors:border">
         <Mark name="cash" size={24} />
       </span>
       <span className="grid gap-0.5 self-center">

@@ -56,6 +56,8 @@ export type SummaryTotals = {
   promoCode?: string | null
   deliveryMinor: number | null
   totalMinor: number
+  /** What the shopper saves against the regular prices; "You save" shows when above 0. */
+  savedMinor?: number
 }
 
 export type CheckoutSummary = { lines: SummaryLine[]; totals: SummaryTotals }
@@ -80,8 +82,11 @@ export type CheckoutField = Exclude<keyof CheckoutValues, "countryCode" | "smsOk
 /** Words per field ("Enter your full name"). */
 export type FieldErrors = Partial<Record<CheckoutField, string>>
 
-/** What placing the order answers. A refusal keeps the form as it is and shows these. */
-export type PlaceResult = { ok: true; orderId: string } | { ok: false; fieldErrors?: FieldErrors; message?: string }
+/** What placing the order answers. A refusal keeps the form as it is and shows these; `refresh` = the server's prices moved, read them again. */
+export type PlaceResult = { ok: true; orderId: string } | { ok: false; fieldErrors?: FieldErrors; message?: string; refresh?: boolean }
+
+/** What the checkout popup reads when it opens (loadCheckoutAction): the bag and its delivery options, or why not. */
+export type CheckoutLoad = { ok: true; summary: CheckoutSummary; options: DeliveryOption[] } | { ok: false; reason: "empty" | "failed" }
 
 /** The longest text each field takes (the store API's Address and CartMetadata limits). */
 export const fieldMax = { fullName: 200, address1: 250, area: 120, city: 60, province: 60, note: 300 } as const

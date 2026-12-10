@@ -17,9 +17,12 @@ describe("withDelivery (what the summary shows once an option is picked, before 
     expect(withDelivery(totals, { id: "a", label: "A", priceMinor: 1000 })).toMatchObject({ deliveryMinor: 1000, totalMinor: 5500 })
   })
 
-  it("keeps the server's numbers when it already priced delivery, or when the option has no price", () => {
+  it("swaps the server's delivery for the picked option's price when the shopper changes the zone (the province moved)", () => {
     const priced = { ...totals, deliveryMinor: 700, totalMinor: 5200 }
-    expect(withDelivery(priced, { id: "a", label: "A", priceMinor: 1000 })).toBe(priced)
+    expect(withDelivery(priced, { id: "a", label: "A", priceMinor: 1000 })).toMatchObject({ deliveryMinor: 1000, totalMinor: 5500 })
+  })
+
+  it("keeps the server's numbers when no option is picked, or when the option has no price", () => {
     expect(withDelivery(totals, { id: "a", label: "A", priceMinor: null })).toBe(totals)
     expect(withDelivery(totals, undefined)).toBe(totals)
   })

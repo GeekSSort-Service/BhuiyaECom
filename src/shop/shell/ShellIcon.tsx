@@ -15,6 +15,10 @@ const paths = {
   expand: ["M14.5 4.5h5v5M9.5 19.5h-5v-5M19.5 4.5 13.5 10.5M4.5 19.5l6-6"],
   device: ["M7.5 3.5h9a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1ZM11 17.5h2"],
   cash: ["M3 7h18v10H3Z", "M14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM6 10v4M18 10v4"],
+  mail: ["M3.5 6h17v12h-17Z", "m4 7 8 6 8-6"],
+  clock: ["M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z", "M12 7.5V12l3 2"],
+  parcel: ["M12 3.5 19.5 7.5v9L12 20.5l-7.5-4v-9Z", "M4.5 7.5 12 11.5l7.5-4M12 11.5v9"],
+  "arrow-out": ["M7.5 16.5l9-9M9 7.5h7.5V15"],
 } as const
 
 export type ShellIconName = keyof typeof paths

@@ -4,12 +4,12 @@ import { toCard } from "./card"
 import type { ProductPage } from "./products"
 import type { StoreProduct } from "./types"
 
-// Collections and brands. In Phase 1 the store API has one list for both, `GET /store/collections` ("No collections (brands) in
-// Phase 1", store-phase1.yaml), and it is a stub that is always empty: every page here is a 404 until migration 0037 fills it.
+// Collections and brands. The store API has one list for both, `GET /store/collections`, in the owner's order; a collection the
+// owner wants in the shop's offer row carries `metadata.in_menu: true`.
 // findBrand is its own name so the brand page can move to a brands list then without touching the page.
 
 export type Collection = { id: string; title: string; handle: string; description: string | null }
-type StoreCollection = { id: string; title: string; handle: string; description?: string | null }
+type StoreCollection = { id: string; title: string; handle: string; description?: string | null; metadata?: { in_menu?: unknown } | null }
 
 async function byHandle(handle: string, call: StoreCall): Promise<Collection | null> {
   const answer = await storeGet<{ collections: StoreCollection[] }>(`/store/collections?handle=${encodeURIComponent(handle)}&limit=1`, call)
@@ -23,6 +23,12 @@ export const findCollection = (handle: string, call: StoreCall = {}) => byHandle
 
 /** One brand by its exact handle, or null (Phase 1: a brand is a store collection). */
 export const findBrand = (handle: string, call: StoreCall = {}) => byHandle(handle, call)
+
+/** The collections the owner put in the menu, in the owner's order, for the offer row. A failed read throws (the caller decides). */
+export async function listMenuCollections(call: StoreCall = {}): Promise<Array<{ title: string; handle: string }>> {
+  const answer = await storeGet<{ collections: StoreCollection[] }>("/store/collections?limit=100", call)
+  return answer.collections.filter((c) => c.metadata?.in_menu === true).map(({ title, handle }) => ({ title, handle }))
+}
 
 /** One page of a collection's products; `order`, `inStock` and `onSale` as in listProducts (catalogue/products.ts). */
 export async function listCollectionProducts(

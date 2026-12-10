@@ -74,7 +74,7 @@ export function ProductZoom({ src, largeSrc, alt, width = 600, height = width, c
         />
         {" "}
         <span className="sr-only">{t("shell.zoom.open")}</span>
-        <span aria-hidden="true" className="absolute end-3 bottom-3 grid size-10 place-items-center rounded-full border border-line bg-card/90 text-ink shadow-card">
+        <span aria-hidden="true" className="absolute end-3 bottom-3 grid size-10 place-items-center rounded-md border border-line bg-card/90 text-ink shadow-card">
           <ShellIcon name="expand" size={18} />
         </span>
       </button>

@@ -5,6 +5,7 @@ import { storeGet, storePost, type StoreCall } from "@/shop/api/client"
 import { StoreApiError } from "@/shop/api/errors"
 import { cookieSession, isCartId, type BagSession } from "@/shop/bag/session"
 import { t } from "@/shop/i18n/t"
+import { formatMoney, toMinor } from "@/shop/money/money"
 import type { OrderView } from "@/shop/order/types"
 import { deliveryForProvince, toAddressBody, toCheckoutSummary, toDeliveryOptions, toOrderView, type StoreCheckoutCart, type StoreOrder } from "./mapper"
 import { pngPhoneRules } from "./phone"
@@ -52,7 +53,8 @@ export function createCheckoutService({ session, access, call }: Deps) {
     }
   }
 
-  async function place(values: CheckoutValues): Promise<PlaceResult> {
+  /** `seenTotalMinor`: the total on the button the shopper pressed. Only compared, never charged: the server prices the order. */
+  async function place(values: CheckoutValues, seenTotalMinor?: number): Promise<PlaceResult> {
     // the same checks the form makes: a browser can send anything
     const fieldErrors = validateCheckout(values, { rules: pngPhoneRules, provinceRequired: true, cityIsChoice: false, deliveryRequired: false })
     if (Object.values(fieldErrors).some(Boolean)) return { ok: false, fieldErrors }
@@ -62,7 +64,12 @@ export function createCheckoutService({ session, access, call }: Deps) {
     if (!option) return { ok: false, fieldErrors: { province: t("checkout.province.missing") } }
     try {
       await storePost(`/store/carts/${id}`, toAddressBody(values), call)
-      await storePost(`/store/carts/${id}/shipping-methods`, { option_id: option }, call)
+      const { cart } = await storePost<{ cart: StoreCheckoutCart }>(`/store/carts/${id}/shipping-methods`, { option_id: option }, call)
+      // the server's prices are the truth: if they moved since the shopper looked, they look again before anything is placed
+      const totalMinor = toMinor(cart.total)
+      if (seenTotalMinor !== undefined && totalMinor !== seenTotalMinor) {
+        return { ok: false, refresh: true, message: t("checkout.totalChanged", { total: formatMoney(totalMinor, cart.currency_code) }) }
+      }
       // never repeated: an order must not be placed twice (the server also answers a second press with the same order)
       const placed = await storePost<{ type: "order"; order: StoreOrder }>(`/store/carts/${id}/complete`, undefined, call)
       await access.remember(placed.order.id, id)

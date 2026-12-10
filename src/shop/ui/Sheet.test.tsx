@@ -87,6 +87,23 @@ describe("Sheet", () => {
     expect(body).toHaveAccessibleName("Your bag")
   })
 
+  it("can be a tall box that only Esc, the back gesture or its close button close (a form, so a stray click outside loses nothing)", () => {
+    const onClose = vi.fn()
+    const { container } = render(sheet({ open: true, onClose, side: "tall", dismiss: "request" }))
+    const dialog = dialogOf(container)
+    expect(dialog).toHaveAttribute("closedby", "closerequest")
+    expect(dialog).toHaveAttribute("data-side", "tall")
+    // a press and release far outside the box: Safari's stand-in for closedby must not close it either
+    dialog.getBoundingClientRect = () => ({ left: 100, right: 200, top: 100, bottom: 200, x: 100, y: 100, width: 100, height: 100, toJSON: () => ({}) })
+    act(() => {
+      dialog.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: 5, clientY: 5 }))
+      dialog.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: 5, clientY: 5 }))
+    })
+    expect(dialog.open).toBe(true)
+    act(() => requestClose(dialog))
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it("puts an optional footer under the scrolling content", () => {
     render(sheet({ open: true, footer: <button type="button">Go to checkout</button> }))
     expect(screen.getByRole("button", { name: "Go to checkout" })).toBeInTheDocument()

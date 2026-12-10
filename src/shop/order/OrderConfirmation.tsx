@@ -32,7 +32,7 @@ function Header({ order, timeZone, title, cancelled }: { order: OrderView; timeZ
     <header className={cn(panel, "flex flex-col gap-4 sm:flex-row sm:items-start")}>
       <span
         aria-hidden="true"
-        className={cn("grid size-14 shrink-0 place-items-center rounded-full forced-colors:border", cancelled ? "bg-sale-soft text-sale" : "bg-fresh text-white ring-6 ring-fresh-tint")}
+        className={cn("grid size-14 shrink-0 place-items-center rounded-md forced-colors:border", cancelled ? "bg-sale-soft text-sale" : "bg-fresh text-white ring-6 ring-fresh-tint")}
       >
         <Icon name={cancelled ? "close" : "check"} size={30} />
       </span>

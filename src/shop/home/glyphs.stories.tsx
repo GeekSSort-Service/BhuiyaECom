@@ -1,8 +1,13 @@
 import preview from "../../../.storybook/preview"
 import { CategoryGlyph } from "./glyphs"
 
-// One category name per drawing, matched by the words the shop's categories use; a name that matches none gets its first letter.
-const names = ["Baby care", "Fruit", "Vegetables", "Fish & Meat", "Eggs", "Dairy & Milk", "Bakery", "Rice & Oil", "Drinks", "Cleaning", "Beauty & Health", "Snacks"]
+// The shop's 12 departments first (each has its own drawing), then the other words a category name may use; a name that matches
+// none gets its first letter.
+const names = [
+  "Rice, Noodles & Tinned Food", "Cooking & Baking", "Breakfast, Tea & Coffee", "Drinks", "Biscuits & Snacks", "Lollies & Chocolate",
+  "Frozen, Meat & Dairy", "Bakery & Fresh Food", "Health, Beauty & Baby", "Cleaning, Laundry & Tissue", "Kitchen & Home", "Clothing, School & Toys",
+  "Baby care", "Fruit", "Vegetables", "Fish & Meat", "Eggs", "Dairy & Milk",
+]
 
 const meta = preview.meta({
   title: "Home/CategoryGlyph",

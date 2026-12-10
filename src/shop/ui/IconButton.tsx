@@ -5,7 +5,7 @@ import { cn } from "./cn"
 import { Icon, type IconName } from "./Icon"
 
 const base =
-  "relative inline-grid size-11 shrink-0 place-items-center rounded-full border border-transparent cursor-pointer touch-manipulation " +
+  "relative inline-grid size-11 shrink-0 place-items-center rounded-md border border-transparent cursor-pointer touch-manipulation " +
   "transition-[background-color,border-color,color,scale] duration-120 ease-out motion-safe:active:scale-92 " +
   "disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60 motion-safe:disabled:active:scale-100 " +
   // aria-disabled: at a limit but still focusable (a stepper at its minimum), so the focus does not jump away

@@ -27,7 +27,7 @@ export function NoticeCard({ onOk, className }: { onOk: () => void; className?: 
       aria-label={t("shell.notice.label")}
       className={cn("flex items-center gap-3 rounded-xl border border-line bg-card p-3 ps-4 text-ink shadow-overlay forced-colors:border-[CanvasText]", className)}
     >
-      <span aria-hidden="true" className="hidden size-9 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-deep sm:grid">
+      <span aria-hidden="true" className="hidden size-9 shrink-0 place-items-center rounded-md bg-brand-tint text-brand-deep sm:grid">
         <Icon name="info" size={20} />
       </span>
       <p className="min-w-0 flex-1 text-[0.8125rem] leading-snug">{t("shell.notice.text")}</p>

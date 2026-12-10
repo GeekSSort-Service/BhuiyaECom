@@ -7,6 +7,7 @@ import { Button } from "@/shop/ui/Button"
 import { BagDrawer } from "./BagDrawer"
 import { BagProviders } from "./BagProviders"
 import { useBagUi } from "./BagUi"
+import type { DeliveryArea } from "./area"
 import type { Bag } from "./types"
 
 const pic = (label: string, color: string) => sampleImage(label, color, 160)
@@ -30,10 +31,13 @@ function OpenDrawer() {
 }
 
 /** The real providers over a bag held in memory (no API); the actions are made once so the bag keeps its changes. */
-function Shop({ bag, down }: { bag: Bag; down?: boolean }) {
+// sample charges: K7.50 in Port Moresby, K15.00 elsewhere, free from K100
+const fees = { insideMinor: 750, outsideMinor: 1500, freeOverMinor: 10_000 }
+
+function Shop({ bag, down, area = null }: { bag: Bag; down?: boolean; area?: DeliveryArea | null }) {
   const [actions] = useState(() => memoryActions(bag, { fail: down ? { ok: false, error: "unavailable", message: "" } : undefined }))
   return (
-    <BagProviders initial={bag} actions={actions}>
+    <BagProviders initial={bag} actions={actions} area={area} fees={fees}>
       <OpenDrawer />
     </BagProviders>
   )
@@ -42,18 +46,32 @@ function Shop({ bag, down }: { bag: Bag; down?: boolean }) {
 const meta = preview.meta({
   title: "Bag/BagDrawer",
   component: BagDrawer,
-  // a story says `parameters: { shop: { bag, down } }`
-  render: (_args, { parameters }) => <Shop bag={parameters.shop.bag} down={parameters.shop.down} />,
+  tags: ["ai-generated"],
+  // a story says `parameters: { shop: { bag, down, area } }`
+  render: (_args, { parameters }) => <Shop bag={parameters.shop.bag} down={parameters.shop.down} area={parameters.shop.area} />,
   parameters: { shop: { bag: bagOf(lines) } },
 })
 
+/** No area yet: the one button asks for it; picking one turns it into "Checkout · total". */
 export const WithLines = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open bag" }))
     const drawer = await canvas.findByRole("dialog", { name: "Your bag (6)" })
     await expect(drawer.querySelectorAll("li")).toHaveLength(3)
-    await expect(canvas.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout")
-    await expect(canvas.getByRole("link", { name: "View bag" })).toHaveAttribute("href", "/cart")
+    await userEvent.click(canvas.getByRole("button", { name: "Choose delivery area" }))
+    await userEvent.click(canvas.getByRole("radio", { name: /Port Moresby/ }))
+    await expect(canvas.getByRole("link", { name: /^Checkout · / })).toHaveAttribute("href", "/checkout")
+  },
+})
+
+/** The area remembered on this browser: delivery and the total with it, straight away. */
+export const AreaRemembered = meta.story({
+  parameters: { shop: { bag: bagOf(lines), area: "png" } },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open bag" }))
+    await canvas.findByRole("dialog", { name: "Your bag (6)" })
+    // the drawer fades in: wait for it
+    await waitFor(() => expect(canvas.getByText("Delivery to Rest of PNG")).toBeVisible(), { timeout: 3000 })
   },
 })
 
@@ -74,8 +92,8 @@ export const Empty = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Open bag" }))
     await canvas.findByRole("dialog", { name: "Your bag (0)" })
     await expect(canvas.getByText("Your bag is empty")).toBeInTheDocument()
-    await expect(canvas.getByRole("link", { name: "Start shopping" })).toHaveAttribute("href", "/")
-    await expect(canvas.queryByRole("link", { name: "Checkout" })).not.toBeInTheDocument()
+    await expect(canvas.getByRole("link", { name: "Start shopping" })).toHaveAttribute("href", "/deals")
+    await expect(canvas.queryByRole("link", { name: /Checkout/ })).not.toBeInTheDocument()
   },
 })
 

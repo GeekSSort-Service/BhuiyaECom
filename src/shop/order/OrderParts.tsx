@@ -26,9 +26,9 @@ export function NextSteps({ order }: { order: OrderView }) {
       <ol aria-labelledby={id} className="mt-4 grid gap-4 @container sm:grid-cols-3">
         {steps.map(([mark, words], i) => (
           <li key={mark} className="flex items-start gap-3 sm:flex-col">
-            <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center rounded-full bg-card text-brand-deep shadow-card forced-colors:border">
+            <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center rounded-md bg-card text-brand-deep shadow-card forced-colors:border">
               <Mark name={mark} size={22} />
-              <span className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-full bg-brand text-xs font-bold text-ink">{i + 1}</span>
+              <span className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-md bg-brand text-xs font-bold text-ink">{i + 1}</span>
             </span>
             <span className="pt-2.5 text-[0.9375rem] leading-snug text-ink sm:pt-0">{words}</span>
           </li>

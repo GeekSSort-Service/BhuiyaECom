@@ -2,7 +2,7 @@ import { expect } from "storybook/test"
 import preview from "../../../.storybook/preview"
 import { ShellIcon, type ShellIconName } from "./ShellIcon"
 
-const names: ShellIconName[] = ["home", "grid", "user", "pin", "phone", "chat", "arrow-up", "menu", "expand", "device", "cash"]
+const names: ShellIconName[] = ["home", "grid", "user", "pin", "phone", "chat", "arrow-up", "menu", "expand", "device", "cash", "mail", "clock", "parcel", "arrow-out"]
 
 const meta = preview.meta({
   component: ShellIcon,

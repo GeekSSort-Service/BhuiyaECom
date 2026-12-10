@@ -12,6 +12,17 @@ import { ShellIcon } from "./ShellIcon"
 /** How far down (px) before it shows: about a phone screen and a half. */
 export const SHOW_AFTER_PX = 1200
 
+/** Up to the top (smoothly only when motion is allowed), and the focus to the page's start so the keyboard goes on from there. */
+export function scrollToTop(targetId = "content") {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" })
+  const target = document.getElementById(targetId) ?? document.querySelector("main")
+  if (!target) return
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1")
+  // no scroll from the focus: the smooth scroll above is already on its way
+  target.focus({ preventScroll: true })
+}
+
 type Props = { targetId?: string; className?: string }
 
 export function BackToTop({ targetId = "content", className }: Props) {
@@ -33,16 +44,6 @@ export function BackToTop({ targetId = "content", className }: Props) {
     }
   }, [])
 
-  const toTop = () => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" })
-    const target = document.getElementById(targetId) ?? document.querySelector("main")
-    if (!target) return
-    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1")
-    // no scroll from the focus: the smooth scroll above is already on its way
-    target.focus({ preventScroll: true })
-  }
-
   return (
     <div
       inert={!shown}
@@ -54,9 +55,9 @@ export function BackToTop({ targetId = "content", className }: Props) {
     >
       <button
         type="button"
-        onClick={toTop}
+        onClick={() => scrollToTop(targetId)}
         aria-label={t("shell.toTop")}
-        className="grid size-12 cursor-pointer place-items-center rounded-full border border-line bg-card text-ink shadow-raised transition-colors duration-120 hover:border-brand-deep hover:text-brand-deep motion-safe:active:scale-92 forced-colors:border-[ButtonText]"
+        className="grid size-12 cursor-pointer place-items-center rounded-md border border-line bg-card text-ink shadow-raised transition-colors duration-120 hover:border-brand-deep hover:text-brand-deep motion-safe:active:scale-92 forced-colors:border-[ButtonText]"
       >
         <ShellIcon name="arrow-up" size={22} />
       </button>

@@ -28,7 +28,7 @@ export function Disclosure({ summary, children, defaultOpen, name, className }: 
       )}
     >
       <summary className="flex cursor-pointer list-none items-start gap-3 rounded-lg px-4 py-3.5 text-[0.9375rem] font-bold leading-snug select-none hover:text-brand-deep [&::-webkit-details-marker]:hidden">
-        <span className="-my-1 grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-deep transition-[rotate,background-color] duration-180 ease-out-soft -rotate-90 group-open:rotate-0 group-hover:bg-brand-tint-strong rtl:rotate-90 rtl:group-open:rotate-0 motion-reduce:transition-none forced-colors:border">
+        <span className="-my-1 grid size-7 shrink-0 place-items-center rounded-md bg-brand-tint text-brand-deep transition-[rotate,background-color] duration-180 ease-out-soft -rotate-90 group-open:rotate-0 group-hover:bg-brand-tint-strong rtl:rotate-90 rtl:group-open:rotate-0 motion-reduce:transition-none forced-colors:border">
           <Icon name="chevron-down" size={18} />
         </span>
         <span className="min-w-0 flex-1">{summary}</span>

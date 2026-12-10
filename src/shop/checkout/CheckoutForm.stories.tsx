@@ -93,7 +93,7 @@ export const PlaceTheOrder = meta.story({
     await userEvent.click(canvas.getByText("Standard delivery"))
     await userEvent.click(canvas.getByRole("button", { name: /Place order/ }))
     await expect(args.onSubmit).toHaveBeenCalledTimes(1)
-    await expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining({ fullName: "Mere Kila", phone: "7000 0000", province: "Central", deliveryOptionId: "standard", paymentMethodId: "cod", countryCode: "pg" }))
+    await expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining({ fullName: "Mere Kila", phone: "7000 0000", province: "Central", deliveryOptionId: "standard", paymentMethodId: "cod", countryCode: "pg" }), 3400)
   },
 })
 
@@ -147,6 +147,28 @@ export const RefusedWithFieldError = meta.story({
 })
 
 /** One delivery option is sent without asking. */
+/** With the bag's promo code as step 4, the regular-price savings in the summary, and the published terms and privacy beside the button. */
+export const WithPromoSavingsAndTerms = meta.story({
+  args: {
+    summary: checkoutSummary("pgk", { deliveryMinor: null, totalMinor: 3400, savedMinor: 450 }),
+    promo: { code: null, onApply: fn(async () => ({ ok: true as const })), onRemove: fn(async () => {}) },
+    legal: ["terms", "privacy"],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 2, name: /Promo code/ })).toBeVisible()
+    await expect(canvas.getByRole("link", { name: "Terms and conditions" })).toHaveAttribute("href", "/pages/terms")
+    await expect(canvas.getAllByText("You save K4.50").length).toBeGreaterThan(0)
+  },
+})
+
+/** A code already on the bag: shown with a way to take it off. */
+export const PromoApplied = meta.story({
+  args: { promo: { code: "WELCOME", onApply: fn(async () => ({ ok: true as const })), onRemove: fn(async () => {}) } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Code WELCOME applied")).toBeVisible()
+  },
+})
+
 export const OnlyOneDeliveryOption = meta.story({ args: { options: [deliveryOptions[0]!] } })
 
 export const Phone = meta.story({ globals: { viewport: { value: "mobile2", isRotated: false } } })
@@ -154,4 +176,34 @@ export const Phone = meta.story({ globals: { viewport: { value: "mobile2", isRot
 export const PhoneWithErrors = meta.story({
   args: { defaults: { phone: "7000" }, initialErrors: validateCheckout({ ...formValues(new FormData()), phone: "7000" }, context) },
   globals: { viewport: { value: "mobile2", isRotated: false } },
+})
+
+/** In the checkout popup: one column, the items, the promo code and the rider's note folded away, the button with the total
+ * and "You save" stuck to the bottom, and the unticked "Remember my details on this device" box. */
+export const InPopup = meta.story({
+  tags: ["ai-generated"],
+  args: {
+    layout: "dialog",
+    remember: false,
+    summary: checkoutSummary("pgk", { deliveryMinor: null, totalMinor: 3400, savedMinor: 500 }),
+    promo: { code: null, onApply: fn(async () => ({ ok: true as const })), onRemove: fn(async () => {}) },
+  },
+  decorators: [(Story) => <div className="mx-auto h-[40rem] w-full max-w-[42rem] overflow-y-auto bg-surface px-5 py-4"><Story /></div>],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("checkbox", { name: "Remember my details on this device" })).not.toBeChecked()
+    await expect(canvas.getByText("Have a promo code?")).toBeVisible()
+    await expect(canvas.getByRole("textbox", { name: /Promo code/ })).not.toBeVisible()
+    await expect(canvas.getByRole("button", { name: /Place order/ }).closest("[data-checkout-bar]")).toHaveTextContent("You save K5.00")
+  },
+})
+
+/** A returning shopper who asked this browser to remember them: the details are in, and the box stays ticked. */
+export const InPopupRemembered = meta.story({
+  tags: ["ai-generated"],
+  args: { layout: "dialog", remember: true, defaults: filled },
+  decorators: [(Story) => <div className="mx-auto h-[40rem] w-full max-w-[42rem] overflow-y-auto bg-surface px-5 py-4"><Story /></div>],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("checkbox", { name: "Remember my details on this device" })).toBeChecked()
+    await expect(canvas.getByRole("textbox", { name: "Full name" })).toHaveValue("Mere Kila")
+  },
 })

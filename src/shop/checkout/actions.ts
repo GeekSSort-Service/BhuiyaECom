@@ -1,10 +1,11 @@
 "use server"
 
 import { checkoutService } from "./service"
-import { fieldMax, type CheckoutValues, type PlaceResult } from "./types"
+import { fieldMax, type CheckoutLoad, type CheckoutValues, type PlaceResult } from "./types"
 
 // A Server Action is a public endpoint: the browser can send anything. Every field is checked for type and length here, then the
-// service checks the shopper's words again (the same checks the form makes) before the server's own.
+// service checks the shopper's words again (the same checks the form makes) before the server's own. Who may call them: anyone
+// (public); each reads or places only the bag of the browser that calls it (its own bag cookie).
 
 const text = (value: unknown, max: number): string | null => (typeof value === "string" && value.length <= max ? value.trim() : null)
 
@@ -26,8 +27,27 @@ function read(input: unknown): CheckoutValues | null {
   return { fullName, phone, smsOk: v.smsOk, address1, area, city, province, note, countryCode, deliveryOptionId, paymentMethodId } as CheckoutValues
 }
 
-export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
+const MOST_MINOR = 1e12
+
+/** The total the shopper saw, in minor units: only compared with the server's (service.place), never charged. */
+const seenTotal = (value: unknown): number | undefined | null =>
+  value === undefined ? undefined : Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= MOST_MINOR ? (value as number) : null
+
+export async function placeOrderAction(input: unknown, seen?: unknown): Promise<PlaceResult> {
   const values = read(input)
-  if (!values) return { ok: false, message: "That request was not understood. Please check your details and try again." }
-  return (await checkoutService()).place(values)
+  const seenTotalMinor = seenTotal(seen)
+  if (!values || seenTotalMinor === null) return { ok: false, message: "That request was not understood. Please check your details and try again." }
+  return (await checkoutService()).place(values, seenTotalMinor)
+}
+
+/** The checkout popup's data, read when it opens: the same as the /checkout page reads. A failure says only that it failed. */
+export async function loadCheckoutAction(): Promise<CheckoutLoad> {
+  try {
+    const loaded = await (await checkoutService()).load()
+    return loaded ? { ok: true, ...loaded } : { ok: false, reason: "empty" }
+  } catch (error) {
+    // the page version would reach error.tsx and its log; here the popup offers the page instead, so the cause is logged here
+    console.error("checkout popup: the bag could not be read", error instanceof Error ? error.message : error)
+    return { ok: false, reason: "failed" }
+  }
 }

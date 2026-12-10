@@ -92,6 +92,11 @@ const sides = {
       </div>
     ),
   },
+  tall: {
+    title: "Checkout (sample)",
+    content: <Area />,
+    footer: (close: () => void) => <Button full onClick={close}>Place order · K52.00</Button>,
+  },
 } as const
 
 // The sheet is controlled: this wrapper holds `open`. A story starts with it open (the `open` arg) so the sheet is on screen.
@@ -155,3 +160,19 @@ export const OpenAndClose = meta.story({
     await expect(opener).toHaveFocus()
   },
 })
+/** A whole task (the checkout): the full screen on a phone, a tall centred box on a wide screen. Only Esc, the back gesture
+ * or the close button close it: a click on the backdrop does nothing, so nothing typed is lost. */
+export const Tall = meta.story({
+  tags: ["ai-generated"],
+  args: { side: "tall", dismiss: "request" },
+  play: async ({ canvas, userEvent }) => {
+    const dialog = canvas.getByRole("dialog", { name: "Checkout (sample)" })
+    await waitFor(() => expect(dialog).toBeVisible())
+    await expect(dialog).toHaveAttribute("closedby", "closerequest")
+    // a press in the top-left corner is on the backdrop (the box is centred): it stays open
+    await userEvent.pointer({ keys: "[MouseLeft]", coords: { clientX: 2, clientY: 2 } })
+    await expect(dialog).toBeVisible()
+  },
+})
+
+export const TallOnPhone = meta.story({ tags: ["ai-generated"], args: { side: "tall", dismiss: "request" }, globals: { viewport: { value: "mobile2", isRotated: false } } })

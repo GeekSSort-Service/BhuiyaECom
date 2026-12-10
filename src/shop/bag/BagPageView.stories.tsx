@@ -12,22 +12,32 @@ const lines = [
 ]
 
 // The page reads the shopper's bag, so each story sits in the shop's bag providers with a bag held in memory (like the gallery).
-const withBag = (start: ReturnType<typeof bagOf>) => (Story: () => React.JSX.Element) => (
-  <BagProviders initial={start} actions={memoryActions(start)}>
+// sample charges: K7.50 in Port Moresby, K15.00 elsewhere, free from K100
+const fees = { insideMinor: 750, outsideMinor: 1500, freeOverMinor: 10_000 }
+const withBag = (start: ReturnType<typeof bagOf>, area: "pom" | "png" | null = null) => (Story: () => React.JSX.Element) => (
+  <BagProviders initial={start} actions={memoryActions(start)} area={area} fees={fees}>
     <div className="mx-auto max-w-6xl p-4">
       <Story />
     </div>
   </BagProviders>
 )
 
-const meta = preview.meta({ title: "Bag/BagPageView", component: BagPageView, parameters: { layout: "fullscreen" } })
+const meta = preview.meta({ title: "Bag/BagPageView", component: BagPageView, tags: ["ai-generated"], parameters: { layout: "fullscreen" } })
 
-/** Lines to change, a promo code field, the totals and a way on to checkout. */
+/** Lines to change, a promo code field, the delivery area, the totals and the same one button as the bag panel. */
 export const WithItems = meta.story({
   decorators: [withBag(bagOf(lines))],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Your bag (4)" })).toBeVisible()
-    await expect(canvas.getByRole("link", { name: /Checkout/ })).toHaveAttribute("href", "/checkout")
+    await expect(canvas.getByRole("button", { name: "Choose delivery area" })).toBeVisible()
+  },
+})
+
+/** The area is known: delivery is in the total and the button goes to checkout. */
+export const AreaChosen = meta.story({
+  decorators: [withBag(bagOf(lines), "pom")],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: /^Checkout · / })).toHaveAttribute("href", "/checkout")
   },
 })
 

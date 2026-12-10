@@ -1,5 +1,6 @@
 import preview from "../../../.storybook/preview"
 import { banner, sampleImage } from "@/shop/testing/fixtures"
+import { departmentTree } from "@/shop/testing/shell-fixtures"
 import { expect } from "storybook/test"
 import { Hero } from "./Hero"
 
@@ -43,6 +44,14 @@ export const Slides = meta.story({
   },
 })
 export const SlidesWithAisles = meta.story({ args: { banners: [banner(), dairy], categories: tiles } })
+/** The shop's 12 departments beside the slides on a wide screen, each with its fly-out of sub-categories. */
+export const SlidesWithDepartments = meta.story({
+  args: { banners: [banner(), dairy], categories: departmentTree.map((d) => ({ ...d, imageUrl: null })) },
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("button", { name: /: sub-categories$/ })).toHaveLength(12)
+  },
+})
 export const PhonePictures = meta.story({
   args: { banners: [banner({ image_mobile: sampleImage("Fruit week (phone)", "#FFD97A", 800) }), dairy] },
   ...phone,

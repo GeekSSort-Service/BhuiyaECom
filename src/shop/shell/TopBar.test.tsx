@@ -11,18 +11,21 @@ describe("TopBar", () => {
     expect(within(bar).getByRole("link", { name: "Help" })).toHaveAttribute("href", "/contact")
   })
 
-  it("shows the delivery area and a phone link only when they are given", () => {
+  it("shows the delivery control and a phone link only when they are given", () => {
     const { rerender } = render(<TopBar />)
-    expect(screen.queryByText(/Delivering to/)).toBeNull()
+    expect(screen.queryByRole("button")).toBeNull()
     expect(screen.queryByRole("link", { name: /Call/ })).toBeNull()
-    rerender(<TopBar deliveryArea="Sample area" phone={{ label: "7000 0000", href: "tel:+67570000000" }} />)
-    expect(screen.getByText(/Delivering to/).textContent).toBe("Delivering to Sample area")
+    rerender(<TopBar delivery={<button type="button">Sample area</button>} phone={{ label: "7000 0000", href: "tel:+67570000000" }} />)
+    expect(screen.getByRole("button", { name: "Sample area" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Call 7000 0000" })).toHaveAttribute("href", "tel:+67570000000")
   })
 
-  it("is hidden on a phone (the header and bottom bar carry these there)", () => {
-    render(<TopBar />)
+  it("on a phone shows only the delivery control (the header and bottom bar carry the links there)", () => {
+    const { rerender } = render(<TopBar />)
     expect(screen.getByRole("region").className).toMatch(/(^|\s)hidden(\s|$)/)
-    expect(screen.getByRole("region").className).toContain("md:block")
+    rerender(<TopBar delivery={<button type="button">Sample area</button>} />)
+    expect(screen.getByRole("region").className).not.toMatch(/(^|\s)hidden(\s|$)/)
+    expect(screen.getByRole("list").className).toMatch(/(^|\s)hidden(\s|$)/)
+    expect(screen.getByRole("list").className).toContain("md:flex")
   })
 })

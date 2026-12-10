@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }))
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ "x-forwarded-for": "203.0.113.9" })) }))
 // Plain recording functions, not vi.fn: the spy keeps its own copy of a rejection and the runner reports that copy as a failure.
-type Query = { limit: number; offset: number; categoryId?: string }
+type Query = { limit: number; offset: number; categoryId?: string | string[] }
 const api = vi.hoisted(() => ({
   calls: [] as unknown[][],
   products: (async () => ({ products: [], total: 0 })) as (q: Query) => Promise<unknown>,
@@ -82,6 +82,12 @@ describe("storefront home", () => {
     expect(screen.queryByRole("heading", { level: 2, name: "Eggs" })).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 2, name: "Fruit" })).toBeInTheDocument()
     expect(screen.getAllByRole("link", { name: /see all/i }).length).toBeLessThanOrEqual(3)
+  })
+
+  it("fills a department's rail from its sub-categories too", async () => {
+    api.categories = async () => [{ ...category("c1", "Drinks"), children: [{ id: "c1a", name: "Water", handle: "water" }] }]
+    await Home()
+    expect(api.calls.map((c) => (c[0] as Query).categoryId).filter(Boolean)).toEqual([["c1", "c1a"]])
   })
 
   it("puts the deals poster beside the first rail, with the other categories as links above it", async () => {

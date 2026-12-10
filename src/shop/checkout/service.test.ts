@@ -82,6 +82,23 @@ describe("checkout service: place", () => {
     expect(calls[1]).toContain('"option_id":"so_outside_dhaka"')
   })
 
+  it("does not place the order when the total changed since the shopper looked: says so, with the new total, and asks for a fresh look", async () => {
+    const priced = cartBody({ shipping_methods: [{ name: "Port Moresby", amount: 7.5 }], shipping_total: 7.5, total: 32.5 })
+    const { fetchImpl, calls } = api({ ...routes(), [`POST /store/carts/${CART}/shipping-methods`]: ok(priced) })
+    const session = memorySession()
+    const result = await createCheckoutService({ session, access: memoryAccess(), call: { fetchImpl } }).place(values, 3000)
+    expect(result).toMatchObject({ ok: false, refresh: true, message: expect.stringMatching(/total is now \D*32\.50.*changed/i) })
+    expect(calls.filter((c) => c.includes("/complete"))).toHaveLength(0)
+    expect(session.cleared).toBe(0)
+  })
+
+  it("places the order when the total is the one the shopper saw", async () => {
+    const priced = cartBody({ shipping_methods: [{ name: "Port Moresby", amount: 7.5 }], shipping_total: 7.5, total: 32.5 })
+    const { fetchImpl } = api({ ...routes(), [`POST /store/carts/${CART}/shipping-methods`]: ok(priced) })
+    const result = await createCheckoutService({ session: memorySession(), access: memoryAccess(), call: { fetchImpl } }).place(values, 3250)
+    expect(result).toEqual({ ok: true, orderId: ORDER })
+  })
+
   it("refuses wrong fields without calling the API, keeping the words per field", async () => {
     const { fetchImpl, calls } = api(routes())
     const result = await createCheckoutService({ session: memorySession(), access: memoryAccess(), call: { fetchImpl } }).place({ ...values, phone: "123", fullName: "" })

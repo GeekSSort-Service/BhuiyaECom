@@ -7,7 +7,7 @@ import { CheckoutForm } from "./CheckoutForm"
 import { pngPhoneRules } from "./phone"
 import type { CheckoutValues, PlaceResult } from "./types"
 
-const setup = (onSubmit = vi.fn(async (_values: CheckoutValues): Promise<PlaceResult> => ({ ok: true, orderId: "order_1" })), options = deliveryOptions) => {
+const setup = (onSubmit = vi.fn(async (_values: CheckoutValues, _seen?: number): Promise<PlaceResult> => ({ ok: true, orderId: "order_1" })), options = deliveryOptions) => {
   render(<CheckoutForm summary={checkoutSummary("usd", { deliveryMinor: null, totalMinor: 3400 })} options={options} choices={addressChoices()} rules={pngPhoneRules} onSubmit={onSubmit} />)
   return onSubmit
 }
@@ -70,12 +70,14 @@ describe("CheckoutForm", () => {
 
   it("places a good order once: the values as typed, the button busy, a second press ignored", async () => {
     let finish: (r: PlaceResult) => void = () => {}
-    const onSubmit = setup(vi.fn((_values: CheckoutValues) => new Promise<PlaceResult>((resolve) => (finish = resolve))))
+    const onSubmit = setup(vi.fn((_values: CheckoutValues, _seen?: number) => new Promise<PlaceResult>((resolve) => (finish = resolve))))
     await fillGood()
     await userEvent.click(place())
     await userEvent.click(place())
     expect(onSubmit).toHaveBeenCalledTimes(1)
     expect(onSubmit.mock.calls[0]![0]).toMatchObject({ fullName: "Mere Kila", phone: "7000 0000", province: "Central", deliveryOptionId: "standard", paymentMethodId: "cod", countryCode: "pg" })
+    // the total on the button goes along, so the server can say if its prices moved since
+    expect(onSubmit.mock.calls[0]![1]).toBe(3400)
     expect(place()).toHaveAttribute("aria-busy", "true")
     finish({ ok: true, orderId: "order_1" })
   })
@@ -105,6 +107,39 @@ describe("CheckoutForm", () => {
     expect(place()).toHaveTextContent("$34.00")
     await userEvent.click(screen.getByText("Same-day delivery"))
     expect(place()).toHaveTextContent("$49.00")
+  })
+
+  it("with a promo code: a section of its own, numbered 4, before payment; Enter there applies the code and never sends the order", async () => {
+    const onApply = vi.fn(async (_code: string) => ({ ok: true as const }))
+    const onSubmit = vi.fn(async (_values: CheckoutValues): Promise<PlaceResult> => ({ ok: true, orderId: "order_1" }))
+    render(
+      <CheckoutForm
+        summary={checkoutSummary("usd", { deliveryMinor: null, totalMinor: 3400 })}
+        options={deliveryOptions}
+        choices={addressChoices()}
+        rules={pngPhoneRules}
+        onSubmit={onSubmit}
+        promo={{ code: null, onApply, onRemove: async () => {} }}
+      />,
+    )
+    const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent).filter((name) => name !== "Order summary")
+    expect(names).toEqual(["1Contact", "2Delivery address", "3Delivery", "4Promo code", "5Payment", "6Review and place order"])
+    await userEvent.type(box("Promo code"), "welcome{Enter}")
+    expect(onApply).toHaveBeenCalledWith("WELCOME")
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("links the terms and the privacy policy beside the button only when they are published", () => {
+    const { rerender } = render(
+      <CheckoutForm summary={checkoutSummary("usd")} options={deliveryOptions} choices={addressChoices()} rules={pngPhoneRules} onSubmit={vi.fn()} legal={[]} />,
+    )
+    expect(screen.queryByRole("link", { name: /terms|privacy/i })).not.toBeInTheDocument()
+    rerender(
+      <CheckoutForm summary={checkoutSummary("usd")} options={deliveryOptions} choices={addressChoices()} rules={pngPhoneRules} onSubmit={vi.fn()} legal={["terms", "privacy"]} />,
+    )
+    expect(screen.getByRole("link", { name: "Terms and conditions" })).toHaveAttribute("href", "/pages/terms")
+    expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/pages/privacy")
   })
 
   it("sends the only delivery option without asking", async () => {
@@ -137,5 +172,65 @@ describe("CheckoutForm", () => {
     await userEvent.selectOptions(province, "Morobe")
     expect(screen.getByRole("radio", { name: /Standard delivery/ })).toBeChecked()
     expect(place()).toHaveTextContent("$34.00")
+  })
+
+  describe("in the checkout popup (layout dialog): short for a returning shopper", () => {
+    const popup = (over: Partial<Parameters<typeof CheckoutForm>[0]> = {}) => {
+      const onSubmit = vi.fn(async (_values: CheckoutValues, _seen: number, _remember?: boolean): Promise<PlaceResult> => ({ ok: true, orderId: "order_1" }))
+      render(
+        <CheckoutForm
+          layout="dialog"
+          summary={checkoutSummary("usd", { deliveryMinor: null, totalMinor: 3400, savedMinor: 500 })}
+          options={deliveryOptions}
+          choices={addressChoices()}
+          rules={pngPhoneRules}
+          onSubmit={onSubmit}
+          promo={{ code: null, onApply: async () => ({ ok: true as const }), onRemove: async () => {} }}
+          {...over}
+        />,
+      )
+      return onSubmit
+    }
+
+    it("folds away the items, the promo code and the rider's note; the numbered sections skip the promo code", () => {
+      popup()
+      expect(screen.getByText(/Order summary, 3 items/)).toBeVisible()
+      expect(screen.queryByRole("heading", { level: 2, name: "Order summary" })).not.toBeInTheDocument()
+      expect(box("Promo code")).not.toBeVisible()
+      expect(screen.getByText("Have a promo code?")).toBeVisible()
+      expect(box(/Landmark or note for the rider/)).not.toBeVisible()
+      const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)
+      expect(names).toEqual(["1Contact", "2Delivery address", "3Delivery", "4Payment", "5Review and place order"])
+    })
+
+    it("opens the note and the promo code when they already hold something", () => {
+      popup({ defaults: { note: "Blue gate" }, promo: { code: "WELCOME", onApply: async () => ({ ok: true as const }), onRemove: async () => {} } })
+      expect(box(/Landmark or note for the rider/)).toBeVisible()
+      expect(screen.getByText(/WELCOME/)).toBeVisible()
+    })
+
+    it("shows what the shopper saves beside the one button", () => {
+      popup()
+      expect(place()).toHaveTextContent("$34.00")
+      expect(place().closest("[data-checkout-bar]")).toHaveTextContent("You save $5.00")
+    })
+  })
+
+  it("asks to remember the details on this device only when asked to, unticked, and says whether it was ticked", async () => {
+    const onSubmit = vi.fn(async (_values: CheckoutValues, _seen: number, _remember?: boolean): Promise<PlaceResult> => ({ ok: true, orderId: "order_1" }))
+    const { unmount } = render(
+      <CheckoutForm summary={checkoutSummary("usd")} options={deliveryOptions} choices={addressChoices()} rules={pngPhoneRules} onSubmit={onSubmit} />,
+    )
+    expect(screen.queryByRole("checkbox", { name: /Remember my details/ })).not.toBeInTheDocument()
+    unmount()
+    render(
+      <CheckoutForm summary={checkoutSummary("usd")} options={deliveryOptions} choices={addressChoices()} rules={pngPhoneRules} onSubmit={onSubmit} remember={false} />,
+    )
+    const remember = screen.getByRole("checkbox", { name: "Remember my details on this device" })
+    expect(remember).not.toBeChecked()
+    await fillGood()
+    await userEvent.click(remember)
+    await userEvent.click(place())
+    expect(onSubmit.mock.calls[0]![2]).toBe(true)
   })
 })

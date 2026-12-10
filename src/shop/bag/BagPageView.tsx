@@ -1,14 +1,13 @@
 "use client"
-// The bag as a page (/cart): the same lines, stepper and totals as the drawer, wide enough for a promo code and a clear way on to
-// checkout. From 64rem the summary sits beside the lines and stays in view. Props-free: it reads the shopper's bag.
+// The bag as a page (/cart): the same lines, stepper, delivery area, totals and one button as the drawer (BagCheckoutPanel),
+// with room for a promo code. From 64rem the summary sits beside the lines and stays in view. Props-free: it reads the shopper's bag.
 import { t } from "@/shop/i18n/t"
 import { Button } from "@/shop/ui/Button"
 import { EmptyState } from "@/shop/ui/EmptyState"
 import { BagLine } from "./BagLine"
 import { useBag } from "./BagProvider"
-import { bagTotals } from "./totals"
+import { BagCheckoutPanel } from "./BagCheckoutPanel"
 import { PromoCodeField } from "./PromoCodeField"
-import { Totals } from "./TotalsSummary"
 
 export function BagPageView() {
   const { bag, applyPromo, removePromo } = useBag()
@@ -23,7 +22,7 @@ export function BagPageView() {
           title={t("bag.empty.title")}
           text={t("bag.empty.text")}
           action={
-            <Button href="/" icon="leaf">
+            <Button href="/deals" icon="leaf">
               {t("bag.empty.action")}
             </Button>
           }
@@ -44,13 +43,7 @@ export function BagPageView() {
         </ul>
         <aside aria-label={t("totals.label")} className="grid gap-4 rounded-lg border border-line bg-card p-4 lg:sticky lg:top-32">
           <PromoCodeField code={bag.promoCode} onApply={applyPromo} onRemove={removePromo} />
-          <Totals totals={bagTotals(bag)} />
-          <Button href="/checkout" iconEnd="chevron-right" full className="min-h-13 text-base">
-            {t("bag.checkout")}
-          </Button>
-          <Button href="/" variant="quiet" full>
-            {t("bag.keepShopping")}
-          </Button>
+          <BagCheckoutPanel />
         </aside>
       </div>
     </>
