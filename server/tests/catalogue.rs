@@ -100,7 +100,7 @@ async fn a_published_product_shows_in_the_store_and_a_draft_does_not(db: PgPool)
     assert_eq!(variant.get("inventory_quantity"), None);
     assert_eq!(
         variant["calculated_price"],
-        json!({ "calculated_amount": 450, "original_amount": 450, "currency_code": "bdt",
+        json!({ "calculated_amount": 450, "original_amount": 450, "currency_code": "pgk",
                 "calculated_price": { "price_list_type": null } })
     );
 }
@@ -189,6 +189,90 @@ async fn several_variants_get_selection_buttons_built_from_their_names(db: PgPoo
 }
 
 #[sqlx::test]
+async fn the_list_can_keep_only_what_is_in_stock_or_on_sale(db: PgPool) {
+    let app = app(db).await;
+    let token = owner(&app).await;
+    // not counted (no "stock"): always available; counted: only while some is left
+    product(&app, &token, "Plain", json!({})).await;
+    product(
+        &app,
+        &token,
+        "Counted",
+        json!({ "variants": [{ "title": "a", "price_paisa": 100, "stock": 3 }] }),
+    )
+    .await;
+    product(
+        &app,
+        &token,
+        "Gone",
+        json!({ "variants": [{ "title": "a", "price_paisa": 100, "stock": 0 }] }),
+    )
+    .await;
+    // one option sold out, another not: the product can still be bought
+    product(
+        &app,
+        &token,
+        "Mixed",
+        json!({ "variants": [{ "title": "a", "price_paisa": 100, "stock": 0 },
+                              { "title": "b", "price_paisa": 100, "stock": 2 }] }),
+    )
+    .await;
+    product(
+        &app,
+        &token,
+        "Old price",
+        json!({ "variants": [{ "title": "a", "price_paisa": 100, "compare_at_paisa": 150 }] }),
+    )
+    .await;
+    // an old price that is not higher is no saving
+    product(
+        &app,
+        &token,
+        "Same price",
+        json!({ "variants": [{ "title": "a", "price_paisa": 100, "compare_at_paisa": 100 }] }),
+    )
+    .await;
+
+    for (query, expected) in [
+        (
+            "in_stock=true",
+            vec!["Same price", "Old price", "Mixed", "Counted", "Plain"],
+        ),
+        ("on_sale=true", vec!["Old price"]),
+        ("in_stock=true&on_sale=true", vec!["Old price"]),
+        // anything but "true" is no filter
+        (
+            "in_stock=false",
+            vec![
+                "Same price",
+                "Old price",
+                "Mixed",
+                "Gone",
+                "Counted",
+                "Plain",
+            ],
+        ),
+    ] {
+        let got = app.store(&format!("/store/products?{query}")).await;
+        assert_eq!(got.status, 200, "{query}: {}", got.body);
+        assert_eq!(titles(&got.body), expected, "{query}");
+        assert_eq!(got.body["count"], expected.len(), "{query}");
+    }
+
+    // a live automatic sale puts everything it covers on sale
+    let sale = app
+        .post(
+            "/admin/sales",
+            Some(&token),
+            json!({ "name": "All", "kind": "percent", "percent": 10, "scope": "all", "key": uuid::Uuid::now_v7() }),
+        )
+        .await;
+    assert_eq!(sale.status, 200, "{}", sale.body);
+    let got = app.store("/store/products?on_sale=true").await;
+    assert_eq!(got.body["count"], 6);
+}
+
+#[sqlx::test]
 async fn the_list_can_be_filtered_searched_and_paged(db: PgPool) {
     let app = app(db).await;
     let token = owner(&app).await;
@@ -226,6 +310,15 @@ async fn the_list_can_be_filtered_searched_and_paged(db: PgPool) {
             "order=created_at".to_owned(),
             vec!["Apple 100%", "Banana", "Cherry_x"],
         ),
+        // by price (the cheapest variant): the same price keeps newest first, so pages never overlap
+        (
+            "order=price".to_owned(),
+            vec!["Banana", "Cherry_x", "Apple 100%"],
+        ),
+        (
+            "order=-price".to_owned(),
+            vec!["Cherry_x", "Apple 100%", "Banana"],
+        ),
         ("handle=banana".to_owned(), vec!["Banana"]),
         (
             "handle[0]=banana&handle[1]=apple".to_owned(),
@@ -262,7 +355,7 @@ async fn the_list_can_be_filtered_searched_and_paged(db: PgPool) {
     ] {
         let got = app
             .store(&format!(
-                "/store/products?region_id=reg_bd&fields=id&{query}"
+                "/store/products?region_id=reg_png&fields=id&{query}"
             ))
             .await;
         assert_eq!(got.status, 200, "{query}: {}", got.body);
@@ -287,7 +380,7 @@ async fn the_list_can_be_filtered_searched_and_paged(db: PgPool) {
         "limit=-1",
         "offset=-1",
         "limit=many",
-        "order=price",
+        "order=name",
     ] {
         let refused = app.store(&format!("/store/products?{bad}")).await;
         assert_eq!(refused.status, 400, "{bad}");

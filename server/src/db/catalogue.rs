@@ -83,6 +83,17 @@ pub struct Whole {
     pub categories: Vec<ProductCategory>,
 }
 
+/// How a page of products is ordered. Every order ends in newest first, then the id, so pages never overlap.
+#[derive(Default, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Order {
+    #[default]
+    Newest,
+    Oldest,
+    /// The cheapest variant first: what the shop prints as "from".
+    PriceLowToHigh,
+    PriceHighToLow,
+}
+
 /// Which products to list. An empty filter (`None`) lets everything through.
 #[derive(Default)]
 pub struct Filter {
@@ -94,9 +105,13 @@ pub struct Filter {
     pub category_ids: Option<Vec<Uuid>>,
     /// Text to find, as typed.
     pub search: Option<String>,
-    pub oldest_first: bool,
+    pub order: Order,
     /// Only products that have a video.
     pub has_video: bool,
+    /// Only products that can be bought now: some option is not counted, or has some left.
+    pub in_stock: bool,
+    /// Only products with a saving: an option whose old price is higher than its price, or a live automatic sale that covers the product.
+    pub on_sale: bool,
 }
 
 /// The conditions shared by the page and its total.
@@ -113,7 +128,24 @@ macro_rules! matching {
                 SELECT 1 FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL
                   AND (v.sku ILIKE $5 OR ($6 AND v.barcode ILIKE $5))))
            AND ($6 OR EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL))
-           AND (NOT $7 OR EXISTS (SELECT 1 FROM product_videos pv WHERE pv.product_id = p.id))"
+           AND (NOT $7 OR EXISTS (SELECT 1 FROM product_videos pv WHERE pv.product_id = p.id))
+           AND (NOT $8 OR EXISTS (
+                SELECT 1 FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL
+                  AND (NOT v.stock_tracked OR v.on_hand - v.reserved > 0)))
+           AND (NOT $9 OR EXISTS (
+                SELECT 1 FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL
+                  AND v.compare_at_paisa > v.price_paisa)
+                OR EXISTS (
+                SELECT 1 FROM automatic_sales s
+                WHERE s.active AND s.deleted_at IS NULL
+                  AND (s.starts_at IS NULL OR s.starts_at <= now()) AND (s.ends_at IS NULL OR s.ends_at > now())
+                  AND (s.scope = 'all'
+                    OR (s.scope = 'products' AND EXISTS (
+                         SELECT 1 FROM automatic_sale_products sp WHERE sp.sale_id = s.id AND sp.product_id = p.id))
+                    OR (s.scope = 'category' AND EXISTS (
+                         SELECT 1 FROM automatic_sale_categories sc
+                         JOIN product_categories pc ON pc.category_id = sc.category_id
+                         WHERE sc.sale_id = s.id AND pc.product_id = p.id)))))"
     };
 }
 
@@ -141,6 +173,8 @@ pub async fn page(
         .bind(&pattern)
         .bind(filter.admin)
         .bind(filter.has_video)
+        .bind(filter.in_stock)
+        .bind(filter.on_sale)
         .fetch_one(db)
         .await?;
 
@@ -148,7 +182,10 @@ pub async fn page(
         "SELECT p.id, p.handle, p.title, p.subtitle, p.description, p.status, p.created_at, p.updated_at,
                 p.page_details, p.restricted ",
         matching!(),
-        " ORDER BY CASE WHEN $8 THEN p.created_at END, p.created_at DESC, p.id DESC LIMIT $9 OFFSET $10"
+        " ORDER BY CASE WHEN $10 THEN p.created_at END,
+                   CASE WHEN $11 = 1 THEN (SELECT min(v.price_paisa) FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL) END ASC,
+                   CASE WHEN $11 = 2 THEN (SELECT min(v.price_paisa) FROM variants v WHERE v.product_id = p.id AND v.deleted_at IS NULL) END DESC,
+                   p.created_at DESC, p.id DESC LIMIT $12 OFFSET $13"
     ))
     .bind(&filter.status)
     .bind(&filter.handles)
@@ -157,7 +194,14 @@ pub async fn page(
     .bind(&pattern)
     .bind(filter.admin)
     .bind(filter.has_video)
-    .bind(filter.oldest_first)
+    .bind(filter.in_stock)
+    .bind(filter.on_sale)
+    .bind(filter.order == Order::Oldest)
+    .bind(match filter.order {
+        Order::PriceLowToHigh => 1_i32,
+        Order::PriceHighToLow => 2_i32,
+        Order::Newest | Order::Oldest => 0_i32,
+    })
     .bind(limit)
     .bind(offset)
     .fetch_all(db)
