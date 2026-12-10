@@ -26,8 +26,15 @@ describe("toBag", () => {
   it("maps a line to what the bag shows", () => {
     expect(toBag(cart()).lines[0]).toEqual({
       lineId: "line_1", variantId: "variant_1", productId: "prod_1", handle: "basmati", title: "Basmati rice", variantTitle: "1 kg",
-      imageUrl: "https://x/r.jpg", unitMinor: 1250, wasUnitMinor: null, quantity: 2, lineMinor: 2500, maxQuantity: 7,
+      imageUrl: "https://x/r.jpg", unitMinor: 1250, wasUnitMinor: null, quantity: 2, lineMinor: 2500, maxQuantity: 7, bundle: null,
     })
+  })
+
+  it("knows a line that belongs to a bundle, by the marks the server puts on it", () => {
+    const bundled = item({ metadata: { kc_bundle_id: "bnd_1", kc_bundle_title: "Weekend pack", kc_bundle_group: "bgrp_1" } })
+    expect(toBag(cart({ items: [bundled] })).lines[0].bundle).toEqual({ id: "bnd_1", title: "Weekend pack" })
+    expect(toBag(cart({ items: [item({ metadata: {} })] })).lines[0].bundle).toBeNull()
+    expect(toBag(cart({ items: [item({ metadata: { kc_bundle_id: 7 } })] })).lines[0].bundle).toBeNull() // not a bundle mark: ignored, not an error
   })
 
   it("shows the regular price only when it is higher than the price now", () => {

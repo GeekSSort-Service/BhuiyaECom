@@ -24,7 +24,7 @@ describe("OrderConfirmation", () => {
     const steps = within(screen.getByRole("list", { name: "What happens next" })).getAllByRole("listitem")
     expect(steps).toHaveLength(3)
     expect(steps[0]).toHaveTextContent("We call or text •••• 0042 to confirm your order.")
-    expect(steps[2]).toHaveTextContent("Pay PGK")
+    expect(steps[2]).toHaveTextContent("Pay K41.50")
     expect(document.body.textContent).not.toMatch(/7\d{3} ?\d{4}/)
   })
 

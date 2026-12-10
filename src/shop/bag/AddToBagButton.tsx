@@ -36,7 +36,8 @@ function Connected({ variantId, title, max = 100, soldOut, chooseHref, size, cla
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
   const [adding, setAdding] = useState(false)
-  const line = variantId ? bag.lines.find((l) => l.variantId === variantId) : undefined
+  // a line that is part of a bundle is not this button's: it cannot be stepped one by one (the bundle comes out whole)
+  const line = variantId ? bag.lines.find((l) => l.variantId === variantId && !l.bundle) : undefined
   const quantity = useLineQuantity(line, title, () => ui.claim(id))
 
   const state: AddToBagState = soldOut || max <= 0 ? "sold-out" : !variantId ? "choose" : line ? "in-bag" : adding ? "adding" : "add"

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { useState } from "react"
 import { describe, expect, it } from "vitest"
 import { Announcer, AnnouncerProvider } from "@/shop/ui/Announcer"
 import { BagProvider, useBag, type BagActions } from "./BagProvider"
@@ -27,20 +28,26 @@ function actions(answers: Array<BagResult | Error>) {
     if (answer instanceof Error) throw answer
     return answer
   }
-  const api: BagActions = { add: next("add"), setQuantity: next("setQuantity"), remove: next("remove") }
+  const api: BagActions = { add: next("add"), addBundle: next("addBundle"), setQuantity: next("setQuantity"), remove: next("remove"), applyPromo: next("applyPromo"), removePromo: next("removePromo") }
   return { api, calls, gates, held }
 }
 
 function Probe({ name = "Rice" }: { name?: string }) {
-  const { bag, busy, error, add, setQuantity, remove } = useBag()
+  const { bag, busy, error, add, addBundle, setQuantity, remove, applyPromo, removePromo, clear } = useBag()
+  const [promoAnswer, setPromoAnswer] = useState("")
   return (
     <div>
       <p data-testid="count">{bag.count}</p>
       <p data-testid="busy">{String(busy)}</p>
       <p role="alert">{error}</p>
       <button onClick={() => add("variant_1", 1, name)}>add</button>
+      <button onClick={() => addBundle("bnd_1", "Weekend pack")}>add bundle</button>
       <button onClick={() => setQuantity("line_1", 3, name)}>set</button>
       <button onClick={() => remove("line_1", name)}>remove</button>
+      <button onClick={async () => { const a = await applyPromo("WELCOME"); setPromoAnswer(a.ok ? "applied" : a.message) }}>promo</button>
+      <button onClick={() => removePromo()}>unpromo</button>
+      <button onClick={clear}>clear</button>
+      <p data-testid="promo">{promoAnswer}</p>
     </div>
   )
 }
@@ -69,6 +76,16 @@ describe("BagProvider", () => {
     expect(screen.getByTestId("count")).toHaveTextContent("2")
     await act(async () => { await new Promise((r) => setTimeout(r, 150)) })
     expect(live()).toHaveTextContent("Added Rice to your bag")
+  })
+
+  it("adds a whole bundle, shows the new bag, and says so politely", async () => {
+    const { api, calls } = actions([ok(3)])
+    view(api)
+    await userEvent.click(screen.getByText("add bundle"))
+    expect(calls).toEqual([["addBundle", "bnd_1"]])
+    expect(screen.getByTestId("count")).toHaveTextContent("3")
+    await act(async () => { await new Promise((r) => setTimeout(r, 150)) })
+    expect(live()).toHaveTextContent("Added Weekend pack to your bag")
   })
 
   it("is busy while a call is open, and not afterwards", async () => {
@@ -140,5 +157,34 @@ describe("BagProvider", () => {
     console.error = () => {}
     expect(() => render(<Probe />)).toThrow(/BagProvider/)
     console.error = spy
+  })
+
+  it("puts a promo code on and shows the bag the server priced with it", async () => {
+    const { api, calls } = actions([{ ok: true, bag: { ...bagOf(1), promoCode: "WELCOME", discountMinor: 100 } }])
+    view(api)
+    await userEvent.click(screen.getByText("promo"))
+    expect(calls).toEqual([["applyPromo", "WELCOME"]])
+    expect(screen.getByTestId("promo")).toHaveTextContent("applied")
+  })
+
+  it("hands back the server's own words when a code is refused, and keeps the bag", async () => {
+    const { api } = actions([{ ok: false, error: "invalid", message: "The promotion code NOPE is invalid", bag: bagOf(1) }])
+    view(api)
+    await userEvent.click(screen.getByText("promo"))
+    expect(screen.getByTestId("promo")).toHaveTextContent("The promotion code NOPE is invalid")
+    expect(screen.getByTestId("count")).toHaveTextContent("1")
+  })
+
+  it("takes the code off", async () => {
+    const { api, calls } = actions([ok(1)])
+    view(api)
+    await userEvent.click(screen.getByText("unpromo"))
+    expect(calls).toEqual([["removePromo"]])
+  })
+
+  it("is emptied by clear (the order was placed: the bag on screen must not keep showing it)", async () => {
+    view(actions([]).api, bagOf(3))
+    await userEvent.click(screen.getByText("clear"))
+    expect(screen.getByTestId("count")).toHaveTextContent("0")
   })
 })

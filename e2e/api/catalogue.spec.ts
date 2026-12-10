@@ -72,7 +72,7 @@ test.describe("what the shop shows", () => {
       await request.post(`/admin/products/${product.id}`, { headers: owner, data: { status: "draft" } })
       expect((await (await request.get(`/store/products?handle=${product.handle}`, { headers: storeHeaders })).json()).count, "a draft is hidden").toBe(0)
       // a hidden product cannot be put in a bag by guessing its variant id
-      const cart = await request.post("/store/carts", { headers: storeHeaders, data: { region_id: "reg_bd", items: [{ variant_id: variant.id, quantity: 1 }] } })
+      const cart = await request.post("/store/carts", { headers: storeHeaders, data: { region_id: "reg_png", items: [{ variant_id: variant.id, quantity: 1 }] } })
       expect(cart.status()).toBe(400)
 
       await request.post(`/admin/products/${product.id}`, { headers: owner, data: { status: "published" } })

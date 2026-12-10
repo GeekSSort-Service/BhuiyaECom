@@ -1,5 +1,5 @@
 // One numbered part of the checkout (Contact, Delivery address, ...): a white card named by its h2. The number is drawn for
-// the eye (a tangerine disc with ink words, 6.35:1) and hidden from screen readers, which get the heading list instead.
+// the eye (a gold disc with ink words, 6.35:1) and hidden from screen readers, which get the heading list instead.
 import { useId, type ReactNode } from "react"
 import { cn } from "@/shop/ui/cn"
 

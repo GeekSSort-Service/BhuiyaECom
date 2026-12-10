@@ -18,6 +18,8 @@ type StoreCartItem = {
   variant_title: string
   variant: { manage_inventory: boolean; allow_backorder: boolean; inventory_quantity?: number }
   created_at: string
+  /** Marks the server puts on a line of a bundle: `kc_bundle_id`, `kc_bundle_title`, `kc_bundle_group`. */
+  metadata?: Record<string, unknown>
 }
 export type StoreCart = {
   id: string
@@ -28,6 +30,12 @@ export type StoreCart = {
   discount_total: number
   total: number
   promotions: Array<{ code: string }>
+}
+
+function bundleOf(metadata: Record<string, unknown> | undefined): BagLine["bundle"] {
+  const id = metadata?.kc_bundle_id
+  const title = metadata?.kc_bundle_title
+  return typeof id === "string" && id ? { id, title: typeof title === "string" ? title : "" } : null
 }
 
 export const EMPTY_BAG: Bag = { id: null, currencyCode: "", lines: [], count: 0, itemsMinor: 0, discountMinor: 0, totalMinor: 0, promoCode: null, completed: false }
@@ -52,6 +60,7 @@ export function toBag(cart: StoreCart): Bag {
         quantity: item.quantity,
         lineMinor: toMinor(item.total),
         maxQuantity: maxQuantity(item.variant),
+        bundle: bundleOf(item.metadata),
       }
     })
   return {

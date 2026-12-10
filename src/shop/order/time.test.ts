@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatWhen } from "./time"
+import { formatDay, formatWhen } from "./time"
 
 describe("formatWhen", () => {
   it("prints the same words in every runtime: month, day, comma, 12-hour time with a plain space (Node and Chrome disagree on 'at' and on the narrow space)", () => {
@@ -14,5 +14,16 @@ describe("formatWhen", () => {
   it("handles midnight and noon, and pads the minutes", () => {
     expect(formatWhen("2026-12-09T00:05:00Z", "UTC")).toBe("Dec 9, 12:05 AM")
     expect(formatWhen("2026-12-09T12:00:00Z", "UTC")).toBe("Dec 9, 12:00 PM")
+  })
+})
+
+describe("formatDay", () => {
+  it("prints day, short month and year in the same order in every runtime", () => {
+    expect(formatDay("2026-12-01T03:00:00Z", "Pacific/Port_Moresby")).toBe("1 Dec 2026")
+  })
+
+  it("goes by the shop's clock: 20:00 UTC is already the next day in Port Moresby", () => {
+    expect(formatDay("2026-12-01T20:00:00Z", "Pacific/Port_Moresby")).toBe("2 Dec 2026")
+    expect(formatDay("2026-12-01T20:00:00Z", "UTC")).toBe("1 Dec 2026")
   })
 })

@@ -16,6 +16,8 @@ export type BagLine = {
   lineMinor: number
   /** The most the shopper can have of this line: the free stock, at most 100. */
   maxQuantity: number
+  /** The bundle this line is a part of (bought whole: it cannot change one by one), or null. */
+  bundle: { id: string; title: string } | null
 }
 
 export type Bag = {

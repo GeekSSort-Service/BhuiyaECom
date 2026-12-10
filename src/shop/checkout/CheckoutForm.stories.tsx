@@ -101,9 +101,9 @@ export const PlaceTheOrder = meta.story({
 export const PickingDeliveryChangesTheTotal = meta.story({
   play: async ({ canvas, userEvent }) => {
     const place = canvas.getByRole("button", { name: /Place order/ })
-    await expect(place).toHaveTextContent("PGK 34.00")
+    await expect(place).toHaveTextContent("K34.00")
     await userEvent.click(canvas.getByText("Same-day delivery"))
-    await expect(place).toHaveTextContent("PGK 49.00")
+    await expect(place).toHaveTextContent("K49.00")
   },
 })
 

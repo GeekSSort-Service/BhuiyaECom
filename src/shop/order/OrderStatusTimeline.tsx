@@ -1,5 +1,5 @@
 // Where an order is: an ordered list of steps, the latest done one marked aria-current="step". Each state is a shape and words,
-// not only a colour: done = a tangerine disc with a tick (and "Done" for screen readers), now = the same with a halo and a "Now"
+// not only a colour: done = a gold disc with a tick (and "Done" for screen readers), now = the same with a halo and a "Now"
 // pill, not yet = an empty ring and "Not yet", cancelled = a red disc with a cross and the word. Up and down on a phone (reads
 // well at 390 px), across once the box is 42rem wide (container query). Times in the shop's zone (time.ts). Server-safe.
 import { t } from "@/shop/i18n/t"
@@ -47,7 +47,7 @@ export function OrderStatusTimeline({ steps, cancelled = false, cancelledAt = nu
             data-state={row.state}
             className={cn(
               "relative flex gap-3.5 pb-6 last:pb-0 @2xl:flex-col @2xl:items-center @2xl:pb-0 @2xl:text-center",
-              // the line to the next step: down on a phone, across on a wide box; tangerine once this step is done
+              // the line to the next step: down on a phone, across on a wide box; gold once this step is done
               "before:absolute before:start-[0.9375rem] before:top-9 before:bottom-1 before:w-0.5 before:rounded-full last:before:hidden",
               "@2xl:before:start-[calc(50%+1.5rem)] @2xl:before:top-[0.9375rem] @2xl:before:bottom-auto @2xl:before:h-0.5 @2xl:before:w-[calc(100%-3rem)]",
               row.state === "done" ? "before:bg-brand" : "before:bg-line",

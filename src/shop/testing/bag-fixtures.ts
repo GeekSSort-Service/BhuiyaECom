@@ -6,7 +6,7 @@ import type { BagActions } from "@/shop/bag/BagProvider"
 export function bagLine(n = 1, over: Partial<BagLine> = {}): BagLine {
   return {
     lineId: `line_${n}`, variantId: `variant_${n}`, productId: `prod_${n}`, handle: `product-${n}`, title: `Product ${n}`, variantTitle: "1 kg",
-    imageUrl: null, unitMinor: 1000, wasUnitMinor: null, quantity: 1, lineMinor: 1000, maxQuantity: 100,
+    imageUrl: null, unitMinor: 1000, wasUnitMinor: null, quantity: 1, lineMinor: 1000, maxQuantity: 100, bundle: null,
     ...over,
   }
 }
@@ -41,10 +41,27 @@ export function memoryActions(start: Bag, options: { delayMs?: number; fail?: Ba
         const n = Number(variantId.replace(/\D/g, "")) || bag.lines.length + 1
         return withLines([bagLine(n, { variantId, quantity, lineMinor: 1000 * quantity }), ...bag.lines])
       }),
+    // a bundle: two parts, bought whole (no stepper), as the server marks them
+    addBundle: (bundleId) =>
+      answer(() => {
+        const mark = { id: bundleId, title: "Bundle" }
+        const n = bag.lines.length + 1
+        return withLines([bagLine(n, { bundle: mark }), bagLine(n + 1, { bundle: mark }), ...bag.lines])
+      }),
     setQuantity: (lineId, quantity) =>
       answer(() =>
         withLines(quantity === 0 ? bag.lines.filter((l) => l.lineId !== lineId) : bag.lines.map((l) => (l.lineId === lineId ? { ...l, quantity, lineMinor: l.unitMinor * quantity } : l))),
       ),
     remove: (lineId) => answer(() => withLines(bag.lines.filter((l) => l.lineId !== lineId))),
+    // the sample code takes 10% off the items; any other code is refused as the server words it
+    applyPromo: async (code) => {
+      await wait()
+      if (options.fail) return { ...options.fail, bag }
+      if (code !== "WELCOME") return { ok: false, error: "invalid", message: `The promotion code ${code} is invalid`, bag }
+      const discountMinor = Math.round(bag.itemsMinor / 10)
+      bag = { ...bag, promoCode: code, discountMinor, totalMinor: bag.itemsMinor - discountMinor }
+      return { ok: true, bag }
+    },
+    removePromo: () => answer(() => ({ ...bag, promoCode: null, discountMinor: 0, totalMinor: bag.itemsMinor })),
   }
 }

@@ -70,6 +70,46 @@ describe("bag service: read", () => {
   })
 })
 
+describe("bag service: add a bundle", () => {
+  const BUNDLE = "bnd_" + "c".repeat(8)
+
+  it("adds the bundle to the bag the cookie names, then reads the bag back", async () => {
+    const { fetchImpl, calls } = api({ [`POST /store/bundles/${BUNDLE}/add`]: ok({ ok: true, group: "bgrp_1", bundle_total: 66 }), [`GET /store/carts/${CART}`]: ok(cartBody()) })
+    const result = await createBagService({ session: memorySession(CART), call: { fetchImpl } }).addBundle(BUNDLE)
+    expect(result).toMatchObject({ ok: true, bag: { id: CART, count: 1 } })
+    expect(calls[0]).toBe(`POST /store/bundles/${BUNDLE}/add {"cart_id":"${CART}"}`)
+  })
+
+  it("starts an empty bag first when there is none (the server adds a bundle only to a bag that exists), and remembers it", async () => {
+    const session = memorySession()
+    const { fetchImpl, calls } = api({ "GET /store/regions": ok(region), "POST /store/carts": ok(cartBody(NEW_CART, { items: [] })), [`POST /store/bundles/${BUNDLE}/add`]: ok({ ok: true }), [`GET /store/carts/${NEW_CART}`]: ok(cartBody(NEW_CART)) })
+    const result = await createBagService({ session, call: { fetchImpl } }).addBundle(BUNDLE)
+    expect(result).toMatchObject({ ok: true, bag: { id: NEW_CART } })
+    expect(session.id).toBe(NEW_CART)
+    expect(calls.find((c) => c.startsWith("POST /store/carts "))).toBe('POST /store/carts {"region_id":"reg_1"}')
+    expect(calls.find((c) => c.includes("/add"))).toContain(`"cart_id":"${NEW_CART}"`)
+  })
+
+  it("starts a new bag once when the one it remembered is gone, and adds the bundle to that", async () => {
+    const session = memorySession(CART)
+    const { fetchImpl } = api({
+      [`POST /store/bundles/${BUNDLE}/add`]: [refuse("Cart not found", 404), ok({ ok: true })],
+      "GET /store/regions": ok(region),
+      "POST /store/carts": ok(cartBody(NEW_CART, { items: [] })),
+      [`GET /store/carts/${NEW_CART}`]: ok(cartBody(NEW_CART)),
+    })
+    expect(await createBagService({ session, call: { fetchImpl } }).addBundle(BUNDLE)).toMatchObject({ ok: true, bag: { id: NEW_CART } })
+    expect(session.id).toBe(NEW_CART)
+  })
+
+  it("says why when the server refuses (a part ran out), shows the bag as it is, and never repeats the write", async () => {
+    const { fetchImpl, calls } = api({ [`POST /store/bundles/${BUNDLE}/add`]: refuse("Sorry, an item in this bundle is out of stock"), [`GET /store/carts/${CART}`]: ok(cartBody()) })
+    const result = await createBagService({ session: memorySession(CART), call: { fetchImpl } }).addBundle(BUNDLE)
+    expect(result).toMatchObject({ ok: false, message: "Sorry, an item in this bundle is out of stock", bag: { count: 1 } })
+    expect(calls.filter((c) => c.startsWith("POST /store/bundles"))).toHaveLength(1)
+  })
+})
+
 describe("bag service: add", () => {
   it("makes a cart with the item in the shop's region when there is none, and remembers it", async () => {
     const session = memorySession()
@@ -131,6 +171,33 @@ describe("bag service: change and remove", () => {
   it("answers 'cart gone' with an empty bag when there is no cart to change", async () => {
     const { fetchImpl, calls } = api({})
     expect(await createBagService({ session: memorySession(), call: { fetchImpl } }).setQuantity("line_1", 2)).toMatchObject({ ok: true, bag: { count: 0 } })
+    expect(calls).toEqual([])
+  })
+})
+
+describe("bag service: promo code", () => {
+  it("puts a code on the bag and gives the bag the server priced with it", async () => {
+    const { fetchImpl, calls } = api({ [`POST /store/carts/${CART}`]: ok(cartBody(CART, { discount_total: 1, total: 4, promotions: [{ code: "WELCOME" }] })) })
+    const result = await createBagService({ session: memorySession(CART), call: { fetchImpl } }).applyPromo("WELCOME")
+    expect(calls).toEqual([`POST /store/carts/${CART} {"promo_codes":["WELCOME"]}`])
+    expect(result).toMatchObject({ ok: true, bag: { promoCode: "WELCOME", discountMinor: 100, totalMinor: 400 } })
+  })
+
+  it("shows the server's refusal of a code in its own words and leaves the bag as it was", async () => {
+    const { fetchImpl } = api({ [`POST /store/carts/${CART}`]: refuse("The promotion code NOPE is invalid"), [`GET /store/carts/${CART}`]: ok(cartBody()) })
+    const result = await createBagService({ session: memorySession(CART), call: { fetchImpl } }).applyPromo("NOPE")
+    expect(result).toMatchObject({ ok: false, error: "invalid", message: "The promotion code NOPE is invalid", bag: { count: 1, promoCode: null } })
+  })
+
+  it("takes the code off", async () => {
+    const { fetchImpl, calls } = api({ [`POST /store/carts/${CART}`]: ok(cartBody()) })
+    expect(await createBagService({ session: memorySession(CART), call: { fetchImpl } }).removePromo()).toMatchObject({ ok: true, bag: { promoCode: null } })
+    expect(calls).toEqual([`POST /store/carts/${CART} {"promo_codes":[]}`])
+  })
+
+  it("has nothing to put a code on when there is no bag", async () => {
+    const { fetchImpl, calls } = api({})
+    expect(await createBagService({ session: memorySession(), call: { fetchImpl } }).applyPromo("WELCOME")).toMatchObject({ ok: true, bag: { count: 0 } })
     expect(calls).toEqual([])
   })
 })

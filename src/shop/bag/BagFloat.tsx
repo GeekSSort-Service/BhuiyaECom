@@ -1,6 +1,6 @@
 "use client"
-// The bag tab at the right edge of a wide screen (bag-float.css shows it from 64rem; phones get BagBar). Tangerine top with ink
-// words, night bottom with the total in tangerine (6.14). A link to the bag page that opens the drawer (useBagOpener). Not a
+// The bag tab at the right edge of a wide screen (bag-float.css shows it from 64rem; phones get BagBar). Gold top with ink
+// words, night bottom with the total in gold (6.14). A link to the bag page that opens the drawer (useBagOpener). Not a
 // live region: the announcer speaks changes. Named with aria-label: Chrome adds a space before an sr-only span ("1 item , K5"). An empty bag shows nothing.
 import { t } from "@/shop/i18n/t"
 import { Icon } from "@/shop/ui/Icon"

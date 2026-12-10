@@ -4,12 +4,13 @@ const svc = vi.hoisted(() => ({ calls: [] as unknown[][] }))
 vi.mock("./service", () => ({
   bagService: () => ({
     add: async (...a: unknown[]) => { svc.calls.push(["add", ...a]); return { ok: true, bag: { count: 1 } } },
+    addBundle: async (...a: unknown[]) => { svc.calls.push(["addBundle", ...a]); return { ok: true, bag: { count: 3 } } },
     setQuantity: async (...a: unknown[]) => { svc.calls.push(["setQuantity", ...a]); return { ok: true, bag: { count: 1 } } },
     remove: async (...a: unknown[]) => { svc.calls.push(["remove", ...a]); return { ok: true, bag: { count: 0 } } },
   }),
 }))
 
-import { addToBagAction, removeLineAction, setQuantityAction } from "./actions"
+import { addBundleAction, addToBagAction, removeLineAction, setQuantityAction } from "./actions"
 
 const VARIANT = "variant_" + "ab".repeat(16)
 
@@ -24,6 +25,16 @@ describe("bag actions (they take what a browser sends, so they trust nothing)", 
   it("add: refuses a bad variant id, or a quantity that is not a whole number from 1 to 100, without calling the service", async () => {
     for (const [variant, qty] of [["nope", 1], [VARIANT, 0], [VARIANT, 101], [VARIANT, 1.5], [VARIANT, Number.NaN], [VARIANT, "2"], [{}, 1], [null, 1]] as unknown[][]) {
       expect(await addToBagAction(variant as never, qty as never)).toMatchObject({ ok: false, error: "invalid" })
+    }
+    expect(svc.calls).toEqual([])
+  })
+
+  it("add bundle: passes a good bundle id on, and refuses anything else without calling the service", async () => {
+    expect(await addBundleAction("bnd_" + "ab".repeat(8))).toMatchObject({ ok: true })
+    expect(svc.calls).toEqual([["addBundle", "bnd_" + "ab".repeat(8)]])
+    svc.calls.length = 0
+    for (const bad of ["", "nope", "bnd_", "bnd_../x", "variant_ab", {}, null, 5] as unknown[]) {
+      expect(await addBundleAction(bad as never)).toMatchObject({ ok: false, error: "invalid" })
     }
     expect(svc.calls).toEqual([])
   })

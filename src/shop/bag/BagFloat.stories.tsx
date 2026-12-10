@@ -32,7 +32,7 @@ const meta = preview.meta({
   parameters: { shop: { bag: full }, layout: "padded" },
 })
 
-/** "View bag" count on tangerine over the total on night; a plain click opens the drawer. */
+/** "View bag" count on gold over the total on night; a plain click opens the drawer. */
 export const WithItems = meta.story({
   play: async ({ canvas }) => {
     const tab = canvas.getByRole("link", { name: /^View bag, 5 items, / })

@@ -11,6 +11,24 @@ import type { BagActions } from "./BagProvider"
 const rice = bagLine(1, { title: "Basmati rice", handle: "basmati-rice", variantTitle: "5 kg", imageUrl: "https://img.test/rice.jpg", unitMinor: 800, wasUnitMinor: 1000, quantity: 2, lineMinor: 1600, maxQuantity: 9 })
 const list = (node: React.ReactNode) => <ul>{node}</ul>
 
+describe("BagLineView, a line that is part of a bundle", () => {
+  const part = bagLine(1, { title: "Basmati rice", quantity: 1, lineMinor: 800, bundle: { id: "bnd_1", title: "Weekend pack" } })
+
+  it("says which bundle it belongs to and has no quantity stepper: a bundle is bought whole", () => {
+    render(list(<BagLineView line={part} currencyCode="usd" quantity={1} onQuantity={() => {}} onRemove={() => {}} />))
+    expect(screen.getByText("Part of Weekend pack")).toBeInTheDocument()
+    expect(screen.queryByRole("group", { name: /quantity of/i })).not.toBeInTheDocument()
+    expect(screen.getByText("$8.00")).toBeInTheDocument() // the line total stays
+  })
+
+  it("names its remove button for the whole bundle, because that is what it does", async () => {
+    const onRemove = vi.fn()
+    render(list(<BagLineView line={part} currencyCode="usd" quantity={1} onQuantity={() => {}} onRemove={onRemove} />))
+    await userEvent.click(screen.getByRole("button", { name: "Remove Weekend pack, the whole bundle, from your bag" }))
+    expect(onRemove).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe("BagLineView", () => {
   it("shows the picture, the name as a link to the product, the option, the unit price with the old one and the line total", () => {
     render(list(<BagLineView line={rice} currencyCode="usd" quantity={2} onQuantity={() => {}} onRemove={() => {}} />))
@@ -54,8 +72,11 @@ describe("BagLine", () => {
     const inner = memoryActions(bagOf([rice]))
     const actions: BagActions = {
       add: inner.add,
+      addBundle: inner.addBundle,
       setQuantity: (...a) => (calls.push(["setQuantity", ...a]), inner.setQuantity(...a)),
       remove: (...a) => (calls.push(["remove", ...a]), inner.remove(...a)),
+      applyPromo: inner.applyPromo,
+      removePromo: inner.removePromo,
     }
     render(<BagProviders initial={bagOf([rice])} actions={actions}>{list(<BagLine line={rice} currencyCode="usd" />)}</BagProviders>)
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })

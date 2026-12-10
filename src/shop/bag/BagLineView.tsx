@@ -41,9 +41,10 @@ export function BagLineView({ line, currencyCode, quantity, pending, error, onQu
           <a href={`/product/${line.handle}`} className="line-clamp-2 min-w-0 flex-1 pt-1 text-[0.9375rem] font-semibold leading-snug text-ink no-underline hover:text-brand-deep hover:underline">
             {line.title}
           </a>
-          <IconButton icon="close" label={t("qty.remove", { name: line.title })} onClick={onRemove} className="-me-2 -mt-1.5 text-muted" />
+          <IconButton icon="close" label={line.bundle ? t("qty.removeBundle", { name: line.bundle.title || line.title }) : t("qty.remove", { name: line.title })} onClick={onRemove} className="-me-2 -mt-1.5 text-muted" />
         </div>
         {option ? <p className="text-sm text-muted">{option}</p> : null}
+        {line.bundle ? <p className="text-sm font-semibold text-fresh-deep">{t("bag.partOf", { name: line.bundle.title || line.title })}</p> : null}
         <div className="flex flex-wrap items-baseline gap-x-1.5 text-sm text-muted tabular-nums">
           <span>{t("bag.each", { price: formatMoney(line.unitMinor, currencyCode) })}</span>
           {line.wasUnitMinor ? (
@@ -61,7 +62,11 @@ export function BagLineView({ line, currencyCode, quantity, pending, error, onQu
       </div>
       <div className="col-span-2 flex items-start justify-between gap-3 ps-[5.25rem]">
         {/* none left: the number cannot change, the remove button above takes it out */}
-        <QuantityStepper value={quantity} min={0} max={Math.max(line.maxQuantity, 1)} label={line.title} pending={pending} disabled={line.maxQuantity === 0} onChange={onQuantity} />
+        {line.bundle ? (
+          <span className="pt-2.5 text-sm text-muted tabular-nums">{quantity > 1 ? `× ${quantity}` : ""}</span>
+        ) : (
+          <QuantityStepper value={quantity} min={0} max={Math.max(line.maxQuantity, 1)} label={line.title} pending={pending} disabled={line.maxQuantity === 0} onChange={onQuantity} />
+        )}
         <p className="pt-2.5 text-base font-extrabold tabular-nums">{formatMoney(line.lineMinor, currencyCode)}</p>
       </div>
       <BagError text={error} className="col-span-2 ps-[5.25rem]" />

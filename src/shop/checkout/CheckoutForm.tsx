@@ -3,7 +3,7 @@
 // then the form in one column. From 64rem: the form on the left, the summary panel sticky on the right. Props in, one
 // callback out: `onSubmit(values)` places the order (the lead's Server Action) and answers a PlaceResult; nothing here calls
 // the API. While placing, the fields are inert and the button busy (never sent twice); a refusal keeps every typed word.
-import { useId, useState } from "react"
+import { useId, useState, type FormEvent } from "react"
 import { t } from "@/shop/i18n/t"
 import { formatMoney } from "@/shop/money/money"
 import { Alert } from "@/shop/ui/Alert"
@@ -34,6 +34,8 @@ export type CheckoutFormProps = {
   /** Saved or returned values to start from (a no-JavaScript round trip, a returning shopper). */
   defaults?: Partial<CheckoutValues>
   onSubmit: (values: CheckoutValues) => Promise<PlaceResult>
+  /** The delivery option that goes with a province: picked for the shopper as soon as they pick the province (undefined = leave it). */
+  deliveryFor?: (province: string) => string | undefined
   /** Told when the shopper picks a delivery option (to price it on the server again). */
   onDeliveryChange?: (id: string) => void
   /** Errors and a message to start with (a server round trip without JavaScript). */
@@ -45,7 +47,7 @@ export type CheckoutFormProps = {
 }
 
 export function CheckoutForm(props: CheckoutFormProps) {
-  const { summary, options, choices, rules, methods = [cashOnDelivery()], defaults = {}, onDeliveryChange, pending, className } = props
+  const { summary, options, choices, rules, methods = [cashOnDelivery()], defaults = {}, deliveryFor, onDeliveryChange, pending, className } = props
   const prefix = useId()
   const idFor = (field: CheckoutField) => `${prefix}-${field}`
   const [deliveryId, setDeliveryId] = useState(defaults.deliveryOptionId ?? (options.length === 1 ? options[0]!.id : ""))
@@ -56,6 +58,16 @@ export function CheckoutForm(props: CheckoutFormProps) {
   const total = formatMoney(totals.totalMinor, totals.currencyCode)
   const listed = fieldOrder.flatMap((f): [CheckoutField, string][] => (form.errors[f] ? [[f, form.errors[f]]] : []))
 
+  // a province decides the delivery zone, so picking it also picks the delivery option (the total on the button follows)
+  const onInput = (event: FormEvent<HTMLFormElement>) => {
+    form.onInput(event)
+    const target = event.target
+    if (deliveryFor && target instanceof HTMLSelectElement && target.name === "province") {
+      const id = deliveryFor(target.value)
+      if (id && options.some((o) => o.id === id)) pick(id)
+    }
+  }
+
   const pick = (id: string) => {
     setDeliveryId(id)
     form.clear("deliveryOptionId")
@@ -65,7 +77,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
   return (
     <div className={cn("grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)] lg:gap-8", className)}>
       <OrderSummary summary={{ ...summary, totals }} className="lg:sticky lg:top-32 lg:col-start-2 lg:row-start-1" />
-      <form noValidate aria-busy={busy || undefined} onSubmit={form.submit} onInput={form.onInput} onBlur={form.onBlur} className="grid gap-5 lg:col-start-1 lg:row-start-1">
+      <form noValidate aria-busy={busy || undefined} onSubmit={form.submit} onInput={onInput} onBlur={form.onBlur} className="grid gap-5 lg:col-start-1 lg:row-start-1">
         {form.summaryShown ? <ErrorSummary ref={form.summaryRef} items={listed} idFor={idFor} /> : null}
         {form.message ? (
           <div ref={form.messageRef} tabIndex={-1} className="rounded-lg outline-offset-4">

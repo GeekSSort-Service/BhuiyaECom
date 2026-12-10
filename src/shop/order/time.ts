@@ -10,3 +10,13 @@ export function formatWhen(iso: string, timeZone: string, locale = "en"): string
   const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? ""
   return `${get("month")} ${get("day")}, ${get("hour")}:${get("minute")} ${get("dayPeriod").toUpperCase()}`
 }
+
+/** The shop's time zone until the settings carry it to the storefront (RULES 3.9). PNG has no daylight saving. */
+export const SHOP_TIME_ZONE = "Pacific/Port_Moresby"
+
+/** A day in words, "1 Dec 2026", by the clock in `timeZone`: the same on the server and in the browser. */
+export function formatDay(iso: string, timeZone: string, locale = "en"): string {
+  const parts = new Intl.DateTimeFormat(locale, { timeZone, year: "numeric", month: "short", day: "numeric" }).formatToParts(new Date(iso))
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? ""
+  return `${get("day")} ${get("month")} ${get("year")}`
+}

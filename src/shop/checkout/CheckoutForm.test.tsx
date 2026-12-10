@@ -118,4 +118,24 @@ describe("CheckoutForm", () => {
     await userEvent.click(place())
     expect(onSubmit.mock.calls[0]![0]).toMatchObject({ deliveryOptionId: "standard" })
   })
+  it("picks the delivery option that goes with the province as soon as the shopper picks the province", async () => {
+    const onSubmit = vi.fn(async (_values: CheckoutValues): Promise<PlaceResult> => ({ ok: true, orderId: "order_1" }))
+    render(
+      <CheckoutForm
+        summary={checkoutSummary("usd", { deliveryMinor: null, totalMinor: 3400 })}
+        options={deliveryOptions}
+        choices={addressChoices()}
+        rules={pngPhoneRules}
+        onSubmit={onSubmit}
+        deliveryFor={(province) => (province === "National Capital District" ? "express" : "standard")}
+      />,
+    )
+    const province = screen.getByRole("combobox", { name: "Province" })
+    await userEvent.selectOptions(province, "National Capital District")
+    expect(screen.getByRole("radio", { name: /Same-day delivery/ })).toBeChecked()
+    expect(place()).toHaveTextContent("$49.00")
+    await userEvent.selectOptions(province, "Morobe")
+    expect(screen.getByRole("radio", { name: /Standard delivery/ })).toBeChecked()
+    expect(place()).toHaveTextContent("$34.00")
+  })
 })

@@ -58,7 +58,7 @@ export const NoPictureLongName = meta.story({
 
 /** A change is on its way: aria-busy, the picture fades. */
 export const Saving = meta.story({
-  args: { line: bagLine(4, { title: "Tea sample", imageUrl: pic("Tea", "#2E7D32"), quantity: 2, lineMinor: 2000 }), quantity: 3, pending: true },
+  args: { line: bagLine(4, { title: "Tea sample", imageUrl: pic("Tea", "#2E7D4F"), quantity: 2, lineMinor: 2000 }), quantity: 3, pending: true },
 })
 
 /** The shop refused the change: the words stay beside the line. */
@@ -77,5 +77,15 @@ export const SoldOut = meta.story({
     // the stepper's own minus is disabled; the first match is the remove button beside the name
     await userEvent.click(canvas.getAllByRole("button", { name: "Remove Bread sample from your bag" })[0])
     await expect(args.onRemove).toHaveBeenCalledOnce()
+  },
+})
+
+/** A part of a bundle: it says which bundle, has no stepper (a bundle is bought whole), and its remove button takes the whole bundle out. */
+export const PartOfABundle = meta.story({
+  args: { line: bagLine(1, { title: "Basmati rice sample", variantTitle: "5 kg", imageUrl: pic("Rice", "#E8D2A6"), unitMinor: 2789, quantity: 1, lineMinor: 2789, bundle: { id: "bnd_1", title: "Weekend rice and oil pack" } }), quantity: 1 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Part of Weekend rice and oil pack")).toBeVisible()
+    await expect(canvas.queryByRole("group", { name: /Quantity of/ })).not.toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: /the whole bundle/ })).toBeVisible()
   },
 })

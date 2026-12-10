@@ -1,5 +1,5 @@
 "use client"
-// The bag on a phone, once it holds something: an espresso pill floating over the bottom edge, "View bag", the count and the
+// The bag on a phone, once it holds something: an charcoal pill floating over the bottom edge, "View bag", the count and the
 // total, a link to the bag page that opens the drawer (useBagOpener). Its name comes from its visible words ("View bag 1 item PGK 24.50"): a separate aria-label failed axe's label-in-name check because the count badge is visible text that the label did not repeat. Hidden from 48rem (the whole header, with its bag, sticks
 // there). Safe-area insets keep it off the home bar; an in-flow spacer of its height after the footer means it never covers
 // the footer's last row, and tokens.css scrolls a focused element clear of it. Not a live region: the announcer speaks changes.

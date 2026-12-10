@@ -6,12 +6,17 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { t } from "@/shop/i18n/t"
 import type { TextKey } from "@/shop/i18n/en"
 import { useAnnounce } from "@/shop/ui/Announcer"
+import { EMPTY_BAG } from "./mapper"
+import type { PromoAnswer } from "./PromoCodeField"
 import type { Bag, BagResult } from "./types"
 
 export type BagActions = {
   add: (variantId: string, quantity: number) => Promise<BagResult>
+  addBundle: (bundleId: string) => Promise<BagResult>
   setQuantity: (lineId: string, quantity: number) => Promise<BagResult>
   remove: (lineId: string) => Promise<BagResult>
+  applyPromo: (code: string) => Promise<BagResult>
+  removePromo: () => Promise<BagResult>
 }
 
 type BagContext = {
@@ -22,8 +27,15 @@ type BagContext = {
   error: string
   /** `name` is the product's name, used in what is announced. */
   add: (variantId: string, quantity: number, name: string) => Promise<void>
+  /** A whole bundle; `name` is the bundle's name, used in what is announced. */
+  addBundle: (bundleId: string, name: string) => Promise<void>
   setQuantity: (lineId: string, quantity: number, name: string) => Promise<void>
   remove: (lineId: string, name: string) => Promise<void>
+  /** A promo code. A refusal comes back in the server's own words (the code field shows it), not as the bag's polite error. */
+  applyPromo: (code: string) => Promise<PromoAnswer>
+  removePromo: () => Promise<void>
+  /** The order was placed: show an empty bag at once (the server forgot it). */
+  clear: () => void
 }
 
 const Context = createContext<BagContext | null>(null)
@@ -65,6 +77,7 @@ export function BagProvider({ initial, actions, children }: { initial: Bag; acti
   )
 
   const add = useCallback<BagContext["add"]>((variantId, quantity, name) => run(() => actions.add(variantId, quantity), () => t("bag.added", { name })), [run, actions])
+  const addBundle = useCallback<BagContext["addBundle"]>((bundleId, name) => run(() => actions.addBundle(bundleId), () => t("bag.added", { name })), [run, actions])
   const setQuantity = useCallback<BagContext["setQuantity"]>(
     (lineId, quantity, name) =>
       run(
@@ -75,7 +88,28 @@ export function BagProvider({ initial, actions, children }: { initial: Bag; acti
   )
   const remove = useCallback<BagContext["remove"]>((lineId, name) => run(() => actions.remove(lineId), () => t("bag.removed", { name })), [run, actions])
 
-  const value = useMemo(() => ({ bag, busy: open > 0, error, add, setQuantity, remove }), [bag, open, error, add, setQuantity, remove])
+  const applyPromo = useCallback<BagContext["applyPromo"]>(
+    (code) => {
+      let answer: PromoAnswer = { ok: true }
+      const job = run(
+        async () => {
+          const result = await actions.applyPromo(code)
+          if (!result.ok) answer = { ok: false, message: result.error === "invalid" && result.message ? result.message : t(`error.${result.error}` as TextKey) }
+          return result.ok ? result : { ...result, error: "invalid", message: "" }
+        },
+        () => t("promo.applied", { code }),
+      )
+      return job.then(() => answer)
+    },
+    [run, actions],
+  )
+  const removePromo = useCallback<BagContext["removePromo"]>(() => run(() => actions.removePromo(), () => t("promo.removeShort")), [run, actions])
+  const clear = useCallback(() => setBag(EMPTY_BAG), [])
+
+  const value = useMemo(
+    () => ({ bag, busy: open > 0, error, add, addBundle, setQuantity, remove, applyPromo, removePromo, clear }),
+    [bag, open, error, add, addBundle, setQuantity, remove, applyPromo, removePromo, clear],
+  )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

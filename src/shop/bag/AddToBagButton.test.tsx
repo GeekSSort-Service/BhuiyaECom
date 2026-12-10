@@ -14,8 +14,11 @@ function recorded(start: Bag, options: Parameters<typeof memoryActions>[1] = {})
   const calls: unknown[][] = []
   const actions: BagActions = {
     add: (...a) => (calls.push(["add", ...a]), inner.add(...a)),
+    addBundle: inner.addBundle,
     setQuantity: (...a) => (calls.push(["setQuantity", ...a]), inner.setQuantity(...a)),
     remove: (...a) => (calls.push(["remove", ...a]), inner.remove(...a)),
+    applyPromo: inner.applyPromo,
+    removePromo: inner.removePromo,
   }
   return { actions, calls }
 }
@@ -37,6 +40,13 @@ describe("AddToBagButton", () => {
     expect(calls).toEqual([["add", "variant_7", 1]])
     expect(await screen.findByRole("textbox", { name: "Quantity of Rice" })).toHaveValue("1")
     expect(screen.getByRole("button", { name: "One more Rice" })).toHaveFocus()
+  })
+
+  it("ignores a bundle's line of the same product: it cannot be stepped one by one, so the product can still be added by itself", async () => {
+    const calls = view(<AddToBagButton variantId="variant_1" title="Rice" />, bagOf([bagLine(1, { quantity: 1, bundle: { id: "bnd_1", title: "Weekend pack" } })]))
+    expect(screen.queryByRole("textbox", { name: "Quantity of Rice" })).not.toBeInTheDocument()
+    await user().click(screen.getByRole("button", { name: "Add to bag: Rice" }))
+    expect(calls).toEqual([["add", "variant_1", 1]])
   })
 
   it("shows each tap at once but sends only the last number, after a pause", async () => {

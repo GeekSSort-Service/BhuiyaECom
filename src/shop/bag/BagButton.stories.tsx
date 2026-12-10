@@ -9,7 +9,7 @@ import type { Bag } from "./types"
 
 const full = bagOf([bagLine(1, { title: "Basmati rice sample", quantity: 2, lineMinor: 4900 }), bagLine(2, { title: "Sweet bananas sample", quantity: 3, lineMinor: 1950 })])
 
-/** The header bag on the tangerine bar, with the drawer it opens; the real providers over a bag held in memory (no API). */
+/** The header bag on the gold bar, with the drawer it opens; the real providers over a bag held in memory (no API). */
 function Header({ bag }: { bag: Bag }) {
   const [actions] = useState(() => memoryActions(bag))
   return (
