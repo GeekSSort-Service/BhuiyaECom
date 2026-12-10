@@ -118,7 +118,7 @@ async fn photos_are_kept_under_new_names_by_what_they_are_and_go_into_a_review(d
     let review = app
         .store_post(
             "/store/reviews",
-            json!({ "product_id": format!("prod_{}", soap.product.replace('-', "")), "name": "Sample Buyer", "phone": "01712345678", "rating": 5,
+            json!({ "product_id": format!("prod_{}", soap.product.replace('-', "")), "name": "Sample Buyer", "phone": "+67571234567", "rating": 5,
                     "body": "Lovely soap, smells nice.", "images": urls }),
         )
         .await;

@@ -1,6 +1,6 @@
 //! Meta's Purchase event for an order from the website (Conversions API, spec/05 6.2): what is sent, built here
 //! without any input or output. The phone goes out only as its SHA-256, the way Meta asks: digits with the country
-//! code and no `+` (`8801712345678`), then hashed and written as lower-case hex. Money goes out as a JSON number made
+//! code and no `+` (`67571234567`), then hashed and written as lower-case hex. Money goes out as a JSON number made
 //! from the paisa as text, so no float is involved (rule 1).
 
 #[cfg(test)]
@@ -45,10 +45,11 @@ pub fn sha256_hex(text: &str) -> String {
     digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-/// A Bangladeshi mobile number (`01XXXXXXXXX`) the way Meta hashes it: `88` in front, digits only.
+/// A stored mobile number (`+675XXXXXXXX`) the way Meta hashes it: the country code and the digits, no plus.
 pub fn hashed_phone(phone: &str) -> String {
     let digits: String = phone.chars().filter(char::is_ascii_digit).collect();
-    sha256_hex(&format!("88{digits}"))
+    // the stored form already starts with the country code (+675...)
+    sha256_hex(&digits)
 }
 
 #[derive(Serialize)]
@@ -115,10 +116,10 @@ pub fn event_body(purchase: &Purchase) -> Result<String, serde_json::Error> {
             event_source_url: purchase.source_url.as_deref(),
             user_data: UserData {
                 ph: [hashed_phone(&purchase.phone)],
-                country: [sha256_hex("bd")],
+                country: [sha256_hex(crate::domain::locale::COUNTRY_ISO2)],
             },
             custom_data: CustomData {
-                currency: "BDT",
+                currency: crate::domain::locale::CURRENCY,
                 value: number(purchase.total)?,
                 order_id: purchase.number.to_string(),
                 contents,

@@ -1,0 +1,692 @@
+/* Catalogue pages: trail and the product page. Components: src/shop/catalogue/ProductView (gallery and buy box: utilities) */
+@layer components {
+  /* ==== catalogue pages (docs/storefront-design.md, "Catalogue pages"): product, category, search, pages, not found ==== */
+
+  /* -- trail: Breadcrumb (src/shop/ui) styles itself; the page only places it -- */
+  /* -- product page: phone = gallery, then the facts; from 48rem two columns, the facts stick beside the pictures -- */
+  .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .product > .trail {
+    grid-column: 1 / -1;
+  }
+  .product-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    min-inline-size: 0;
+  }
+  /* the pictures style themselves (ProductGallery, Tailwind utilities); greyed there when sold out */
+
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-inline-size: 0;
+  }
+  .product-info .page-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
+  }
+  .product-subtitle {
+    margin: -0.375rem 0 0;
+    color: var(--color-muted);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  /* the price row: the now-price big, then the stock state in words (green "In stock" or the grey "Sold out" pill) */
+  .product-price {
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-block: 0.875rem;
+    border-block: 1px solid var(--color-line);
+  }
+  .product-price .price {
+    margin: 0;
+    column-gap: 0.5rem;
+  }
+  .product-price .price-now {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .product-price .price-from,
+  .product-price .price s {
+    font-size: 1rem;
+  }
+  /* the category above the name: a small sage-tint pill that leads back to the aisle */
+  .product-category {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.75rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep); /* 6.66:1 */
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) ease-out;
+  }
+  .product-category:hover {
+    background: var(--color-brand-tint-strong);
+  }
+  /* what a reduced price saves, in words (fresh-deep on fresh-tint 7.08:1) */
+  .product-save {
+    margin: -0.25rem 0 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-fresh-tint);
+    color: var(--color-fresh-deep);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  /* three promises under Add to bag */
+  .assurances {
+    align-self: stretch;
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.25rem 0 0;
+    padding: 1rem 0 0;
+    border-block-start: 1px solid var(--color-line);
+    list-style: none;
+  }
+  .assurances li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .assurances p {
+    display: grid;
+    margin: 0;
+  }
+  .assurances strong {
+    font-size: 0.9375rem;
+  }
+  .assurances p span {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .assurance-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep);
+  }
+  .assurance-icon svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  /* the words and the facts, full width under the pictures and the buy box */
+  .product-more {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 1.25rem;
+    min-inline-size: 0;
+  }
+  .product-more section {
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: var(--color-card);
+  }
+  .product-more h2,
+  .product-bundles h2 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  /* the jump list: the parts of the page, as pills (sticks under the header while the page scrolls) */
+  .product-nav {
+    grid-column: 1 / -1;
+    position: sticky;
+    inset-block-start: 7.5rem;
+    z-index: 2;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-card);
+    scrollbar-width: none;
+  }
+  .product-nav a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .product-nav a:hover {
+    background: var(--color-brand-tint);
+    color: var(--color-brand-deep);
+  }
+  .product-more section {
+    scroll-margin-block-start: 11rem;
+  }
+  .product-more h3 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .product-more section p {
+    margin-block: 0 0.5rem;
+  }
+  .product-highlights,
+  .product-steps,
+  .product-ingredients {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .product-highlights li {
+    display: grid;
+    gap: 0.125rem;
+    padding-inline-start: 1.75rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e7d4f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat 0 0.15rem / 1.1rem;
+  }
+  .product-highlights strong {
+    font-weight: 800;
+  }
+  .product-steps {
+    counter-reset: step;
+  }
+  .product-steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .product-steps li::before {
+    content: counter(step);
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    font-weight: 800;
+  }
+  .product-ingredients li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    padding-block-end: 0.625rem;
+    border-block-end: 1px dashed var(--color-line);
+  }
+  .product-ingredients span {
+    color: var(--color-muted);
+  }
+  .product-facts {
+    margin-block-start: 1.25rem;
+  }
+  /* a warning is a quiet honey box, not an alarm: it is read with the page, not instead of it */
+  .product-warning {
+    margin-block-start: 1.25rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    background: var(--color-accent-soft);
+  }
+  .product-warning strong {
+    display: block;
+    margin-block-end: 0.25rem;
+  }
+  .product-warning p {
+    margin: 0;
+  }
+  /* -- the phone's Add to bag bar: appears once the buy box has scrolled past (StickyBuyBar); above the bag pill when the bag has
+        something in it; never from 48rem, where the buy box itself sticks beside the pictures -- */
+  #product-buy {
+    scroll-margin-block-start: 9rem;
+  }
+  .sticky-buy {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 25;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.625rem var(--gutter) calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    border-block-start: 1px solid var(--color-line);
+    background: var(--color-card);
+  }
+  :root:has([data-bag-bar]) .sticky-buy {
+    inset-block-end: calc(max(0.75rem, env(safe-area-inset-bottom, 0px)) + 3.75rem);
+    padding-block-end: 0.625rem;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .sticky-buy-words {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .sticky-buy-words p {
+    margin: 0;
+  }
+  .sticky-buy-title {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sticky-buy-price {
+    font-weight: 800;
+  }
+  .sticky-buy-button {
+    flex: 0 0 10.5rem;
+    inline-size: 10.5rem;
+  }
+  /* the bar never hides the last row of the page */
+  :root:has(.sticky-buy) body {
+    padding-block-end: 4.5rem;
+  }
+  @media (min-width: 48rem) {
+    .sticky-buy {
+      display: none;
+    }
+    :root:has(.sticky-buy) body {
+      padding-block-end: 0;
+    }
+  }
+
+  /* -- frequently bought together: the parts side by side with a plus between, the price and one button beside them -- */
+  .product-bundles {
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: var(--color-card);
+    color: var(--color-ink);
+    scroll-margin-block-start: 11rem;
+  }
+  .bundle-list {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .bundle + .bundle {
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .bundle {
+    display: grid;
+    gap: 1rem;
+  }
+  .bundle-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    align-items: center;
+  }
+  .bundle-head :is(h2, h3) {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 800;
+  }
+  .bundle-badge {
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-sale);
+    color: white;
+    font-size: 0.8125rem;
+    font-weight: 800;
+  }
+  .bundle-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bundle-parts li {
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-inline-size: 0;
+  }
+  /* a plus between the parts (drawn, not a word: the list already says they are together) */
+  .bundle-parts li + li::before {
+    content: "+";
+    position: absolute;
+    inset-inline-start: -1.5rem;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    color: var(--color-muted);
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+  .bundle-picture {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    flex: none;
+    padding: 0.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    object-fit: contain;
+  }
+  .bundle-picture.media {
+    background: var(--art-bag) center / 38% no-repeat;
+  }
+  .bundle-part {
+    display: grid;
+    gap: 0.125rem;
+    min-inline-size: 0;
+    font-size: 0.9375rem;
+  }
+  .bundle-part a {
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .bundle-part a:hover {
+    color: var(--color-brand-deep);
+    text-decoration: underline;
+  }
+  .bundle-muted {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .bundle-this {
+    color: var(--color-fresh-deep);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .bundle-buy {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    max-inline-size: 24rem;
+  }
+  .bundle-buy p {
+    margin: 0;
+  }
+  .bundle-price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.625rem;
+    align-items: baseline;
+  }
+  .bundle-price-label {
+    flex-basis: 100%;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .bundle-price strong {
+    color: var(--color-sale);
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+  .bundle-price s {
+    color: var(--color-muted);
+  }
+  .bundle-save {
+    color: var(--color-fresh-deep);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  /* -- reviews: the stars under the name, then the summary, the form and the list -- */
+  .rating-line {
+    display: inline-flex;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .rating-line:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .product-more .product-reviews {
+    grid-column: 1 / -1;
+    color: var(--color-ink);
+    scroll-margin-block-start: 11rem;
+  }
+  .review-none {
+    margin-block: 0.5rem 1rem;
+    color: var(--color-muted);
+  }
+  .review-summary {
+    display: grid;
+    gap: 1.25rem 3rem;
+    margin-block: 1rem 1.5rem;
+    align-items: center;
+  }
+  .review-average {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+  }
+  .review-average p {
+    margin: 0;
+  }
+  .review-average-number {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .review-based {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+  }
+  .review-bars {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+  }
+  .review-bars li {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) 7.5rem;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .review-bars li > :last-child {
+    color: var(--color-muted);
+    text-align: end;
+  }
+  .review-bar {
+    display: block;
+    block-size: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
+  }
+  .review-bar > span {
+    display: block;
+    block-size: 100%;
+    background: var(--color-brand);
+  }
+  .review-form {
+    display: grid;
+    gap: 1.25rem;
+    max-inline-size: 36rem;
+    margin-block: 1rem 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+  }
+  .review-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .review-list {
+    display: grid;
+    margin-block-start: 1rem;
+  }
+  .review {
+    display: grid;
+    gap: 0.625rem;
+    justify-items: start;
+    padding-block: 1.25rem;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .review p {
+    margin: 0;
+  }
+  .review-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+    font-size: 0.9375rem;
+  }
+  .review-head time {
+    color: var(--color-muted);
+  }
+  .review-who {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .review-verified {
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--color-fresh);
+    border-radius: var(--radius-pill);
+    color: var(--color-fresh-deep);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .review-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .review-body {
+    white-space: pre-line;
+    line-height: 1.55;
+  }
+  .review-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .review-photos img {
+    display: block;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    object-fit: cover;
+  }
+  .review-reply {
+    padding-inline-start: 1rem;
+    border-inline-start: 3px solid var(--color-brand);
+  }
+  .review-reply p {
+    color: var(--color-muted);
+  }
+  .review-plain,
+  .review-more {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .product-faq {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .product-description {
+    max-inline-size: 65ch;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    white-space: pre-line; /* the owner's line breaks */
+  }
+  .product-facts {
+    display: grid;
+    margin: 0;
+  }
+  .product-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.625rem;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .product-facts div:last-child {
+    border-block-end: 0;
+  }
+  .product-facts dt {
+    color: var(--color-muted);
+  }
+  .product-facts dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: end;
+  }
+
+  @media (min-width: 48rem) {
+    .bundle {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+    .bundle-head {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 40rem) {
+    .review-summary {
+      grid-template-columns: auto minmax(0, 28rem);
+    }
+  }
+  @media (min-width: 64rem) {
+    .product-more {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .product-more section:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 48rem) {
+    .product-top {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: start;
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+    /* the facts stay in view while the pictures scroll past (under the sticky header) */
+    .product-info {
+      position: sticky;
+      inset-block-start: 8.5rem;
+      padding: 1.5rem;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-xl);
+      background: var(--color-card);
+      box-shadow: var(--shadow-card);
+    }
+  }
+}

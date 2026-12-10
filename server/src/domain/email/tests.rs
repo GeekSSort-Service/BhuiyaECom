@@ -11,9 +11,9 @@ use super::*;
 
 fn contacts() -> Contacts {
     Contacts {
-        phone: "01700-000000".to_owned(),
+        phone: "7000 0000".to_owned(),
         address: "House 1, Road 2 <Dhaka>".to_owned(),
-        whatsapp: "01711-111111".to_owned(),
+        whatsapp: "7111 1111".to_owned(),
         facebook: "https://facebook.com/sample".to_owned(),
         instagram: String::new(),
         youtube: String::new(),
@@ -43,11 +43,11 @@ fn an_untouched_design_looks_as_e_mails_always_have() {
         "{}",
         done.html
     );
-    assert!(done.html.contains("Sample Shop · 01700-000000"));
+    assert!(done.html.contains("Sample Shop · 7000 0000"));
     assert!(!done.html.contains("<img"));
     assert!(!done.html.contains("<a "));
     assert!(!done.html.contains("House 1"));
-    assert_eq!(done.text_footer, "Sample Shop · 01700-000000");
+    assert_eq!(done.text_footer, "Sample Shop · 7000 0000");
     assert_eq!(done.text_button, None);
 }
 
@@ -128,20 +128,17 @@ fn the_footer_shows_what_is_ticked_and_filled_in() {
     let done = page(&design, "#0f766e", &Extras::default());
     assert!(done.html.contains("House 1, Road 2 &lt;Dhaka&gt;"));
     assert!(
-        done.html.contains("href=\"https://wa.me/8801711111111\""),
+        done.html.contains("href=\"https://wa.me/67571111111\""),
         "{}",
         done.html
     );
     assert!(done.html.contains("href=\"https://facebook.com/sample\""));
     assert!(!done.html.contains("Instagram"), "not filled in");
-    assert!(
-        !done.html.contains("01700-000000"),
-        "the phone is not ticked"
-    );
+    assert!(!done.html.contains("7000 0000"), "the phone is not ticked");
     assert!(done.html.contains("Thank you &lt;3"));
     assert_eq!(
         done.text_footer,
-        "Sample Shop\nHouse 1, Road 2 <Dhaka>\nWhatsApp: https://wa.me/8801711111111\nFacebook: https://facebook.com/sample\nThank you <3"
+        "Sample Shop\nHouse 1, Road 2 <Dhaka>\nWhatsApp: https://wa.me/67571111111\nFacebook: https://facebook.com/sample\nThank you <3"
     );
 }
 
@@ -173,7 +170,7 @@ fn a_heading_and_a_button_are_added_and_made_safe() {
     };
     let done = page(&Design::default(), "#0f766e", &call);
     assert!(
-        done.html.contains("href=\"tel:01700000000\""),
+        done.html.contains("href=\"tel:+67570000000\""),
         "{}",
         done.html
     );

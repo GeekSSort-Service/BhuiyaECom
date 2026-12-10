@@ -34,9 +34,11 @@ export default defineConfig({
     locale: "en-US",
   },
   projects: [
-    // customers shop on phones first: the phone project comes with the desktop one
-    { name: "desktop", testIgnore: "api/**", use: { ...devices["Desktop Chrome"], channel } },
-    { name: "phone", testIgnore: "api/**", use: { ...devices["Pixel 7"], channel } },
+    // customers shop on phones first: the phone project comes with the desktop one. The widths are the ones in RULES.md section 6
+    // (1568 px and 390 px). They depend on api-setup only to get the staff token it keeps, so shop tests can make their own
+    // products through the admin API (the sign-in is rate limited, so it happens once).
+    { name: "desktop", testIgnore: "api/**", dependencies: ["api-setup"], use: { ...devices["Desktop Chrome"], viewport: { width: 1568, height: 900 }, channel } },
+    { name: "phone", testIgnore: "api/**", dependencies: ["api-setup"], use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, channel } },
     // signs in once and keeps the token for the API tests (the sign-in is rate limited)
     { name: "api-setup", testMatch: "api/setup.ts", use: { baseURL: apiUrl } },
     { name: "api", testMatch: "api/*.spec.ts", dependencies: ["api-setup"], use: { baseURL: apiUrl } },

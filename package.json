@@ -38,7 +38,15 @@
     "tailwindcss": "^4.3.5",
     "typescript": "5.9.3",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "storybook": "^11.0.3",
+    "@storybook/nextjs-vite": "^11.0.3",
+    "@storybook/addon-vitest": "^11.0.3",
+    "@storybook/addon-a11y": "^11.0.3",
+    "@storybook/addon-docs": "^11.0.3",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "playwright": "^1.65.2"
   },
   "scripts": {
     "dev": "next dev",
@@ -47,6 +55,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
+    "test:stories": "vitest run --project storybook",
     "test:db": "sh scripts/test-db.sh",
     "test:e2e": "playwright test --project=desktop --project=phone",
     "test:api": "playwright test --project=api",
@@ -64,10 +73,17 @@
     "server:dev": "sh server/scripts/dev.sh",
     "server:check": "sh server/scripts/check.sh",
     "server:test": "sh server/scripts/test.sh",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "seed:categories": "node scripts/seed-categories.mjs",
+    "seed:collections": "node scripts/seed-collections.mjs",
+    "seed:legal": "node scripts/seed-legal-pages.mjs",
+    "import:pos": "node scripts/import-pos.mjs",
     "server:staff": "${COMPOSE:-kiri compose} run --rm -T api",
     "server:openapi": "cd server && cargo run --locked --quiet -- openapi > ../docs/openapi/admin.json.part && mv ../docs/openapi/admin.json.part ../docs/openapi/admin.json",
     "backup": "sh server/scripts/backup.sh",
-    "restore": "sh server/scripts/restore.sh"
+    "restore": "sh server/scripts/restore.sh",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "engines": {
     "node": ">=24"

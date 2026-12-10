@@ -36,7 +36,7 @@ pub async fn ask(
         ApiError::invalid(format!("Invalid request: {}", refusal.body_text()))
     })?;
     let phone = Phone::parse(asked.phone.trim())
-        .map_err(|_| ApiError::invalid("Please enter a valid Bangladeshi mobile number"))?;
+        .map_err(|_| ApiError::invalid("Please enter a valid Papua New Guinea mobile number"))?;
     if !limits.stock_waits.attempt(&address, Instant::now()) {
         return Err(ApiError::too_many());
     }

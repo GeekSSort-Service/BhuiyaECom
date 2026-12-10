@@ -87,7 +87,7 @@ async fn a_review_waits_for_the_owner_then_shows_on_the_website(db: PgPool) {
         &app,
         "198.51.100.1",
         "/store/reviews",
-        json!({ "product_id": product, "name": " Sample Buyer ", "phone": "+880 1712-345678", "rating": "4",
+        json!({ "product_id": product, "name": " Sample Buyer ", "phone": "+675 7123-4567", "rating": "4",
                 "title": "Good soap", "body": "  Lathers well and smells mild.  " }),
     )
     .await;
@@ -116,7 +116,7 @@ async fn a_review_waits_for_the_owner_then_shows_on_the_website(db: PgPool) {
         json!({ "pending": 1, "published": 0, "hidden": 0, "all": 1 })
     );
     let row = &waiting["reviews"][0];
-    assert_eq!(row["phone"], "01712345678");
+    assert_eq!(row["phone"], "+67571234567");
     assert_eq!(row["status"], "pending");
     assert_eq!(row["product"]["title"], "Soap");
     assert_eq!(row["product"]["id"], soap.product);
@@ -173,7 +173,7 @@ async fn the_website_is_told_what_is_wrong(db: PgPool) {
     let good = || {
         review(
             &soap.product,
-            "01712345678",
+            "+67571234567",
             5,
             "Lathers well and smells mild.",
         )
@@ -199,7 +199,7 @@ async fn the_website_is_told_what_is_wrong(db: PgPool) {
         (
             wrong_phone,
             400,
-            "Please enter a valid Bangladeshi mobile number",
+            "Please enter a valid Papua New Guinea mobile number",
         ),
         (short, 400, "Please write at least a sentence"),
         (stars, 400, "Please choose 1 to 5 stars"),
@@ -224,7 +224,7 @@ async fn the_website_is_told_what_is_wrong(db: PgPool) {
         .await
         .unwrap();
     let mut other = good();
-    other["phone"] = json!("01812345678");
+    other["phone"] = json!("+67572234567");
     let hidden = from(&app, "198.51.100.3", "/store/reviews", other).await;
     assert_eq!(hidden.status, 404, "{}", hidden.body);
 }
@@ -238,7 +238,7 @@ async fn one_review_per_phone_and_product_even_when_sent_at_once(db: PgPool) {
         "198.51.100.1",
         review(
             &soap.product,
-            "01712345678",
+            "+67571234567",
             5,
             "Lathers well and smells mild.",
         ),
@@ -251,7 +251,7 @@ async fn one_review_per_phone_and_product_even_when_sent_at_once(db: PgPool) {
         "198.51.100.1",
         review(
             &soap.product,
-            "01712345678",
+            "+67571234567",
             5,
             "Lathers well and smells mild.",
         ),
@@ -264,12 +264,7 @@ async fn one_review_per_phone_and_product_even_when_sent_at_once(db: PgPool) {
         &app,
         "198.51.100.2",
         "/store/reviews",
-        review(
-            &soap.product,
-            "৮৮০১৭১২৩৪৫৬৭৮",
-            1,
-            "Changed my mind about it.",
-        ),
+        review(&soap.product, "7123 4567", 1, "Changed my mind about it."),
     )
     .await;
     assert_eq!(
@@ -284,7 +279,7 @@ async fn one_review_per_phone_and_product_even_when_sent_at_once(db: PgPool) {
             let app = app.clone();
             let body = review(
                 &soap.product,
-                "01812345678",
+                "+67572234567",
                 4,
                 &format!("Fine soap, try number {n}."),
             );
@@ -320,7 +315,7 @@ async fn only_pictures_uploaded_to_this_shop_are_kept(db: PgPool) {
     let ours = "http://shop.test/static/0198f3a0aaaabbbbccccddddeeeeffff.jpg";
     let mut body = review(
         &soap.product,
-        "01712345678",
+        "+67571234567",
         5,
         "Lathers well and smells mild.",
     );
@@ -352,7 +347,7 @@ async fn one_address_can_write_five_reviews_in_ten_minutes(db: PgPool) {
             "198.51.100.1",
             review(
                 &soap.product,
-                &format!("0171234567{n}"),
+                &format!("+6757123456{n}"),
                 5,
                 "Lathers well and smells mild.",
             ),
@@ -366,7 +361,7 @@ async fn one_address_can_write_five_reviews_in_ten_minutes(db: PgPool) {
         "/store/reviews",
         review(
             &soap.product,
-            "01712345679",
+            "+67571234569",
             5,
             "Lathers well and smells mild.",
         ),
@@ -378,7 +373,7 @@ async fn one_address_can_write_five_reviews_in_ten_minutes(db: PgPool) {
         "/store/reviews",
         review(
             &soap.product,
-            "01712345679",
+            "+67571234569",
             5,
             "Lathers well and smells mild.",
         ),
@@ -398,7 +393,7 @@ async fn a_helpful_vote_counts_once_per_address_and_none_is_lost(db: PgPool) {
         "198.51.100.1",
         review(
             &soap.product,
-            "01712345678",
+            "+67571234567",
             5,
             "Lathers well and smells mild.",
         ),
@@ -456,7 +451,7 @@ async fn one_address_can_vote_thirty_times_in_ten_minutes(db: PgPool) {
         "198.51.100.1",
         review(
             &soap.product,
-            "01712345678",
+            "+67571234567",
             5,
             "Lathers well and smells mild.",
         ),
@@ -485,7 +480,7 @@ async fn the_website_can_sort_filter_and_page(db: PgPool) {
     for (n, rating) in [5, 4, 4, 2].into_iter().enumerate() {
         let mut body = review(
             &soap.product,
-            &format!("0171234567{n}"),
+            &format!("+6757123456{n}"),
             rating,
             "Lathers well and smells mild.",
         );
@@ -502,7 +497,7 @@ async fn the_website_can_sort_filter_and_page(db: PgPool) {
         "198.51.100.9",
         review(
             &soap.product,
-            "01912345678",
+            "+67573234567",
             1,
             "Lathers well and smells mild.",
         ),
@@ -570,7 +565,7 @@ async fn the_owner_publishes_hides_and_replies(db: PgPool) {
         "198.51.100.1",
         review(
             &soap.product,
-            "01712345678",
+            "+67571234567",
             3,
             "Lathers well, smell is too strong.",
         ),
