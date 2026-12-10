@@ -35,12 +35,17 @@ type StarsProps = {
   /** How many reviews; 0 says "No reviews yet". Leave out when unknown. */
   count?: number
   size?: keyof typeof starSizes
+  /** Say the real value to one decimal (4.3) instead of the half star that is drawn (4.5): for a summary that prints the average. */
+  precise?: boolean
+  /** Only the drawn stars (the words are still said to a screen reader): where the number is printed large beside them. */
+  starsOnly?: boolean
   className?: string
 }
 
-export function RatingStars({ value, count, size = "md", className }: StarsProps) {
+export function RatingStars({ value, count, size = "md", precise, starsOnly, className }: StarsProps) {
   const shown = Math.min(5, Math.max(0, Math.round(value * 2) / 2))
-  const words = count === undefined ? t("rating.value", { value: shown }) : count === 1 ? t("rating.one", { value: shown }) : t("rating.many", { value: shown, n: count })
+  const said = precise ? Math.min(5, Math.max(0, Math.round(value * 10) / 10)) : shown
+  const words = count === undefined ? t("rating.value", { value: said }) : count === 1 ? t("rating.one", { value: said }) : t("rating.many", { value: said, n: count })
   const none = count === 0
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm leading-none", className)}>
@@ -54,8 +59,8 @@ export function RatingStars({ value, count, size = "md", className }: StarsProps
       ) : (
         <>
           <span className="sr-only">{words}</span>
-          <span aria-hidden="true" className="font-bold tabular-nums text-ink">{shown}</span>
-          {count ? <span aria-hidden="true" className="tabular-nums text-muted">({count})</span> : null}
+          {starsOnly ? null : <span aria-hidden="true" className="font-bold tabular-nums text-ink">{said}</span>}
+          {count && !starsOnly ? <span aria-hidden="true" className="tabular-nums text-muted">({count})</span> : null}
         </>
       )}
     </span>

@@ -1,7 +1,7 @@
 import preview from "../../../.storybook/preview"
 import { HeroArt } from "./HeroArt"
 
-// Drawn for the hero's espresso-to-orange panel; decorative only (aria-hidden).
+// Drawn for the hero's light-gold panel; decorative only (aria-hidden).
 const meta = preview.meta({
   title: "Home/HeroArt",
   component: HeroArt,

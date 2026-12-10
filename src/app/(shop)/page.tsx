@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { connection } from "next/server"
 import { shopperAddress } from "@/shop/api/address"
 import { optional } from "@/shop/api/optional"
@@ -6,7 +7,6 @@ import { listProducts } from "@/shop/catalogue/products"
 import { ProductGrid } from "@/shop/catalogue/ProductGrid"
 import { t } from "@/shop/i18n/t"
 import { listBanners } from "@/shop/home/banners"
-import { CategoryTiles } from "@/shop/home/CategoryTiles"
 import { Hero } from "@/shop/home/Hero"
 import { ProductRail } from "@/shop/home/ProductRail"
 import { PromoBanner } from "@/shop/home/PromoBanner"
@@ -40,15 +40,34 @@ export default async function Home() {
     .filter((rail): rail is NonNullable<typeof rail> => rail !== null && rail.products.length > 0)
     .slice(0, RAILS)
   const tiles = categories.map(({ id, name, handle }) => ({ id, name, handle, imageUrl: null }))
+  // Banner places, in the order a shopper meets them (the Shwapno pattern): the big slides, a wide strip under them, then
+  // a tall poster beside the first rail ("deals") and wide strips between the later rails ("strip").
   const promo = banners.find((b) => b.placement === "after_hero" && b.image)
+  const poster = banners.find((b) => b.placement === "deals" && b.image)
+  const strips = banners.filter((b) => b.placement === "strip" && b.image)
   return (
     <>
       <Hero banners={banners.filter((b) => b.placement === "slide")} categories={tiles} />
-      <CategoryTiles categories={tiles} />
       <TrustStrip items={trustItems()} />
       <PromoBanner banner={promo} />
-      {rails.map((rail) => (
-        <ProductRail key={rail.category.id} id={rail.category.handle} title={rail.category.name} products={rail.products} seeAllHref={`/category/${rail.category.handle}`} />
+      {rails.map((rail, i) => (
+        <Fragment key={rail.category.id}>
+          {/* the first rail is the deals panel: the poster beside it and the other categories as links above the row */}
+          <ProductRail
+            id={rail.category.handle}
+            title={rail.category.name}
+            products={rail.products}
+            seeAllHref={`/category/${rail.category.handle}`}
+            variant={i === 0 && poster ? "deal" : "plain"}
+            promo={i === 0 && poster ? { image: poster.image, alt: poster.title, href: poster.link } : null}
+            chips={
+              i === 0 && poster
+                ? rails.slice(1).map(({ category }) => ({ label: category.name, href: `/category/${category.handle}` }))
+                : []
+            }
+          />
+          <PromoBanner banner={strips[i]} />
+        </Fragment>
       ))}
       <section id="products" className="home-section">
         <PageTitle>{t("home.title")}</PageTitle>

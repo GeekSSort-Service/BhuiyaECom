@@ -10,7 +10,7 @@ const meta = preview.meta({
   args: { name: "Fruit" },
   decorators: [
     (Story) => (
-      <div className="size-12 text-[#923B06]">
+      <div className="size-12 text-[#7A5200]">
         <Story />
       </div>
     ),
@@ -23,13 +23,13 @@ export const FirstLetter = meta.story({ args: { name: "zebra goods" } })
 /** Every drawing, with the name that picks it. */
 export const AllDrawings = meta.story({
   render: () => (
-    <ul className="grid grid-cols-3 gap-4 text-[#923B06]" role="list">
+    <ul className="grid grid-cols-3 gap-4 text-[#7A5200]" role="list">
       {names.map((name) => (
         <li key={name} className="flex items-center gap-2">
           <span className="size-8">
             <CategoryGlyph name={name} />
           </span>
-          <span className="text-sm text-[#241811]">{name}</span>
+          <span className="text-sm text-[#1D1D1F]">{name}</span>
         </li>
       ))}
     </ul>

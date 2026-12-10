@@ -22,6 +22,19 @@ describe("RatingStars", () => {
     expect(container).toHaveTextContent("0 out of 5")
   })
 
+  it("with `precise`, still draws half stars but says the real average to one decimal (a summary that prints 4.3 must not read 4.5)", () => {
+    const { container } = render(<RatingStars value={4.34} count={12} precise />)
+    expect(container).toHaveTextContent("4.3 out of 5 from 12 reviews")
+    expect(container.querySelectorAll('[data-fill="full"]')).toHaveLength(4)
+    expect(container.querySelectorAll('[data-fill="half"]')).toHaveLength(1)
+  })
+
+  it("with `starsOnly`, draws just the stars: the words are still said to a screen reader, and no number is printed beside them", () => {
+    const { container } = render(<RatingStars value={4.34} precise starsOnly />)
+    expect(screen.getByText("4.3 out of 5")).toHaveClass("sr-only")
+    expect(container.querySelector('[aria-hidden="true"].tabular-nums')).toBeNull()
+  })
+
   it("says one review, and says when there are none yet", () => {
     const { container, rerender } = render(<RatingStars value={4} count={1} />)
     expect(screen.getByText("4 out of 5 from 1 review")).toBeInTheDocument()

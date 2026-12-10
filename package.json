@@ -73,6 +73,8 @@
     "server:dev": "sh server/scripts/dev.sh",
     "server:check": "sh server/scripts/check.sh",
     "server:test": "sh server/scripts/test.sh",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "seed:legal": "node scripts/seed-legal-pages.mjs",
     "server:staff": "${COMPOSE:-kiri compose} run --rm -T api",
     "server:openapi": "cd server && cargo run --locked --quiet -- openapi > ../docs/openapi/admin.json.part && mv ../docs/openapi/admin.json.part ../docs/openapi/admin.json",
     "backup": "sh server/scripts/backup.sh",

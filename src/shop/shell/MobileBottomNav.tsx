@@ -1,7 +1,7 @@
 "use client"
 // The phone's bottom bar (under 48rem): Home, Categories (opens the drawer through `onCategories`), Search, Bag and Account.
 // One <nav>; links stay links (aria-current="page" on the page the shopper is on), Categories is a button that says whether
-// the drawer is open. The current item gets a tangerine pill behind its icon and bold words (shape, not colour alone).
+// the drawer is open. The current item gets a gold pill behind its icon and bold words (shape, not colour alone).
 // It is --bottom-nav-h tall plus the home-bar inset; tokens.css keeps that much room at the page's foot while it is on the
 // page ([data-bottom-nav]). While a text field has the focus the phone keyboard is up: the bar slides away and is inert,
 // so it neither sits on the keyboard nor takes a tap meant for the field.

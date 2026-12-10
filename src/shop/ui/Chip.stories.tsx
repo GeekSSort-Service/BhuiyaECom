@@ -31,7 +31,7 @@ const meta = preview.meta({
 })
 
 export const Off = meta.story({ args: { pressed: false } })
-/** Chosen = tangerine fill, a tick and bold words. */
+/** Chosen = gold fill, a tick and bold words. */
 export const On = meta.story({ args: { pressed: true } })
 /** No `pressed`: a plain action chip, not a toggle. */
 export const PlainAction = meta.story({

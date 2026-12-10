@@ -1,6 +1,6 @@
 /* Home page: category tiles, trust strip, product rails, deal panel and promo banner */
 @layer components {
-  /* -- category tiles: round pictures (or drawings) with a tangerine name pill over their bottom edge -- */
+  /* -- category tiles: a white square with a thin edge (picture or drawing) and the name under it -- */
   .tiles-track {
     display: grid;
     grid-auto-flow: column;
@@ -31,41 +31,17 @@
     outline-offset: -1px;
   }
   .tile-art {
-    --tile-bg: var(--color-brand-tint);
-    --tile-ink: var(--color-brand-deep);
     position: relative;
     display: grid;
     place-items: center;
     inline-size: 100%;
     aspect-ratio: 1;
     overflow: hidden;
-    border: 1px solid rgb(52 28 12 / 0.07);
-    border-radius: 50%;
-    background: var(--tile-bg);
-    color: var(--tile-ink);
-    transition: scale var(--duration-base) var(--ease-out-soft);
-  }
-  /* four tints in turn; each drawing colour is at least 4.5:1 on its tint */
-  .tile-art[data-tone="1"] {
-    --tile-bg: var(--color-accent-soft);
-    --tile-ink: var(--color-accent-ink);
-  }
-  .tile-art[data-tone="2"] {
-    --tile-bg: var(--color-fresh-tint);
-    --tile-ink: var(--color-fresh-deep);
-  }
-  .tile-art[data-tone="3"] {
-    --tile-bg: var(--color-plum-tint);
-    --tile-ink: var(--color-plum);
-  }
-  /* a dashed inner ring: a drawn tile looks like a market stamp, on purpose, not like a missing photo */
-  .tile-art[data-glyph]::after {
-    content: "";
-    position: absolute;
-    inset: 9%;
-    border: 1.5px dashed currentColor;
-    border-radius: 50%;
-    opacity: 0.28;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    color: var(--color-ink);
+    transition: border-color var(--duration-base) ease-out;
   }
   .tile-art img {
     inline-size: 100%;
@@ -83,29 +59,18 @@
     line-height: 1;
   }
   .tile-name {
-    position: relative;
     max-inline-size: 100%;
-    margin-block-start: -0.875rem;
-    padding: 0.3125rem 0.5rem;
-    border: 2px solid var(--color-surface);
-    border-radius: var(--radius-lg);
-    background: var(--color-brand);
-    color: var(--color-ink); /* 6.35 */
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.2;
+    margin-block-start: 0.5rem;
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
     text-align: center;
     text-wrap: balance;
     overflow-wrap: break-word; /* only a word longer than the tile breaks */
-    transition: background-color var(--duration-fast) ease-out;
   }
-  .tile:hover .tile-name {
-    background: var(--color-brand-strong);
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .tile:hover .tile-art {
-      scale: 1.04;
-    }
+  .tile:hover .tile-art {
+    border-color: var(--color-ink);
   }
 
   /* -- trust strip: four promises, 2x2 on a phone -- */
@@ -241,13 +206,15 @@
     padding: 1rem 0.875rem 1.125rem;
     border: 1px solid var(--color-brand-tint-strong);
     border-radius: var(--radius-xl);
-    background:
-      radial-gradient(55% 120% at 100% 0%, rgb(247 121 31 / 0.2), transparent 70%),
-      radial-gradient(40% 90% at 0% 100%, rgb(255 190 61 / 0.18), transparent 70%),
-      var(--color-brand-tint);
+    background: var(--color-surface);
+    border-color: var(--color-line);
   }
-  .rail[data-variant="deal"] .section-title::before {
-    background: var(--color-brand-deep);
+  .rail[data-variant="deal"] .section-head {
+    display: flex;
+    justify-content: space-between;
+  }
+  .rail[data-variant="deal"] .section-title {
+    text-align: start;
   }
   .rail[data-variant="deal"] .see-all {
     background: white;
@@ -309,7 +276,7 @@
   }
   @media (min-width: 64rem) {
     .rail[data-variant="deal"]:has(> .rail-promo) {
-      grid-template-columns: 16rem minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 16rem;
     }
     .rail[data-variant="deal"] {
       --rail-bleed: 1.25rem;
@@ -318,6 +285,7 @@
       padding: 1.25rem 1.25rem 1.5rem;
     }
     .rail-promo {
+      order: 2; /* the poster stands at the end, beside the panel */
       display: block;
       overflow: hidden;
       border: 1px solid transparent;

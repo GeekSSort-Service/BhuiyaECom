@@ -21,7 +21,7 @@ describe("Hero", () => {
   it("shows the brand panel when there are no banners, so the first screen is never empty", () => {
     render(<Hero banners={[]} />)
     expect(screen.queryByRole("region")).toBeNull()
-    expect(screen.getByRole("heading", { level: 2, name: "Fresh groceries, delivered to your door" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: "Your Bhuiya shop, at your door." })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /shop now/i })).toHaveAttribute("href", "#products")
   })
 

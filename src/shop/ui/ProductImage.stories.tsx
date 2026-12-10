@@ -23,7 +23,7 @@ export const WithPicture = meta.story({
   },
 })
 export const Priority = meta.story({
-  args: { src: sampleImage("Tea", "#2E7D32"), alt: "Tea sample", priority: true },
+  args: { src: sampleImage("Tea", "#2E7D4F"), alt: "Tea sample", priority: true },
   play: async ({ canvas }) => {
     const picture = canvas.getByRole("img", { name: "Tea sample" })
     await expect(picture).not.toHaveAttribute("loading")

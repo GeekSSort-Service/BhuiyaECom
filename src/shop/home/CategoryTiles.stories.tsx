@@ -13,7 +13,7 @@ const meta = preview.meta({
 
 /** Drawn tiles for categories with no picture. */
 export const Drawn = meta.story()
-export const WithPictures = meta.story({ args: { categories: tiles.map((c, i) => ({ ...c, imageUrl: sampleImage(c.name, ["#FFBE3D", "#9CC8F0", "#E8D2A6"][i % 3], 240) })) } })
+export const WithPictures = meta.story({ args: { categories: tiles.map((c, i) => ({ ...c, imageUrl: sampleImage(c.name, ["#FFD97A", "#9CC8F0", "#E8D2A6"][i % 3], 240) })) } })
 /** A name no drawing fits gets its first letter. */
 export const NoMatchingDrawing = meta.story({ args: { categories: [{ id: "x", name: "Zebra goods", handle: "zebra", imageUrl: null }, ...tiles.slice(0, 3)] } })
 export const CustomTitle = meta.story({ args: { title: "Shop by aisle" } })

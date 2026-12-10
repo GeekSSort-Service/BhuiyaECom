@@ -1,6 +1,6 @@
 // A pill to pick or filter: Chip is a toggle button (aria-pressed), ChipLink a link (aria-current="page" for the one the
 // shopper is on). The 44 px element is the hit area; the 36 px pill is drawn inside it by ::before, so a row of chips stays
-// light. The chosen one changes shape (a drawn tick, bold words) as well as colour (tangerine fill, ink words 6.35).
+// light. The chosen one changes shape (a drawn tick, bold words) as well as colour (gold fill, ink words 6.35).
 // The focus ring hugs the drawn pill.
 import type { ComponentPropsWithoutRef, ReactNode } from "react"
 import { cn } from "./cn"

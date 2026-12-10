@@ -34,7 +34,7 @@ function sampleLogo(name: string, color: string): string {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" fill="#fff"/>` +
     `<circle cx="160" cy="62" r="40" fill="${color}"/><text x="160" y="160" font-family="sans-serif" font-size="46" font-weight="800" ` +
-    `text-anchor="middle" fill="#241811">${name}</text></svg>`
+    `text-anchor="middle" fill="#1D1D1F">${name}</text></svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
@@ -43,18 +43,18 @@ export const shellBrands: SampleBrand[] = [
   ["Sample Dairy", "#9CC8F0"],
   ["Sample Farms", "#6CC04A"],
   ["Sample Tea Co", "#C99A5B"],
-  ["Sample Bakery", "#FFBE3D"],
+  ["Sample Bakery", "#FFD97A"],
   ["Sample Clean", "#9CC8F0"],
   ["Sample Baby", "#F9C6DA"],
-  ["Sample Spice", "#F7791F"],
+  ["Sample Spice", "#F4B63B"],
 ].map(([name, color]) => ({ name, imageUrl: sampleLogo(name.replace("Sample ", ""), color), href: `/search?q=${encodeURIComponent(name)}` }))
 
 /** Brands with no logo yet: they show their name. */
 export const shellBrandsNoLogo: SampleBrand[] = shellBrands.slice(0, 6).map((b) => ({ ...b, imageUrl: null }))
 
 const goods: [string, string][] = [
-  ["Rice", "#E8D2A6"], ["Banana", "#FFD23F"], ["Milk", "#9CC8F0"], ["Bread", "#C99A5B"], ["Tea", "#2E7D32"], ["Eggs", "#FFE0C6"],
-  ["Oil", "#FFBE3D"], ["Flour", "#F1DFCD"], ["Tuna", "#9CC8F0"], ["Noodles", "#FFBE3D"], ["Soap", "#F9C6DA"], ["Coffee", "#86325E"],
+  ["Rice", "#E8D2A6"], ["Banana", "#FFD23F"], ["Milk", "#9CC8F0"], ["Bread", "#C99A5B"], ["Tea", "#2E7D4F"], ["Eggs", "#F8E3A6"],
+  ["Oil", "#FFD97A"], ["Flour", "#EDE8DA"], ["Tuna", "#9CC8F0"], ["Noodles", "#FFD97A"], ["Soap", "#F9C6DA"], ["Coffee", "#86325E"],
 ]
 
 /** Pictured sample products; `offset` picks a different slice so the tabs differ. */

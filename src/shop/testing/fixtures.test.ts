@@ -22,7 +22,7 @@ describe("fixtures", () => {
   })
 
   it("draws a picture as a data address, safe to put in a page: the label is escaped, never markup", () => {
-    const url = sampleImage('<script>"x"</script>', "#F7791F")
+    const url = sampleImage('<script>"x"</script>', "#F4B63B")
     expect(url.startsWith("data:image/svg+xml")).toBe(true)
     const svg = decodeURIComponent(url.split(",").slice(1).join(","))
     expect(svg).not.toContain("<script>")

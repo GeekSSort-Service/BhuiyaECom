@@ -1,5 +1,5 @@
 // A floating help link at the bottom end (WhatsApp, a phone call, the contact page), above the phone's bottom bar
-// (--fab-bottom). An espresso pill like the bag bar: an icon on a phone (56 px), icon and words from 48rem. A chat link opens
+// (--fab-bottom). An charcoal pill like the bag bar: an icon on a phone (56 px), icon and words from 48rem. A chat link opens
 // a new tab and says so. Nothing until the owner gives a channel (never invent a number).
 import { t } from "@/shop/i18n/t"
 import { cn } from "@/shop/ui/cn"

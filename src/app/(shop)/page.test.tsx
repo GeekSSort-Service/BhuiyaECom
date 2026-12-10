@@ -56,14 +56,14 @@ describe("storefront home", () => {
 
   it("shows the brand panel when there are no banners, so the first screen is never empty", async () => {
     render(await Home())
-    expect(screen.getByRole("heading", { level: 2, name: /fresh groceries/i })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: /your bhuiya shop/i })).toBeInTheDocument()
   })
 
   it("shows the owner's slides, and only those with the slide placement", async () => {
     api.banners = async () => [banner(), banner({ id: "b2", title: "Strip", placement: "strip" })]
     render(await Home())
     expect(screen.getByRole("region", { name: "Highlights" })).toBeInTheDocument()
-    expect(screen.queryByRole("heading", { name: /fresh groceries/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: /your bhuiya shop/i })).not.toBeInTheDocument()
   })
 
   it("shows category tiles and a trust strip", async () => {
@@ -82,6 +82,39 @@ describe("storefront home", () => {
     expect(screen.queryByRole("heading", { level: 2, name: "Eggs" })).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 2, name: "Fruit" })).toBeInTheDocument()
     expect(screen.getAllByRole("link", { name: /see all/i }).length).toBeLessThanOrEqual(3)
+  })
+
+  it("puts the deals poster beside the first rail, with the other categories as links above it", async () => {
+    api.categories = async () => [category("c1", "Fruit"), category("c2", "Eggs")]
+    api.banners = async () => [banner({ id: "p1", title: "Big sale poster", placement: "deals", image: "https://x/poster.jpg", link: "/category/fruit" })]
+    render(await Home())
+    const poster = screen.getByRole("img", { name: "Big sale poster" })
+    expect(poster.closest("a")).toHaveAttribute("href", "/category/fruit")
+    expect(poster.closest("section")).toHaveAttribute("data-variant", "deal")
+    const chips = within(poster.closest("section") as HTMLElement).getByRole("list", { name: "" })
+    expect(within(chips).getByRole("link", { name: "Eggs" })).toHaveAttribute("href", "/category/eggs")
+  })
+
+  it("keeps every rail plain when no deals poster is uploaded", async () => {
+    api.categories = async () => [category("c1", "Fruit")]
+    render(await Home())
+    expect(document.querySelector('[data-variant="deal"]')).toBeNull()
+  })
+
+  it("shows a wide strip banner after each rail, in order, and ignores a strip without a picture", async () => {
+    api.categories = async () => [category("c1", "Fruit"), category("c2", "Eggs")]
+    api.banners = async () => [
+      banner({ id: "s1", title: "First strip", placement: "strip", link: null }),
+      banner({ id: "s2", title: "No picture", placement: "strip", image: "", link: null }),
+      banner({ id: "s3", title: "Second strip", placement: "strip", link: null }),
+    ]
+    render(await Home())
+    const names = screen.getAllByRole("img").map((img) => img.getAttribute("alt"))
+    expect(names.filter((n) => n?.includes("strip"))).toEqual(["First strip", "Second strip"])
+    const rails = [...document.querySelectorAll("section.rail")]
+    const first = screen.getByRole("img", { name: "First strip" })
+    expect(rails[0].compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(rails[1].compareDocumentPosition(first) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
   })
 
   it("still shows the products when the banners, the categories or a rail cannot be read", async () => {

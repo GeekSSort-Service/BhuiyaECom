@@ -1,4 +1,4 @@
-// The thin espresso strip above the header on a wide screen: where the shop delivers, then the help-line, Track order and Help.
+// The thin charcoal strip above the header on a wide screen: where the shop delivers, then the help-line, Track order and Help.
 // Props only (the page reads the settings); a missing delivery area or phone leaves its slot out. Hidden on a phone, where the
 // header and the bottom bar carry these. Links look 36 px tall but keep a 44 px hit area (the Button `sm` trick).
 // Contrast: night-text on night 12.89; brand (hover, focus ring) on night 6.14.

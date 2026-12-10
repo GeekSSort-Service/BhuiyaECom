@@ -1,7 +1,7 @@
 // The shop's button. With `href` it is a link that looks like a button (it goes somewhere); without, a real <button> (it does
 // something), type "button" unless "submit" is asked for. Pending = busy: it keeps its focus and name, says aria-busy, shows a
 // spinner over the words and ignores presses (a disabled button would drop the keyboard focus mid-task).
-// Focus ring: the base :focus-visible ring (brand-deep, 3 px, tokens.css); on a tangerine surface pass
+// Focus ring: the base :focus-visible ring (brand-deep, 3 px, tokens.css); on a gold surface pass
 // `className="focus-visible:outline-ink"` (brand-deep on brand is 2.7:1, ink on brand 6.35:1).
 import type { ComponentPropsWithoutRef, ReactNode } from "react"
 import { cn } from "./cn"

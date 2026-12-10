@@ -5,7 +5,7 @@ import { cards, sampleImage } from "@/shop/testing/fixtures"
 import { expect, waitFor } from "storybook/test"
 import { ProductRail } from "./ProductRail"
 
-const fresh = cards(8).map((c, i) => ({ ...c, imageUrl: sampleImage(`Item ${i + 1}`, "#FFBE3D") }))
+const fresh = cards(8).map((c, i) => ({ ...c, imageUrl: sampleImage(`Item ${i + 1}`, "#FFD97A") }))
 const deals = cards(7, { wasMinor: 1400, priceMinor: 1000 })
 
 // A rail holds product cards, and a card's add button is the bag's: always inside the shop's bag providers.
@@ -33,11 +33,11 @@ export const Deal = meta.story({
     title: "This week's deals",
     products: deals,
     chips: [{ label: "All", href: "#deal-all", current: true }, { label: "Rice", href: "#deal-rice" }, { label: "Oil", href: "#deal-oil" }],
-    promo: { image: sampleImage("Deals", "#FFBE3D", 480), alt: "Save on staples", href: "/search?q=staples" },
+    promo: { image: sampleImage("Deals", "#FFD97A", 480), alt: "Save on staples", href: "/search?q=staples" },
   },
 })
 export const DealWithoutLinkedPromo = meta.story({
-  args: { ...Deal.input.args, promo: { image: sampleImage("Deals", "#FFBE3D", 480), alt: "Save on staples" } },
+  args: { ...Deal.input.args, promo: { image: sampleImage("Deals", "#FFD97A", 480), alt: "Save on staples" } },
 })
 export const FewProducts = meta.story({ args: { products: fresh.slice(0, 2) } })
 /** A box wide enough for the buttons (40rem) but narrower than the row: the row overflows, so the back/more buttons appear; back is off at the start, and "more" moves the row. */

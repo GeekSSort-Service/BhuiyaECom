@@ -29,3 +29,13 @@ export const NoReviews = meta.story({
     await expect(canvas.getByText("No reviews yet")).toBeVisible()
   },
 })
+
+/** `precise`: drawn in halves but said as the real average (a summary that prints 4.3 must not read 4.5). */
+export const Precise = meta.story({
+  args: { value: 4.34, count: 12, precise: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("4.3 out of 5 from 12 reviews")).toBeInTheDocument()
+  },
+})
+/** `starsOnly`: just the stars (the words are still said to a screen reader), where the number is printed large beside them. */
+export const StarsOnly = meta.story({ args: { value: 4.34, precise: true, starsOnly: true, count: undefined } })

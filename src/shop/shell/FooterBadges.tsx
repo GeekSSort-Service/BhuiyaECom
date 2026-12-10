@@ -1,6 +1,6 @@
 // Small badges for the footer, in words: the ways to pay and the shop's apps. No payment or store logos (they are other
 // businesses' marks, RULES 3.12): "Cash on delivery" and "Get it on Google Play" as text. Props only; nothing without data.
-// Made for the espresso footer (`night`): white chips with ink words (17.3), outlined night-text app badges (12.89).
+// Made for the charcoal footer (`night`): white chips with ink words (17.3), outlined night-text app badges (12.89).
 import { t } from "@/shop/i18n/t"
 import { cn } from "@/shop/ui/cn"
 import { ShellIcon } from "./ShellIcon"

@@ -7,11 +7,11 @@ const TITLE = "home-tiles-title"
 const TONES = 4
 
 /** Round picture tiles with a pill label, a sideways row on a phone. A category with no picture gets a drawing. */
-export function CategoryTiles({ categories, title = t("home.tiles.title") }: { categories: CategoryTile[]; title?: string }) {
+export function CategoryTiles({ categories, title = t("home.tiles.title"), inline = false }: { categories: CategoryTile[]; title?: string; /** Under the hero slides: the title is for screen readers only and the row has no page margin. */ inline?: boolean }) {
   if (categories.length === 0) return null
   return (
-    <section className="home-section tiles">
-      <div className="section-head">
+    <section className={inline ? "tiles tiles-inline" : "home-section tiles"}>
+      <div className={inline ? "sr-only" : "section-head"}>
         <h2 id={TITLE} className="section-title">
           {title}
         </h2>

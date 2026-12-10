@@ -29,9 +29,16 @@ describe("formatMoney", () => {
     expect(formatMoney(1250, "EUR")).toBe("€12.50")
   })
 
+  it("shows kina the way Papua New Guinea writes it: K before the amount, no space (docs/png-conversion-plan.md)", () => {
+    expect(formatMoney(1250, "pgk")).toBe("K12.50")
+    expect(formatMoney(125050, "PGK")).toBe("K1,250.50")
+    expect(formatMoney(0, "pgk")).toBe("K0.00")
+    expect(formatMoney(-500, "pgk")).toBe("-K5.00")
+  })
+
   it("shows a currency the locale has no symbol for by its code", () => {
-    expect(formatMoney(1250, "pgk")).toContain("12.50")
-    expect(formatMoney(1250, "pgk")).toContain("PGK")
+    expect(formatMoney(1250, "chf")).toContain("12.50")
+    expect(formatMoney(1250, "chf")).toContain("CHF")
   })
 
   it("still shows the amount if the currency code is not one the browser knows", () => {

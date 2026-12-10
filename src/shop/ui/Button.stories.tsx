@@ -74,8 +74,8 @@ export const FullWidthPending = meta.story({
     ),
   ],
 })
-/** className override on the tangerine bar: espresso fill, ink focus ring. */
-export const OnTangerineBar = meta.story({
+/** className override on a gold surface: charcoal fill, ink focus ring. */
+export const OnGoldSurface = meta.story({
   args: { children: "Sign in", className: "bg-ink text-white shadow-none not-disabled:not-aria-busy:hover:bg-night focus-visible:outline-ink" },
   decorators: [
     (Story) => (

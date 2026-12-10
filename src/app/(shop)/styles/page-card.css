@@ -89,6 +89,8 @@
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
     transition: color var(--duration-fast) ease-out;
   }
   .card a.card-link {
@@ -135,7 +137,7 @@
   .card > div:not(.media) {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 0.5rem;
     margin-block-start: auto;
     padding-inline: 0.25rem;
@@ -196,6 +198,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
+    justify-content: center;
     column-gap: 0.375rem;
     color: var(--color-ink);
     font-variant-numeric: tabular-nums;

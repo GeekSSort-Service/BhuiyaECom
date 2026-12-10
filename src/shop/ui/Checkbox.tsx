@@ -1,7 +1,7 @@
 // One yes/no choice with its label and an optional hint (SMS updates, "leave at the door", a filter). A real checkbox with its
 // system look removed and our own drawn in its place, so the keyboard, forms and screen readers work as always. The 24 px box
 // sits in a row at least 44 px tall and the label is stretched over the whole row, so a tap anywhere on it counts.
-// Ticked = a tangerine fill, a brand-deep edge (7.37 on white) and an espresso tick (6.35 on tangerine): a shape, not only a
+// Ticked = a gold fill, a brand-deep edge (7.37 on white) and an charcoal tick (6.35 on gold): a shape, not only a
 // colour. In forced-colours mode the system's own checkbox comes back. Errors: words and an icon under the row (Field's box).
 import { useId, type ComponentProps, type ReactNode } from "react"
 import { cn } from "./cn"

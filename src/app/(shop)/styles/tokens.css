@@ -1,38 +1,39 @@
 /* Design tokens (@theme) and the base layer. Docs: docs/storefront-design.md */
 
-/* The storefront design system: docs/storefront-design.md (palette, measured contrast, type, components). Our own palette:
-   tangerine, espresso and leaf, not shwapno's red and yellow. The tangerine is a fill with ink words on it (6.35:1), never words
-   on white (2.72:1): orange words, links and focus rings on light use brand-deep (7.37:1 on white). */
+/* The storefront design system: docs/storefront-design.md and docs/brand-brief.md (Fresh Gold, chosen by the owner 2026-12-09).
+   White and warm cream pages, Bhuiya gold for actions with charcoal words on it (9.3:1), dark amber for links, focus rings and
+   small gold-coloured words on light (6.9:1 on white). Gold is a fill, never words on white (1.9:1). Token names are kept so
+   components follow; "brand" is the gold. */
 @theme {
-  --color-brand: #f7791f; /* tangerine: header bar, primary buttons, selected chips; ink on it 6.35 */
-  --color-brand-strong: #eb6a12; /* hover and press of brand; ink on it 5.44 */
-  --color-brand-deep: #923b06; /* orange as text, focus ring on light; 7.37 on white, white on it 7.37 */
-  --color-brand-edge: #d9600d; /* the search pill's edge on the bar: 3.73 against the white pill */
-  --color-brand-tint: #fff1e6;
-  --color-brand-tint-strong: #ffe0c6;
-  --color-accent: #ffbe3d; /* honey, sparingly: "Most picked", art; ink on it 10.45, never text */
-  --color-accent-soft: #fff5db;
-  --color-accent-ink: #7a4e00; /* 6.63 on accent-soft */
-  --color-fresh: #2e7d32; /* leaf green, sparingly: New, in stock, delivery, success; white on it 5.13 */
-  --color-fresh-deep: #1e5c24;
-  --color-fresh-tint: #e8f4e4;
+  --color-brand: #f4b63b; /* gold: primary buttons, selected chips, marks; ink words on it 9.3 */
+  --color-brand-strong: #e8a623; /* hover and press of brand; ink on it 7.94 */
+  --color-brand-deep: #7a5200; /* gold as text, focus ring on light; 6.92 on white, 6.26 on brand-tint */
+  --color-brand-edge: #8e8a80; /* the search field's edge (3.44:1 on white; an edge in forced-colors mode too) */
+  --color-brand-tint: #fdf3d8; /* soft gold: selected chips, soft panels; ink on it 15.2 */
+  --color-brand-tint-strong: #f8e3a6;
+  --color-accent: #ffd97a; /* light gold, sparingly: "Most picked", art; ink on it 12.4, never text */
+  --color-accent-soft: #fff6db;
+  --color-accent-ink: #7a5200; /* 6.41 on accent-soft */
+  --color-fresh: #2e7d4f; /* leaf green, sparingly: New, in stock, delivery, success; white on it 5.05 */
+  --color-fresh-deep: #1f5c38;
+  --color-fresh-tint: #e6f2ea;
   --color-leaf: #6cc04a; /* drawings only (the mark's leaf on dark), never text */
   --color-plum: #86325e; /* a fourth category-tile tint, with plum-tint: 6.87 */
   --color-plum-tint: #f9eaf1;
-  --color-sale: #c40f3a; /* money off only, always with words or a struck-out price; 6.0 on white */
-  --color-sale-soft: #fdecef;
-  --color-ink: #241811; /* espresso: text, and the dark fills on the orange bar (search button, bag) */
-  --color-muted: #6a5a4f;
-  --color-line: #efe4da;
-  --color-line-strong: #9c8576; /* 3.48:1 on white: the edge of a form field (WCAG 1.4.11) */
-  --color-surface: #fbf7f2;
+  --color-sale: #c62828; /* money off only, always with words or a struck-out price; 5.62 on white */
+  --color-sale-soft: #fdecea;
+  --color-ink: #1d1d1f; /* charcoal: text, dark fills; 15.8 on surface */
+  --color-muted: #6b6b70; /* 4.9 on surface, 5.3 on white */
+  --color-line: #e6e6e6;
+  --color-line-strong: #8e8a80; /* 3.44:1 on white: the edge of a form field (WCAG 1.4.11) */
+  --color-surface: #ffffff; /* white page: cards are told apart by a thin grey line, not by a tint */
   --color-card: #ffffff;
-  --color-night: #2a1a12; /* footer and dark panels */
-  --color-night-text: #f1dfcd; /* 12.89 on night */
+  --color-night: #1d1d1f; /* footer and dark panels */
+  --color-night-text: #ede8da; /* 13.75 on night */
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  /* rounded where the system has it (Apple), the plain system face elsewhere: no font download, no layout shift */
-  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* the same face for titles, set tight and bold: no font download, no layout shift */
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -40,11 +41,11 @@
   --radius-xl: 1.25rem;
   --radius-pill: 999px;
 
-  --shadow-card: 0 1px 2px rgb(52 28 12 / 0.06), 0 1px 1px rgb(52 28 12 / 0.03);
-  --shadow-raised: 0 12px 28px -10px rgb(52 28 12 / 0.24), 0 2px 6px rgb(52 28 12 / 0.06);
-  --shadow-overlay: 0 24px 48px -12px rgb(52 28 12 / 0.32), 0 4px 12px rgb(52 28 12 / 0.08);
+  --shadow-card: none;
+  --shadow-raised: 0 12px 28px -10px rgb(29 29 31 / 0.24), 0 2px 6px rgb(29 29 31 / 0.06);
+  --shadow-overlay: 0 24px 48px -12px rgb(29 29 31 / 0.32), 0 4px 12px rgb(29 29 31 / 0.08);
   /* a filled button: a soft light top edge and a short warm drop, so it reads as pressable without a heavy shadow */
-  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(52 28 12 / 0.16);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(29 29 31 / 0.16);
 
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -70,7 +71,7 @@
 
 @layer base {
   :root {
-    --page-max: 80rem;
+    --page-max: 97rem; /* 1552px, the width Shwapno uses from 1536px up */
     --gutter: 1rem;
     /* full-bleed bars keep their content in the page column without a wrapper element */
     --bleed: calc(max(0px, (100% - var(--page-max)) / 2) + var(--gutter));

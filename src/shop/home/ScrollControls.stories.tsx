@@ -3,13 +3,13 @@ import { expect, waitFor } from "storybook/test"
 import { CarouselControls, RailControls } from "./ScrollControls"
 
 // The controls move a natively scrolling track found by id, so each story brings a small track of its own.
-const swatches = ["#FFBE3D", "#9CC8F0", "#E8D2A6", "#F7791F", "#86C94F", "#D29A57"]
+const swatches = ["#FFD97A", "#9CC8F0", "#E8D2A6", "#F4B63B", "#86C94F", "#D29A57"]
 
 function Track({ id, className }: { id: string; className: string }) {
   return (
     <ul id={id} role="list" aria-label="Sample track" tabIndex={0} className={className} style={{ display: "flex", overflowX: "auto", scrollSnapType: "x mandatory" }}>
       {swatches.map((color, i) => (
-        <li key={color} style={{ flex: "0 0 100%", scrollSnapAlign: "start", background: color, height: 120, display: "grid", placeItems: "center", color: "#241811", fontWeight: 700 }}>
+        <li key={color} style={{ flex: "0 0 100%", scrollSnapAlign: "start", background: color, height: 120, display: "grid", placeItems: "center", color: "#1D1D1F", fontWeight: 700 }}>
           Slide {i + 1}
         </li>
       ))}

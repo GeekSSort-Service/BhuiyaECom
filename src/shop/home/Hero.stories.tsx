@@ -44,7 +44,7 @@ export const Slides = meta.story({
 })
 export const SlidesWithAisles = meta.story({ args: { banners: [banner(), dairy], categories: tiles } })
 export const PhonePictures = meta.story({
-  args: { banners: [banner({ image_mobile: sampleImage("Fruit week (phone)", "#FFBE3D", 800) }), dairy] },
+  args: { banners: [banner({ image_mobile: sampleImage("Fruit week (phone)", "#FFD97A", 800) }), dairy] },
   ...phone,
 })
 export const BrandPanelOnPhone = meta.story({ args: { banners: [] }, ...phone })

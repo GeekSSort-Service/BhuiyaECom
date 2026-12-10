@@ -2,7 +2,7 @@ import preview from "../../../.storybook/preview"
 import { expect } from "storybook/test"
 import { PaymentBadges } from "./FooterBadges"
 
-// Made for the espresso footer (`night`): white chips with ink words.
+// Made for the charcoal footer (`night`): white chips with ink words.
 const meta = preview.meta({
   title: "Shell/PaymentBadges",
   component: PaymentBadges,

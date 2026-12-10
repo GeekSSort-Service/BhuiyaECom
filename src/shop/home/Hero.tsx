@@ -3,6 +3,7 @@ import { Arrow } from "./Arrow"
 import { BannerPicture } from "./BannerPicture"
 import { CategoryGlyph } from "./glyphs"
 import { HeroArt } from "./HeroArt"
+import { CategoryTiles } from "./CategoryTiles"
 import { CarouselControls } from "./ScrollControls"
 import type { Banner, CategoryTile } from "./types"
 
@@ -15,19 +16,25 @@ const SIZE = { width: 1500, height: 500, phoneWidth: 800, phoneHeight: 400 }
 type Props = {
   /** Banners of placement "slide", in the server's order. Banners without a picture are left out. */
   banners: Banner[]
-  /** Top categories for the list beside the carousel (wide screens only); none = no list. */
+  /** Top categories: the list beside the carousel (wide screens only) and the tiles under it; none = neither. */
   categories?: CategoryTile[]
   /** The brand panel's headline level: "h1" when the page has no other title. */
   titleAs?: "h1" | "h2"
 }
 
-/** The first screen: the owner's slides, or the brand panel when there are none, so it is never empty. */
+/**
+ * The first screen, laid out like the big grocery sites: the category list on the left, then the owner's slides (or the brand
+ * panel when there are none, so it is never empty) with a row of category tiles right under them.
+ */
 export function Hero({ banners, categories = [], titleAs = "h2" }: Props) {
   const slides = banners.filter((b) => b.image)
   return (
     <div className="hero">
       {categories.length > 0 ? <Aisles categories={categories.slice(0, AISLES)} /> : null}
-      {slides.length > 0 ? <Carousel slides={slides} /> : <BrandPanel titleAs={titleAs} />}
+      <div className="hero-main">
+        {slides.length > 0 ? <Carousel slides={slides} /> : <BrandPanel titleAs={titleAs} />}
+        <CategoryTiles categories={categories} inline />
+      </div>
     </div>
   )
 }

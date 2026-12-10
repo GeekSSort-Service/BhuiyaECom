@@ -22,9 +22,6 @@ export async function SiteHeader() {
   const categories = await categoriesOrNone()
   return (
     <header className="site-header">
-      <a className="skip-link" href="#content">
-        {t("nav.skip")}
-      </a>
       <div className="site-header-bar">
         <a className="brand" href="/">
           <BrandMark />

@@ -2,7 +2,7 @@ import preview from "../../../.storybook/preview"
 import { expect } from "storybook/test"
 import { AppBadges } from "./FooterBadges"
 
-// Outlined night-text badges for the espresso footer: the store's name in words, no store logo.
+// Outlined night-text badges for the charcoal footer: the store's name in words, no store logo.
 const meta = preview.meta({
   title: "Shell/AppBadges",
   component: AppBadges,

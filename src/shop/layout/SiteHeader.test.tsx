@@ -20,17 +20,15 @@ describe("SiteHeader", () => {
     api.answer = async () => [{ id: "a", name: "Food", handle: "food", children: [] }]
   })
 
-  it("starts with a skip link that goes to the page title, before the repeated parts", async () => {
+  it("leaves the skip link to the page layout, which puts it before the top bar as well", async () => {
     render(inBag(await SiteHeader()))
-    const links = screen.getAllByRole("link")
-    expect(links[0]).toHaveAccessibleName(/skip to content/i)
-    expect(links[0]).toHaveAttribute("href", "#content")
+    expect(screen.queryByRole("link", { name: /skip to content/i })).not.toBeInTheDocument()
   })
 
   it("has the shop name as a link home, the search, and the categories", async () => {
     render(inBag(await SiteHeader()))
     expect(screen.getByRole("banner")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "BhuiyaECom" })).toHaveAttribute("href", "/")
+    expect(screen.getByRole("link", { name: "Bhuiya" })).toHaveAttribute("href", "/")
     expect(screen.getByRole("search")).toBeInTheDocument()
     expect(screen.getByRole("navigation", { name: "Categories" })).toBeInTheDocument()
   })
