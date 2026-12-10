@@ -313,7 +313,8 @@ pub enum SalesSearch {
     Name(String),
 }
 
-/// Seven digits or more (Bangla ones, spaces and `+88` too) are a mobile number; a shorter number, `KC-…` or `#…`
+/// Seven digits or more (Bangla ones, spaces, dashes and a `+` too) are all or part of a mobile number, searched as digits (the stored
+/// number is `+675…`, so any run of its digits matches); a shorter number, `KC-…` or `#…`
 /// is a receipt; anything else is a name. `None` when nothing was typed.
 pub fn sales_search(typed: &str) -> Option<SalesSearch> {
     let text: String = typed.trim().chars().map(ascii_digit).collect();
@@ -325,11 +326,7 @@ pub fn sales_search(typed: &str) -> Option<SalesSearch> {
         .filter(|c| !matches!(c, ' ' | '-' | '+'))
         .collect();
     if digits.len() >= 7 && digits.chars().all(|c| c.is_ascii_digit()) {
-        let local = digits
-            .strip_prefix("88")
-            .filter(|rest| rest.starts_with('0'))
-            .unwrap_or(&digits);
-        return Some(SalesSearch::Phone(local.to_owned()));
+        return Some(SalesSearch::Phone(digits));
     }
     if let Some(number) = receipt_number(&text) {
         return Some(SalesSearch::Receipt(number));

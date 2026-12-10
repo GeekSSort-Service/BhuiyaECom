@@ -7,6 +7,7 @@ import { ReceiptHost } from "./screens/Receipt"
 import { BlogPost } from "./screens/BlogPost"
 import { Banners } from "./screens/Banners"
 import { Categories } from "./screens/Categories"
+import { Collections } from "./screens/Collections"
 import { Couriers } from "./screens/Couriers"
 import { Customers } from "./screens/Customers"
 import { Dashboard } from "./screens/Dashboard"
@@ -122,6 +123,8 @@ export function App() {
         return id ? <ProductForm key={id} id={id === "new" ? null : id} /> : <Products />
       case "categories":
         return id === "size-guides" ? <SizeGuides /> : <Categories />
+      case "collections":
+        return <Collections />
       case "import":
         return <Import />
       case "bundles":

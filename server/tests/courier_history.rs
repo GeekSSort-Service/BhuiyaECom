@@ -85,7 +85,7 @@ fn path(order: Uuid) -> String {
 }
 
 fn history() -> Value {
-    json!({ "status": 200, "phone": "01712345678", "delivery_ratio": 64, "cancellation_ratio": 35,
+    json!({ "status": 200, "phone": "+67571234567", "delivery_ratio": 64, "cancellation_ratio": 35,
             "volume_band": "medium", "total_reports": 2, "fraud_categories": { "refused": 2 },
             "score": null, "level": null, "reasons": [], "scoring_disabled": true })
 }
@@ -102,7 +102,7 @@ async fn the_owner_sees_how_the_number_did_with_steadfast(db: PgPool) {
     );
     assert_eq!(
         *stand.asked.lock().unwrap(),
-        [("01712345678".to_owned(), "sf-key".to_owned())]
+        [("+67571234567".to_owned(), "sf-key".to_owned())]
     );
 }
 

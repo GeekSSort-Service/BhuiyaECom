@@ -34,6 +34,8 @@ pnpm server:test     # cargo test against a throwaway PostgreSQL (:5478); extra 
 pnpm backup / pnpm restore <time>   # database + pictures into backups/ (git-ignored)
 pnpm app:up          # whole stack incl. the Next.js app in a container (set APP_UPSTREAM=app:3000 in .env first)
                      # pnpm test            # unit tests only (fast)   pnpm test:watch    # same, re-runs on change
+pnpm storybook       # the component workshop on :6006 (every component and state; Storybook 11, telemetry off)
+pnpm test:stories    # every story as a real-browser test, axe-clean (needs Chromium; no stack needed)
 pnpm test:db         # JS tests on a fresh shop_test database (needs pnpm infra:up)
 pnpm test:api        # HTTP tests of the whole API, no browser (e2e/api/; needs pnpm infra:up and the owner login in .env.dev-owner)
 pnpm test:e2e        # Playwright through nginx, desktop + phone (needs pnpm infra:up and pnpm dev)
@@ -78,4 +80,5 @@ The single source is `RULES.md` (code, database, frontend, testing, ops, privacy
 
 ## Working preferences (from the owner)
 - Use the strongest model (Opus, high effort) for **planning**; this plan came from that.
+- **Components live in Storybook**: a storefront component is not done until it has a `*.stories.tsx` next to it with a story per state (CSF 4, `src/shop/ui/Button.stories.tsx` is the pattern) and `pnpm test:stories` passes (a11y violations fail a story). The old `/design/components` gallery is gone.
 - **TDD**: failing test first, then code, then refactor (RULES.md section 6). Verify by running: say what you ran and saw; say what you did not run.

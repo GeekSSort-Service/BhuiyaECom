@@ -1,0 +1,94 @@
+/* Tablet and up: the rules that change layout above 48rem, for every component above */
+@layer components {
+  /* ---- tablet and up ---- */
+  @media (min-width: 48rem) {
+    :root {
+      --gutter: 1.5rem;
+    }
+    .site-header {
+      inset-block-start: 0;
+    }
+    .site-header-bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand search actions";
+      column-gap: 2rem;
+      padding-block: 0.75rem;
+    }
+    .brand {
+      font-size: 1.5rem;
+      gap: 0.625rem;
+    }
+    .brand-mark {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+    .search-form {
+      justify-self: center;
+      inline-size: 100%;
+      max-inline-size: 46rem;
+      block-size: 3.25rem;
+      padding: 0.25rem;
+    }
+    .search-input {
+      padding-inline-start: 1.375rem;
+    }
+    .search-submit {
+      inline-size: 4rem;
+    }
+    .category-bar {
+      padding-inline: var(--bleed);
+      gap: 0.75rem;
+    }
+    .category-button {
+      padding-inline: 1rem 0.875rem;
+      font-size: 0.9375rem;
+    }
+    .category-chevron {
+      display: block;
+    }
+    .offer-nav {
+      padding-inline-start: 0.25rem;
+      border-inline-start: 1px solid var(--color-line);
+    }
+    .offer-chips {
+      scrollbar-width: thin; /* a mouse has no swipe: a thin bar shows the row scrolls */
+    }
+    .site-main {
+      padding-block-start: 2rem;
+    }
+    .product-grid {
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      padding: 0.625rem 0.625rem 0.875rem;
+    }
+  }
+
+  /* ---- desktop: the tabbed category menu (CategoryMegaMenu) takes over from the phone's button and sheet ---- */
+  @media (min-width: 64rem) {
+    .category-nav > .category-button {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-panel,
+    .card {
+      translate: none;
+    }
+    .hero-dots button,
+    .hero-dots button::before {
+      transition: none;
+    }
+    .pagination-link,
+    .btn {
+      scale: none;
+    }
+    @starting-style {
+      .category-panel:is(:popover-open, .\:popover-open) {
+        translate: none;
+      }
+    }
+  }
+}

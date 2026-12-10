@@ -644,7 +644,7 @@ pub(super) fn optional_phone(typed: Option<&str>) -> Result<Option<Phone>, ApiEr
         None => Ok(None),
         Some(text) => Phone::parse(text)
             .map(Some)
-            .map_err(|_| ApiError::invalid("That mobile number is not valid (01XXXXXXXXX)")),
+            .map_err(|_| ApiError::invalid("That mobile number is not valid (like 7000 0000)")),
     }
 }
 
@@ -1187,7 +1187,7 @@ pub async fn customer(
 ) -> Result<impl IntoResponse, ApiError> {
     let params = Params::new(query);
     let phone = Phone::parse(params.one("phone").unwrap_or_default())
-        .map_err(|_| ApiError::invalid("Enter a valid mobile number (01XXXXXXXXX)"))?;
+        .map_err(|_| ApiError::invalid("Enter a valid mobile number (like 7000 0000)"))?;
     let (sales, orders, name) = db::counter::customer(&db, phone.as_str()).await?;
     let rules = db::loyalty::rules(&db).await?;
     let mut owed = Money::ZERO;

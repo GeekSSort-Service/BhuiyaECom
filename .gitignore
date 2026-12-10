@@ -22,3 +22,6 @@ playwright-report/
 # Rust build output (several GB)
 target/
 server/target/
+
+*storybook.log
+storybook-static

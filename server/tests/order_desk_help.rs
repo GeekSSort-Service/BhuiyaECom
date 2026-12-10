@@ -87,7 +87,7 @@ async fn search_finds_a_product_a_district_or_an_address_and_the_area_chip_narro
         ("q=sylhet", vec![sylhet.number]),
         ("q=zindabazar", vec![sylhet.number]),
         ("q=lane+9", vec![sylhet.number]),
-        ("q=dhaka+city", vec![dhaka.number]),
+        ("q=national+capital", vec![dhaka.number]),
         ("q=sample+buyer", vec![sylhet.number, dhaka.number]),
         ("area=inside", vec![dhaka.number]),
         ("area=outside", vec![sylhet.number]),
@@ -180,7 +180,7 @@ async fn the_risk_hint_counts_what_this_number_did_with_its_earlier_orders(db: P
     let other = place(&app, &sold.variant).await;
     sql(
         &app,
-        "UPDATE orders SET phone = '01812345678' WHERE number = $1",
+        "UPDATE orders SET phone = '+67572234567' WHERE number = $1",
         other.number,
     )
     .await;
@@ -220,7 +220,7 @@ async fn the_risk_hint_counts_what_this_number_did_with_its_earlier_orders(db: P
 
     // the list says the same, one figure per row
     let list = app
-        .get("/admin/orders?q=01712345678", Some(&sold.admin))
+        .get("/admin/orders?q=+67571234567", Some(&sold.admin))
         .await;
     let risks: Vec<(i64, Value)> = list.body["orders"]
         .as_array()

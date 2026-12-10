@@ -80,7 +80,7 @@ async fn written(app: &App, messaging: &Messaging) -> Vec<(String, String)> {
 async fn a_shopper_leaves_a_number_once(db: PgPool) {
     let (app, sold, _) = sold_out(db).await;
 
-    for phone in ["01712345678", "+88 01712-345678"] {
+    for phone in ["+67571234567", "+675 7123-4567"] {
         let asked = ask(&app, &sold.variant, phone).await;
         assert_eq!(asked.status, 200, "{}", asked.body);
         assert_eq!(asked.body, json!({ "ok": true }));
@@ -94,17 +94,17 @@ async fn only_a_sold_out_item_and_a_real_number_are_taken(db: PgPool) {
 
     assert_eq!(ask(&app, &sold.variant, "12345").await.status, 400);
     let unknown = format!("variant_{}", Uuid::now_v7().simple());
-    assert_eq!(ask(&app, &unknown, "01712345678").await.status, 404);
+    assert_eq!(ask(&app, &unknown, "+67571234567").await.status, 404);
     stock(&app, 3).await;
-    assert_eq!(ask(&app, &sold.variant, "01712345678").await.status, 400);
+    assert_eq!(ask(&app, &sold.variant, "+67571234567").await.status, 400);
     assert_eq!(waits(&app).await, (0, 0));
 }
 
 #[sqlx::test]
 async fn when_stock_returns_each_number_is_told_once(db: PgPool) {
     let (app, sold, _) = sold_out(db).await;
-    ask(&app, &sold.variant, "01712345678").await;
-    ask(&app, &sold.variant, "01812345678").await;
+    ask(&app, &sold.variant, "+67571234567").await;
+    ask(&app, &sold.variant, "+67572234567").await;
     let sms = with_sms();
 
     assert_eq!(
@@ -123,7 +123,7 @@ async fn when_stock_returns_each_number_is_told_once(db: PgPool) {
 
     let messages = written(&app, &sms).await;
     assert_eq!(messages.len(), 2, "{messages:?}");
-    assert_eq!(messages[0].0, "01712345678");
+    assert_eq!(messages[0].0, "+67571234567");
     assert!(messages[0].1.contains("Sample soap"), "{}", messages[0].1);
     assert_eq!(waits(&app).await, (0, 2));
 }
@@ -131,7 +131,7 @@ async fn when_stock_returns_each_number_is_told_once(db: PgPool) {
 #[sqlx::test]
 async fn without_sms_the_numbers_stay_for_the_shop_to_ring(db: PgPool) {
     let (app, sold, _) = sold_out(db).await;
-    ask(&app, &sold.variant, "01712345678").await;
+    ask(&app, &sold.variant, "+67571234567").await;
     stock(&app, 2).await;
 
     assert_eq!(
@@ -151,7 +151,7 @@ async fn without_sms_the_numbers_stay_for_the_shop_to_ring(db: PgPool) {
 #[sqlx::test]
 async fn the_owner_adds_someone_who_asked_on_messenger_and_removes_them(db: PgPool) {
     let (app, sold, variant) = sold_out(db).await;
-    let body = || json!({ "variant_id": variant, "phone": "01712345678" });
+    let body = || json!({ "variant_id": variant, "phone": "+67571234567" });
 
     for _ in 0..2 {
         let added = app
@@ -180,7 +180,7 @@ async fn the_owner_adds_someone_who_asked_on_messenger_and_removes_them(db: PgPo
 #[sqlx::test]
 async fn the_list_is_the_owners_only(db: PgPool) {
     let (app, _, variant) = sold_out(db).await;
-    let body: Value = json!({ "variant_id": variant, "phone": "01712345678" });
+    let body: Value = json!({ "variant_id": variant, "phone": "+67571234567" });
 
     assert_eq!(app.get("/admin/stock-waits", None).await.status, 401);
     let cashier = app.signed_in("till@example.test", "cashier").await;

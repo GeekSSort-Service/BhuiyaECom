@@ -96,9 +96,9 @@ async fn the_desk_lists_orders_with_everything_needed_to_ring_the_buyer(db: PgPo
     assert_eq!(order["id"], first.id.as_str());
     assert_eq!(order["status"], "pending");
     assert_eq!(order["first_name"], "Sample");
-    assert_eq!(order["phone"], "01712345678");
+    assert_eq!(order["phone"], "+67571234567");
     assert_eq!(order["address"], "House 1, Road 2");
-    assert_eq!(order["district"], "Dhaka City");
+    assert_eq!(order["district"], "National Capital District");
     assert_eq!(order["note"], "Call first");
     assert_eq!(order["total_paisa"], 26_000);
     assert_eq!(order["delivery_paisa"], 6_000);
@@ -119,11 +119,11 @@ async fn the_desk_lists_orders_with_everything_needed_to_ring_the_buyer(db: PgPo
         (format!("q={}", first.number), vec![first.number]),
         (format!("q=%23{}", first.number), vec![first.number]),
         (
-            "q=01712345678".to_owned(),
+            "q=+67571234567".to_owned(),
             vec![second.number, first.number],
         ),
         (
-            "q=%2B88+01712-345678".to_owned(),
+            "q=%2B675+7123-4567".to_owned(),
             vec![second.number, first.number],
         ),
         (

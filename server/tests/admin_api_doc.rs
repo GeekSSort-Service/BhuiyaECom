@@ -19,7 +19,7 @@ fn described() -> Value {
 }
 
 /// Every admin address the program has.
-const ADDRESSES: [(&str, &str); 172] = [
+const ADDRESSES: [(&str, &str); 176] = [
     ("post", "/admin/login"),
     ("post", "/admin/logout"),
     ("get", "/admin/me"),
@@ -147,6 +147,10 @@ const ADDRESSES: [(&str, &str); 172] = [
     ("get", "/admin/bundles/{id}"),
     ("post", "/admin/bundles/{id}"),
     ("delete", "/admin/bundles/{id}"),
+    ("get", "/admin/collections"),
+    ("post", "/admin/collections"),
+    ("post", "/admin/collections/{id}"),
+    ("delete", "/admin/collections/{id}"),
     ("get", "/admin/loyalty"),
     ("post", "/admin/loyalty"),
     ("post", "/admin/loyalty/adjust"),

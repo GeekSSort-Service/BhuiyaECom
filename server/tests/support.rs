@@ -73,7 +73,7 @@ async fn a_message_gets_a_number_and_waits_for_a_reply(db: PgPool) {
     let sent = send_from(
         &app,
         "198.51.100.1",
-        message("+88 01712-345678", "  Where is my parcel? It is late.  "),
+        message("+675 7123-4567", "  Where is my parcel? It is late.  "),
     )
     .await;
 
@@ -95,7 +95,7 @@ async fn a_message_gets_a_number_and_waits_for_a_reply(db: PgPool) {
     );
     let row = &open["tickets"][0];
     assert_eq!(row["number"], number);
-    assert_eq!(row["phone"], "01712345678");
+    assert_eq!(row["phone"], "+67571234567");
     assert_eq!(row["email"], Value::Null);
     assert_eq!(row["order_number"], "1042");
     assert_eq!(row["topic"], "delivery");
@@ -128,7 +128,7 @@ async fn a_message_gets_a_number_and_waits_for_a_reply(db: PgPool) {
 #[sqlx::test]
 async fn a_robot_that_fills_the_hidden_box_is_answered_but_nothing_is_kept(db: PgPool) {
     let app = app(db).await;
-    let mut body = message("01712345678", "Buy cheap things at my site now");
+    let mut body = message("+67571234567", "Buy cheap things at my site now");
     body["website"] = json!("http://spam.test");
 
     let sent = send_from(&app, "198.51.100.1", body).await;
@@ -145,7 +145,7 @@ async fn a_robot_that_fills_the_hidden_box_is_answered_but_nothing_is_kept(db: P
 #[sqlx::test]
 async fn the_customer_is_told_what_is_wrong(db: PgPool) {
     let app = app(db).await;
-    let good = || message("01712345678", "Where is my parcel? It is late.");
+    let good = || message("+67571234567", "Where is my parcel? It is late.");
     let with = |name: &str, value: Value| {
         let mut body = good();
         body[name] = value;
@@ -155,7 +155,7 @@ async fn the_customer_is_told_what_is_wrong(db: PgPool) {
     for (body, text) in [
         (
             with("phone", json!("12345")),
-            "Please enter a valid Bangladeshi mobile number",
+            "Please enter a valid Papua New Guinea mobile number",
         ),
         (
             with("message", json!(" Hello ")),
@@ -195,7 +195,7 @@ async fn the_same_message_sent_twice_is_one_ticket(db: PgPool) {
     let first = ticket(
         &app,
         "198.51.100.1",
-        message("01712345678", "Where is my parcel? It is late."),
+        message("+67571234567", "Where is my parcel? It is late."),
     )
     .await;
 
@@ -206,7 +206,7 @@ async fn the_same_message_sent_twice_is_one_ticket(db: PgPool) {
                 ticket(
                     &app,
                     &format!("198.51.100.{}", 10 + n),
-                    message("01712345678", "Where is my parcel? It is late."),
+                    message("+67571234567", "Where is my parcel? It is late."),
                 )
                 .await
             })
@@ -226,14 +226,14 @@ async fn a_phone_gets_at_most_two_receipts_a_day(db: PgPool) {
         ticket(
             &app,
             &format!("198.51.100.{n}"),
-            message("01712345678", &format!("Question number {n} about soap.")),
+            message("+67571234567", &format!("Question number {n} about soap.")),
         )
         .await;
     }
     ticket(
         &app,
         "198.51.100.9",
-        message("01812345678", "A question about soap."),
+        message("+67572234567", "A question about soap."),
     )
     .await;
 
@@ -264,7 +264,10 @@ async fn one_address_can_send_five_messages_in_half_an_hour(db: PgPool) {
         ticket(
             &app,
             "198.51.100.1",
-            message(&format!("0171234567{n}"), "Where is my parcel? It is late."),
+            message(
+                &format!("+6757123456{n}"),
+                "Where is my parcel? It is late.",
+            ),
         )
         .await;
     }
@@ -272,13 +275,13 @@ async fn one_address_can_send_five_messages_in_half_an_hour(db: PgPool) {
     let sixth = send_from(
         &app,
         "198.51.100.1",
-        message("01712345679", "Where is my parcel? It is late."),
+        message("+67571234569", "Where is my parcel? It is late."),
     )
     .await;
     let elsewhere = send_from(
         &app,
         "198.51.100.2",
-        message("01712345679", "Where is my parcel? It is late."),
+        message("+67571234569", "Where is my parcel? It is late."),
     )
     .await;
 
@@ -293,10 +296,10 @@ async fn the_owner_sees_what_is_overdue_and_can_search(db: PgPool) {
     let late = ticket(
         &app,
         "198.51.100.1",
-        message("01712345678", "Where is my parcel? It is late."),
+        message("+67571234567", "Where is my parcel? It is late."),
     )
     .await;
-    let mut other = message("01812345678", "Is the large soap back in stock?");
+    let mut other = message("+67572234567", "Is the large soap back in stock?");
     other["name"] = json!("Another Buyer");
     other["order_number"] = json!(null);
     ticket(&app, "198.51.100.2", other).await;
@@ -321,7 +324,7 @@ async fn the_owner_sees_what_is_overdue_and_can_search(db: PgPool) {
     let by_number = format!("?status=all&q={late}");
     for (query, found) in [
         ("?status=all&q=large+soap", 1),
-        ("?status=all&q=01812", 1),
+        ("?status=all&q=72234", 1),
         ("?status=all&q=1042", 1),
         ("?status=all&q=another", 1),
         (by_number.as_str(), 1),
@@ -344,7 +347,7 @@ async fn the_owner_resolves_reopens_and_keeps_notes(db: PgPool) {
     let number = ticket(
         &app,
         "198.51.100.1",
-        message("01712345678", "Where is my parcel? It is late."),
+        message("+67571234567", "Where is my parcel? It is late."),
     )
     .await;
     let path = format!("/admin/support-tickets/{}", id_of(&app, &number).await);
@@ -429,7 +432,7 @@ async fn a_reply_is_kept_and_queued_once_however_often_it_is_sent(db: PgPool) {
     let number = ticket(
         &app,
         "198.51.100.1",
-        message("01712345678", "Where is my parcel? It is late."),
+        message("+67571234567", "Where is my parcel? It is late."),
     )
     .await;
     let path = format!(

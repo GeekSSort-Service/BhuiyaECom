@@ -1,34 +1,35 @@
-//! Bangladeshi mobile numbers, stored as `01XXXXXXXXX` (spec/02, R1; the website reads them the same way).
+//! Papua New Guinea mobile numbers, stored as `+675XXXXXXXX` (E.164: a plus, the country code, 8 digits).
+//! A mobile number is 8 digits starting with 7. That comes from general knowledge, not from the regulator's numbering plan
+//! (docs/png-conversion-plan.md, risk 2): change `is_mobile` only, and the storefront's `pngPhoneRules`, nothing else knows it.
 
 #[cfg(test)]
 mod tests;
+
+/// The country code, digits only.
+pub const COUNTRY_CODE: &str = "675";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Phone(String);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
-#[error("not a valid Bangladeshi mobile number")]
+#[error("not a valid Papua New Guinea mobile number")]
 pub struct InvalidPhone;
 
 impl Phone {
     pub fn parse(typed: &str) -> Result<Phone, InvalidPhone> {
-        // Bangla digits become ASCII digits first; everything that is then not a digit is dropped
-        let digits: String = typed
-            .chars()
-            .map(ascii_digit)
-            .filter(char::is_ascii_digit)
-            .collect();
+        // everything that is not a digit is dropped: spaces, dashes, brackets, the plus, and any words around the number
+        let digits: String = typed.chars().filter(char::is_ascii_digit).collect();
 
-        // the country code, written 880 or 88
-        let local = digits.strip_prefix("88").unwrap_or(&digits);
-        let local = if local.len() == 10 && local.starts_with('1') {
-            format!("0{local}")
-        } else {
-            local.to_owned()
-        };
+        // with the country code (675, or 00675 when dialled from abroad) or without it
+        let local = digits
+            .strip_prefix("00")
+            .unwrap_or(&digits)
+            .strip_prefix(COUNTRY_CODE)
+            .filter(|rest| rest.len() == 8)
+            .unwrap_or(digits.as_str());
 
-        if is_mobile(&local) {
-            Ok(Phone(local))
+        if is_mobile(local) {
+            Ok(Phone(format!("+{COUNTRY_CODE}{local}")))
         } else {
             Err(InvalidPhone)
         }
@@ -36,6 +37,11 @@ impl Phone {
 
     pub fn as_str(&self) -> &str {
         &self.0
+    }
+
+    /// The digits a gateway or ad platform wants: the country code and the number, without the plus.
+    pub fn international(&self) -> &str {
+        self.0.trim_start_matches('+')
     }
 }
 
@@ -56,9 +62,7 @@ pub fn ascii_digit(typed: char) -> char {
     }
 }
 
-/// `^01[3-9][0-9]{8}$`, the same as the database check. The text holds ASCII digits only.
+/// `^7[0-9]{7}$`, the same as the storefront's rule. The text holds ASCII digits only.
 fn is_mobile(digits: &str) -> bool {
-    digits.len() == 11
-        && digits.starts_with("01")
-        && matches!(digits.as_bytes().get(2), Some(b'3'..=b'9'))
+    digits.len() == 8 && digits.starts_with('7') && digits.bytes().all(|b| b.is_ascii_digit())
 }

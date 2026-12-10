@@ -106,7 +106,7 @@ async fn a_product_about_to_run_out_is_on_the_remind_now_list(db: PgPool) {
     assert_eq!(now["counts"]["later"], 0);
     assert_eq!(now["counts"]["customers"], 1);
     let line = &now["lines"][0];
-    assert_eq!(line["phone"], "01712345678");
+    assert_eq!(line["phone"], "+67571234567");
     assert_eq!(line["name"], "Sample Buyer");
     assert_eq!(line["title"], "Sample soap");
     assert_eq!(line["days_left"], 3);
@@ -161,7 +161,7 @@ async fn sending_a_reminder_sms_queues_it_once(db: PgPool) {
     let shop = shop(app_with(db, |s| s.messaging = connected()).await, 27, true).await;
     let line = read(&shop, "").await["lines"][0].clone();
     let key = Uuid::now_v7();
-    let body = json!({ "key": key, "phone": "01712345678", "how": "sms",
+    let body = json!({ "key": key, "phone": "+67571234567", "how": "sms",
                        "product_id": line["product_id"], "order_id": line["order_id"] });
     let sent = shop
         .app
@@ -183,7 +183,7 @@ async fn sending_a_reminder_sms_queues_it_once(db: PgPool) {
         .post(
             "/admin/reminders",
             Some(&shop.admin),
-            json!({ "key": Uuid::now_v7(), "phone": "01712345678", "how": "sms",
+            json!({ "key": Uuid::now_v7(), "phone": "+67571234567", "how": "sms",
                     "product_id": line["product_id"], "order_id": line["order_id"] }),
         )
         .await;
@@ -237,7 +237,7 @@ async fn two_presses_at_the_same_moment_send_one_sms(db: PgPool) {
         shop.app.post(
             "/admin/reminders",
             Some(&shop.admin),
-            json!({ "key": key, "phone": "01712345678", "how": "sms",
+            json!({ "key": key, "phone": "+67571234567", "how": "sms",
                     "product_id": line["product_id"], "order_id": line["order_id"] }),
         )
     };
@@ -260,7 +260,7 @@ async fn an_sms_is_refused_when_not_connected_or_not_agreed(db: PgPool) {
     let shop = shop(app(db).await, 27, false).await;
     let line = read(&shop, "").await["lines"][0].clone();
     let ask = |how: &str| {
-        json!({ "key": Uuid::now_v7(), "phone": "+88 01712-345678", "how": how,
+        json!({ "key": Uuid::now_v7(), "phone": "+675 7123-4567", "how": how,
                 "product_id": line["product_id"], "order_id": line["order_id"] })
     };
     let refused = shop
@@ -285,7 +285,7 @@ async fn an_sms_is_refused_when_not_connected_or_not_agreed(db: PgPool) {
 
     let other = app_with(shop.app.db.clone(), |s| s.messaging = connected()).await;
     let fresh = other.signed_in("second@example.test", "owner").await;
-    sqlx::query("INSERT INTO crm_contacts (id, phone, how, staff_id) SELECT $1, '01712345678', 'resume', NULL")
+    sqlx::query("INSERT INTO crm_contacts (id, phone, how, staff_id) SELECT $1, '+67571234567', 'resume', NULL")
         .bind(Uuid::now_v7())
         .execute(&other.db)
         .await
@@ -305,7 +305,7 @@ async fn an_sms_is_refused_when_not_connected_or_not_agreed(db: PgPool) {
         .post(
             "/admin/reminders",
             Some(&fresh),
-            json!({ "key": Uuid::now_v7(), "phone": "01712345678", "how": "sms",
+            json!({ "key": Uuid::now_v7(), "phone": "+67571234567", "how": "sms",
                     "product_id": line["product_id"], "order_id": line["order_id"] }),
         )
         .await;
@@ -319,7 +319,7 @@ async fn an_sms_is_refused_when_not_connected_or_not_agreed(db: PgPool) {
         .post(
             "/admin/reminders",
             Some(&fresh),
-            json!({ "key": Uuid::now_v7(), "phone": "01712345678", "how": "call",
+            json!({ "key": Uuid::now_v7(), "phone": "+67571234567", "how": "call",
                     "product_id": Uuid::now_v7(), "order_id": line["order_id"] }),
         )
         .await;
@@ -331,7 +331,7 @@ async fn notes_follow_ups_and_stopping(db: PgPool) {
     let shop = shop(app(db).await, 27, true).await;
     let say = |body: Value| shop.app.post("/admin/reminders", Some(&shop.admin), body);
     let empty =
-        say(json!({ "key": Uuid::now_v7(), "phone": "01712345678", "how": "note", "note": "  " }))
+        say(json!({ "key": Uuid::now_v7(), "phone": "+67571234567", "how": "note", "note": "  " }))
             .await;
     assert_eq!(empty.status, 400);
     assert_eq!(empty.message(), "Write the note first");
@@ -339,10 +339,10 @@ async fn notes_follow_ups_and_stopping(db: PgPool) {
         say(json!({ "key": Uuid::now_v7(), "phone": "12345", "how": "note", "note": "x" })).await;
     assert_eq!(
         bad.message(),
-        "That mobile number is not valid (01XXXXXXXXX)"
+        "That mobile number is not valid (like 7000 0000)"
     );
     assert_eq!(
-        say(json!({ "key": Uuid::now_v7(), "phone": "01712345678", "how": "note", "note": "Prefers evenings" }))
+        say(json!({ "key": Uuid::now_v7(), "phone": "+67571234567", "how": "note", "note": "Prefers evenings" }))
             .await
             .status,
         200
@@ -351,7 +351,7 @@ async fn notes_follow_ups_and_stopping(db: PgPool) {
         .fetch_one(&shop.app.db)
         .await
         .unwrap();
-    let follow = say(json!({ "key": Uuid::now_v7(), "phone": "01712345678", "how": "followup", "due_on": today })).await;
+    let follow = say(json!({ "key": Uuid::now_v7(), "phone": "+67571234567", "how": "followup", "due_on": today })).await;
     assert_eq!(follow.status, 200, "{}", follow.body);
     assert_eq!(follow.body["said"], format!("Follow-up set for {today}"));
     let customers = read(&shop, "?tab=customers").await;
@@ -363,7 +363,7 @@ async fn notes_follow_ups_and_stopping(db: PgPool) {
     assert_eq!(read(&shop, "?tab=customers&where=repeat").await["count"], 0);
 
     assert_eq!(
-        say(json!({ "key": Uuid::now_v7(), "phone": "01712345678", "how": "stop" }))
+        say(json!({ "key": Uuid::now_v7(), "phone": "+67571234567", "how": "stop" }))
             .await
             .status,
         200
@@ -378,7 +378,7 @@ async fn notes_follow_ups_and_stopping(db: PgPool) {
     let card = shop
         .app
         .get(
-            "/admin/reminders/customer?phone=01712345678",
+            "/admin/reminders/customer?phone=+67571234567",
             Some(&shop.admin),
         )
         .await;
@@ -396,7 +396,7 @@ async fn notes_follow_ups_and_stopping(db: PgPool) {
     let nobody = shop
         .app
         .get(
-            "/admin/reminders/customer?phone=01812345678",
+            "/admin/reminders/customer?phone=+67572234567",
             Some(&shop.admin),
         )
         .await;
@@ -571,8 +571,8 @@ async fn counter_sale(db: &PgPool, phone: &str, name: Option<&str>) {
 async fn customers_can_be_shown_by_where_they_bought(db: PgPool) {
     let shop = shop(app(db).await, 10, true).await;
     // the website buyer also bought at the counter, and a second customer only at the counter
-    counter_sale(&shop.app.db, "01712345678", None).await;
-    counter_sale(&shop.app.db, "01898765432", Some("Counter Customer")).await;
+    counter_sale(&shop.app.db, "+67571234567", None).await;
+    counter_sale(&shop.app.db, "+67579876543", Some("Counter Customer")).await;
     // a sale without a phone is nobody to remind
     sqlx::query(
         "INSERT INTO counter_sales (id, idempotency_key, staff_id, items_paisa, discount_paisa, tax_paisa,
@@ -590,7 +590,7 @@ async fn customers_can_be_shown_by_where_they_bought(db: PgPool) {
         .as_array()
         .unwrap()
         .iter()
-        .find(|c| c["phone"] == "01712345678")
+        .find(|c| c["phone"] == "+67571234567")
         .unwrap();
     assert_eq!(both["orders"], 2);
     assert_eq!(both["web_orders"], 1);
@@ -602,7 +602,7 @@ async fn customers_can_be_shown_by_where_they_bought(db: PgPool) {
 
     let website = read(&shop, "?tab=customers&bought=website").await;
     assert_eq!(website["count"], 1);
-    assert_eq!(website["customers"][0]["phone"], "01712345678");
+    assert_eq!(website["customers"][0]["phone"], "+67571234567");
 
     let counter = read(&shop, "?tab=customers&bought=counter").await;
     assert_eq!(counter["count"], 2);

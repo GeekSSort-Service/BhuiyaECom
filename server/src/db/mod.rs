@@ -6,6 +6,7 @@ pub mod blog;
 pub mod bundles;
 pub mod cart;
 pub mod catalogue;
+pub mod collections;
 pub mod content;
 pub mod counter;
 pub mod crm;
