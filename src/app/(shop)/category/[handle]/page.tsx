@@ -6,13 +6,17 @@ import { shopperAddress } from "@/shop/api/address"
 import { findCategory } from "@/shop/catalogue/categories"
 import { listProducts } from "@/shop/catalogue/products"
 import { ProductGrid } from "@/shop/catalogue/ProductGrid"
+import { FilterChips } from "@/shop/catalogue/FilterChips"
+import { listHref, stateFrom, type ListState } from "@/shop/catalogue/listing"
+import { orderParam } from "@/shop/catalogue/sort"
+import { SortChips } from "@/shop/catalogue/SortChips"
 import { t } from "@/shop/i18n/t"
 import { Pagination, pageFrom } from "@/shop/layout/Pagination"
 import { PageTitle } from "@/shop/layout/PageTitle"
 
 const PAGE_SIZE = 24
 
-type Props = { params: Promise<{ handle: string }>; searchParams: Promise<{ page?: string | string[] }> }
+type Props = { params: Promise<{ handle: string }>; searchParams: Promise<{ page?: string | string[]; sort?: string | string[]; stock?: string | string[]; sale?: string | string[] }> }
 
 const handleOf = (raw: string): string | null => {
   try {
@@ -35,9 +39,17 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const handle = handleOf((await params).handle)
   const category = handle ? await load(handle) : null
   if (!handle || !category) notFound()
-  const page = pageFrom((await searchParams).page)
-  const { products, total } = await listProducts({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, categoryId: category.id }, { clientIp: await shopperAddress() })
+  const query = await searchParams
+  const state = stateFrom(query, pageFrom(query.page))
+  const { products, total } = await listProducts(
+    { limit: PAGE_SIZE, offset: (state.page - 1) * PAGE_SIZE, categoryId: category.id, order: orderParam(state.sort), inStock: state.inStock, onSale: state.onSale },
+    { clientIp: await shopperAddress() },
+  )
   const base = `/category/${encodeURIComponent(handle)}`
+  // one address per order, filters and page; whatever is the default leaves its part out. A change of order or filter starts at page 1.
+  const hrefFor = (next: Partial<ListState>) => listHref(base, { ...state, page: 1, ...next })
+  // the filters stay on screen when they leave nothing, so the shopper can switch them off
+  const controls = total > 0 || state.inStock || state.onSale
   return (
     <>
       <PageTitle>{category.name}</PageTitle>
@@ -52,8 +64,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           </ul>
         </nav>
       ) : null}
+      {controls ? <FilterChips value={{ inStock: state.inStock, onSale: state.onSale }} hrefFor={(next) => hrefFor(next)} /> : null}
+      {controls ? <SortChips current={state.sort} hrefFor={(sort) => hrefFor({ sort })} /> : null}
       <ProductGrid products={products} label={category.name} emptyText={t("category.empty")} />
-      <Pagination page={page} pages={Math.ceil(total / PAGE_SIZE)} hrefFor={(n) => (n === 1 ? base : `${base}?page=${n}`)} />
+      <Pagination page={state.page} pages={Math.ceil(total / PAGE_SIZE)} hrefFor={(n) => hrefFor({ page: n })} />
     </>
   )
 }

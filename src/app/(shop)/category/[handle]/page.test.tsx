@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }))
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ "x-forwarded-for": "203.0.113.9" })) }))
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND") } }))
-type Query = { limit: number; offset: number; categoryId?: string }
+type Query = { limit: number; offset: number; categoryId?: string; order?: string; inStock?: boolean; onSale?: boolean }
 const api = vi.hoisted(() => ({
   calls: [] as unknown[][],
   category: (async () => null) as () => Promise<unknown>,
@@ -18,7 +18,7 @@ import CategoryPage from "./page"
 
 const card = (n: number) => ({ id: `prod_${n}`, handle: `p-${n}`, title: `Product ${n}`, imageUrl: null, priceMinor: 1000, wasMinor: null, currencyCode: "usd", fromPrice: false, soldOut: false, variantId: `v${n}` })
 const rice = { id: "pcat_rice", name: "Rice & Flour", handle: "rice", children: [{ id: "pcat_r2", name: "Basmati", handle: "basmati" }] }
-const open = (handle = "rice", page?: string) => CategoryPage({ params: Promise.resolve({ handle }), searchParams: Promise.resolve(page ? { page } : {}) })
+const open = (handle = "rice", page?: string, sort?: string, more: { stock?: string; sale?: string } = {}) => CategoryPage({ params: Promise.resolve({ handle }), searchParams: Promise.resolve({ ...(page ? { page } : {}), ...(sort ? { sort } : {}), ...more }) })
 
 describe("category page", () => {
   beforeEach(() => {
@@ -35,7 +35,40 @@ describe("category page", () => {
 
   it("asks for the first 24 products of that category and passes the shopper's address on", async () => {
     await open()
-    expect(api.calls).toEqual([[{ limit: 24, offset: 0, categoryId: "pcat_rice" }, { clientIp: "203.0.113.9" }]])
+    expect(api.calls).toEqual([[{ limit: 24, offset: 0, categoryId: "pcat_rice", inStock: false, onSale: false }, { clientIp: "203.0.113.9" }]])
+  })
+
+  it("lets the shopper sort by price: asks the server for that order, ticks the choice, and keeps it on the page links", async () => {
+    api.products = async () => ({ products: [card(1)], total: 60 })
+    render(await open("rice", "2", "price-low"))
+    expect((api.calls[0][0] as Query).order).toBe("price")
+    expect(screen.getByRole("link", { name: "Price: low to high" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("link", { name: "Newest" })).toHaveAttribute("href", "/category/rice")
+    expect(screen.getByRole("link", { name: "Price: high to low" })).toHaveAttribute("href", "/category/rice?sort=price-high")
+    expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute("href", "/category/rice?sort=price-low&page=3")
+  })
+
+  it("lets the shopper show only what is in stock or on sale: asks the server, marks the filters on, and keeps them on the sort and page links", async () => {
+    api.products = async () => ({ products: [card(1)], total: 60 })
+    render(await open("rice", "2", "price-low", { stock: "1" }))
+    expect(api.calls[0][0]).toMatchObject({ inStock: true, onSale: false })
+    expect(screen.getByRole("link", { name: "In stock" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("link", { name: "In stock" })).toHaveAttribute("href", "/category/rice?sort=price-low")
+    expect(screen.getByRole("link", { name: "On sale" })).toHaveAttribute("href", "/category/rice?sort=price-low&stock=1&sale=1")
+    expect(screen.getByRole("link", { name: "Newest" })).toHaveAttribute("href", "/category/rice?stock=1")
+    expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute("href", "/category/rice?sort=price-low&stock=1&page=3")
+  })
+
+  it("keeps the filters on when they leave nothing, so the shopper can switch them off", async () => {
+    api.products = async () => ({ products: [], total: 0 })
+    render(await open("rice", undefined, undefined, { sale: "1" }))
+    expect(screen.getByRole("link", { name: "On sale" })).toHaveAttribute("href", "/category/rice")
+  })
+
+  it("has no sort choices for a category with nothing in it", async () => {
+    api.products = async () => ({ products: [], total: 0 })
+    render(await open())
+    expect(screen.queryByRole("navigation", { name: "Sort by" })).not.toBeInTheDocument()
   })
 
   it("moves the offset by a page for ?page=3", async () => {

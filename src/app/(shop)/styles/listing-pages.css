@@ -1,5 +1,75 @@
 /* Catalogue pages: sub-categories, search, pagination, empty and error states */
 @layer components {
+  /* -- all categories: a card per category with its sub-categories as links under it -- */
+  .all-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1rem;
+    list-style: none;
+  }
+  .all-categories > li {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+  }
+  .all-categories-name {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .all-categories ul {
+    list-style: none;
+  }
+  .all-categories ul a {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+  .all-categories a:hover {
+    color: var(--color-brand-deep);
+    text-decoration: underline;
+  }
+
+  /* -- "Sort by": a label and the orders as chips; sideways on a phone, like the sub-categories above it -- */
+  .sort-chips {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0 0 1rem;
+  }
+  .sort-chips-label {
+    flex: none;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sort-chips-list {
+    display: flex;
+    gap: 0.25rem;
+    min-inline-size: 0;
+    margin: 0 calc(-1 * var(--gutter)) 0 0;
+    padding: 0 var(--gutter) 0 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .sort-chips-list::-webkit-scrollbar {
+    display: none;
+  }
+  .sort-chips-list li {
+    flex: none;
+  }
+
   /* -- category page: the sub-categories as a row of pills under the title (sideways on a phone, wrapping on a wide screen) -- */
   .subcategories ul {
     display: flex;
