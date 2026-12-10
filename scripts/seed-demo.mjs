@@ -1,20 +1,13 @@
-// Fills a LOCAL shop with demo categories, products, drawn pictures and banners so the home page can be looked at.
+// Fills a LOCAL shop with demo products, drawn pictures and banners so the home page can be looked at.
 // Usage: pnpm seed:demo   (needs pnpm infra:up and the owner login in .env.dev-owner). Safe to run again: it skips what exists.
 // Everything is drawn here (no photos, no real brand pictures): replace it with real photos in the admin screens.
-// Prices are in minor units (toea): 3290 = K32.90. Demo categories carry the description "demo data".
-import { readFileSync, readdirSync, existsSync } from "node:fs"
+// Prices are in minor units (toea): 3290 = K32.90. The products go into the shop's category tree, which seed-categories.mjs
+// puts in first (it makes no demo categories of its own).
+import { readFileSync, readdirSync } from "node:fs"
 import { createRequire } from "node:module"
 import { randomUUID } from "node:crypto"
-
-const BASE = process.env.SEED_API ?? "http://localhost:8088/api"
-if (!/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(BASE)) throw new Error("seed-demo only runs against a local server")
-
-const env = Object.fromEntries(
-  readFileSync(".env.dev-owner", "utf8")
-    .split("\n")
-    .filter((l) => l.includes("="))
-    .map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]),
-)
+import { BASE, polite, signIn } from "./admin-api.mjs"
+import { seedCategories } from "./seed-categories.mjs"
 
 // sharp is not a direct dependency (next brings it): find it in the pnpm store
 const store = "node_modules/.pnpm"
@@ -22,36 +15,8 @@ const sharpDir = readdirSync(store).find((d) => d.startsWith("sharp@"))
 if (!sharpDir) throw new Error("sharp not found in node_modules/.pnpm (run pnpm install)")
 const sharp = createRequire(import.meta.url)(`${process.cwd()}/${store}/${sharpDir}/node_modules/sharp`)
 
-// nginx allows about 10 requests a second: go gently and wait out a 429 instead of going round nginx
-const pause = (ms) => new Promise((r) => setTimeout(r, ms))
-async function polite(url, init) {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    await pause(150)
-    const res = await fetch(url, init)
-    if (res.status !== 429) return res
-    await pause(2000 * (attempt + 1))
-  }
-  throw new Error(`still rate-limited: ${url}`)
-}
-
-const login = await polite(`${BASE}/admin/login`, {
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({ email: env.E2E_OWNER_EMAIL, password: env.E2E_OWNER_PASSWORD }),
-})
-if (!login.ok) throw new Error(`sign-in failed: ${login.status}`)
-const auth = { authorization: `Bearer ${(await login.json()).token}` }
-
-async function api(method, path, body) {
-  const res = await polite(`${BASE}${path}`, {
-    method,
-    headers: { ...auth, "content-type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  const text = await res.text()
-  if (!res.ok) throw new Error(`${method} ${path} -> ${res.status} ${text.slice(0, 300)}`)
-  return text ? JSON.parse(text) : {}
-}
+const { auth, api } = await signIn()
+const categoryByHandle = await seedCategories(api)
 
 // Sample delivery charges for a local shop (the old defaults were Bangladesh's 60 and 120). The owner sets the real ones in Admin > Delivery.
 // Whole kina only, in toea: Port Moresby K10, the rest of PNG K25, no free-delivery threshold (the API tests count the fee on every order).
@@ -85,38 +50,45 @@ function bannerSvg(width, height, words, from, to, size) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#g)"/><circle cx="${Math.round(width * 0.86)}" cy="${Math.round(height * 0.5)}" r="${Math.round(height * 0.42)}" fill="#FFFFFF" fill-opacity=".35"/>${lines}</svg>`
 }
 
-// [name, handle-ish, tone for the pictures]
+// [sub-category handle (seed-categories.mjs), products], tone for the pictures
 const TONES = ["#FFE6A3", "#F8E3A6", "#FFD97A", "#FBEFC8"]
 const CATALOGUE = [
-  ["Rice & grains", [["Rice 5kg", 3290, 3650], ["Rice 10kg", 6190], ["Flour 2kg", 890, 990], ["Oats 500g", 640]]],
-  ["Eggs", [["Eggs, tray of 30", 2100, 2300], ["Eggs, half tray", 1150], ["Free-range eggs, 12", 1380]]],
-  ["Bread & bakery", [["Fresh bread, baked today", 450], ["Dinner rolls, 6", 520], ["Scones, 4", 690]]],
-  ["Drinks", [["Orange juice 1L", 780], ["Tea bags, 100", 920, 1050], ["Instant coffee 200g", 1850], ["Spring water 6 x 1.5L", 1190]]],
-  ["Tinned food", [["Tinned fish 425g", 720, 800], ["Baked beans 400g", 410], ["Corned beef 340g", 980], ["Tinned tomatoes 400g", 380]]],
-  ["Cooking oil", [["Cooking oil 2L", 2490], ["Cooking oil 750ml", 1090, 1190], ["Coconut oil 500ml", 1650]]],
-  ["Fruit & vegetables", [["Bananas 1kg", 350], ["Apples, 6", 890], ["Tomatoes 1kg", 640], ["Sweet potato 1kg", 420]]],
-  ["Meat & fish", [["Chicken pieces 1kg", 1690], ["Lamb flaps 1kg", 1490, 1650], ["Fresh tuna 500g", 1390]]],
-  ["Dairy", [["Milk 1L", 520], ["Cheese 250g", 1190], ["Yoghurt 500g", 590]]],
-  ["Household", [["Laundry powder 1kg", 1290], ["Dish liquid 750ml", 640], ["Toilet paper, 9", 1190, 1290]]],
+  ["rice", [["Rice 5kg", 3290, 3650], ["Rice 10kg", 6190]]],
+  ["flour-baking", [["Flour 2kg", 890, 990]]],
+  ["cereal", [["Oats 500g", 640]]],
+  ["eggs-butter-cheese", [["Eggs, tray of 30", 2100, 2300], ["Eggs, half tray", 1150], ["Free-range eggs, 12", 1380], ["Cheese 250g", 1190], ["Yoghurt 500g", 590]]],
+  ["bread-rolls", [["Fresh bread, baked today", 450], ["Dinner rolls, 6", 520]]],
+  ["scones-buns-cakes", [["Scones, 4", 690]]],
+  ["juice-cordial", [["Orange juice 1L", 780]]],
+  ["tea", [["Tea bags, 100", 920, 1050]]],
+  ["coffee", [["Instant coffee 200g", 1850]]],
+  ["water", [["Spring water 6 x 1.5L", 1190]]],
+  ["tinned-fish", [["Tinned fish 425g", 720, 800]]],
+  ["baked-beans-spaghetti-soups", [["Baked beans 400g", 410], ["Tinned tomatoes 400g", 380]]],
+  ["tinned-meat", [["Corned beef 340g", 980]]],
+  ["cooking-oil", [["Cooking oil 2L", 2490], ["Cooking oil 750ml", 1090, 1190], ["Coconut oil 500ml", 1650]]],
+  ["fruit-vegetables", [["Bananas 1kg", 350], ["Apples, 6", 890], ["Tomatoes 1kg", 640], ["Sweet potato 1kg", 420]]],
+  ["chicken", [["Chicken pieces 1kg", 1690]]],
+  ["lamb-seafood-other-meat", [["Lamb flaps 1kg", 1490, 1650], ["Fresh tuna 500g", 1390]]],
+  ["milk-milo", [["Milk 1L", 520]]],
+  ["laundry-powder-soap", [["Laundry powder 1kg", 1290]]],
+  ["dishwashing", [["Dish liquid 750ml", 640]]],
+  ["toilet-paper-tissues", [["Toilet paper, 9", 1190, 1290]]],
 ]
 
-const have = (await api("GET", "/admin/categories")).categories
 const haveProducts = new Set((await api("GET", "/admin/products?limit=500")).products.map((p) => p.title))
 let tone = 0
 let madeProducts = 0
-for (const [name, items] of CATALOGUE) {
-  let category = have.find((c) => c.name === name)
-  if (!category) {
-    category = (await api("POST", "/admin/categories", { name, description: "demo data" })).category ?? (await api("GET", "/admin/categories")).categories.find((c) => c.name === name)
-  }
-  const id = category.id
+for (const [handle, items] of CATALOGUE) {
+  const category = categoryByHandle.get(handle)
+  if (!category) throw new Error(`no category ${handle}: check TREE in scripts/seed-categories.mjs`)
   for (const [title, price, was] of items) {
     if (haveProducts.has(title)) continue
     const image = await upload(productSvg(title, TONES[tone++ % TONES.length]))
     await api("POST", "/admin/products", {
       title,
       status: "published",
-      category_ids: [id],
+      category_ids: [category.id],
       images: [image],
       variants: [{ title: "one", price_paisa: price, compare_at_paisa: was ?? null, stock: 40 }],
     })
@@ -125,17 +97,15 @@ for (const [name, items] of CATALOGUE) {
 }
 console.log(`products added: ${madeProducts}`)
 
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
-const cats = (await api("GET", "/admin/categories")).categories
-const link = (n) => `/categories/${cats.find((c) => c.name === n)?.handle ?? slug(n)}`
+const link = (handle) => `/category/${handle}`
 
 const BANNERS = [
-  { title: "Weekend savings", placement: "slide", w: 1600, h: 560, words: ["Weekend savings", "on rice and flour"], size: 92, from: "#FFF4D6", to: "#FFD97A", link: link("Rice & grains"), button_label: "Shop now", rank: 1 },
-  { title: "Fresh bread every morning", placement: "slide", w: 1600, h: 560, words: ["Fresh bread,", "every morning"], size: 92, from: "#FFFFFF", to: "#F8E3A6", link: link("Bread & bakery"), button_label: "See the bakery", rank: 2 },
-  { title: "Big weekend savings", placement: "deals", w: 480, h: 880, words: ["Big", "weekend", "savings"], size: 76, from: "#FFD97A", to: "#F4B63B", link: link("Rice & grains"), rank: 1 },
-  { title: "Baked every day", placement: "strip", w: 1600, h: 360, words: ["Baked every day at the Bhuiya bakery"], size: 70, from: "#F8E3A6", to: "#FFD97A", link: link("Bread & bakery"), rank: 1 },
+  { title: "Weekend savings", placement: "slide", w: 1600, h: 560, words: ["Weekend savings", "on rice and flour"], size: 92, from: "#FFF4D6", to: "#FFD97A", link: link("rice"), button_label: "Shop now", rank: 1 },
+  { title: "Fresh bread every morning", placement: "slide", w: 1600, h: 560, words: ["Fresh bread,", "every morning"], size: 92, from: "#FFFFFF", to: "#F8E3A6", link: link("bread-rolls"), button_label: "See the bakery", rank: 2 },
+  { title: "Big weekend savings", placement: "deals", w: 480, h: 880, words: ["Big", "weekend", "savings"], size: 76, from: "#FFD97A", to: "#F4B63B", link: link("rice"), rank: 1 },
+  { title: "Baked every day", placement: "strip", w: 1600, h: 360, words: ["Baked every day at the Bhuiya bakery"], size: 70, from: "#F8E3A6", to: "#FFD97A", link: link("bread-rolls"), rank: 1 },
   { title: "Pay when it arrives", placement: "strip", w: 1600, h: 360, words: ["Order on your phone. Pay when it arrives."], size: 70, from: "#FFF4D6", to: "#FBEFC8", link: "/store", rank: 2 },
-  { title: "Eggs this week", placement: "after_hero", w: 1600, h: 360, words: ["Eggs, trays of 30, on special"], size: 70, from: "#FFFFFF", to: "#FFE6A3", link: link("Eggs"), rank: 1 },
+  { title: "Eggs this week", placement: "after_hero", w: 1600, h: 360, words: ["Eggs, trays of 30, on special"], size: 70, from: "#FFFFFF", to: "#FFE6A3", link: link("eggs-butter-cheese"), rank: 1 },
 ]
 const haveBanners = new Set(((await api("GET", "/admin/banners")).banners ?? []).map((b) => b.title))
 let madeBanners = 0
@@ -145,7 +115,7 @@ for (const b of BANNERS) {
   await api("POST", "/admin/banners", { title: b.title, image, link: b.link, button_label: b.button_label ?? null, placement: b.placement, rank: b.rank, key: randomUUID() })
   madeBanners++
 }
-for (const [title, to] of [["Weekend deals", link("Rice & grains")], ["New in store", "/store"]]) {
+for (const [title, to] of [["Weekend deals", link("rice")], ["New in store", "/store"]]) {
   if (haveBanners.has(title)) continue
   await api("POST", "/admin/banners", { title, link: to, placement: "pill", rank: 1, key: randomUUID() })
   madeBanners++

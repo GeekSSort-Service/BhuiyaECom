@@ -1,5 +1,5 @@
 // Two kinds of JavaScript tests (the Rust server has its own: `pnpm server:check`; browser tests: `pnpm test:e2e`).
-//   unit: `pnpm test`     src/**/*.test.ts(x)   no database, no network: fast, runs inside `pnpm check`
+//   unit: `pnpm test`     src/**/*.test.ts(x), scripts/**/*.test.mjs   no database, no network: fast, runs inside `pnpm check`
 //   db:   `pnpm test:db`  tests/db/**           a real PostgreSQL made by the Rust migrations (database `shop_test`)
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vitest/config"
@@ -23,7 +23,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          include: ["src/**/*.test.{ts,tsx}"],
+          include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
           setupFiles: [here("./tests/setup/dom.ts")],
         },
       },
