@@ -26,7 +26,7 @@
     font-size: 1.25rem;
     font-weight: 800;
   }
-  /* on the dark footer the tile turns tangerine and the bag espresso */
+  /* on the dark footer the tile turns gold and the bag charcoal */
   .footer-name .brand-mark-tile,
   .footer-name .brand-mark-smile {
     fill: var(--color-brand);
@@ -87,6 +87,26 @@
   }
   .footer-base p {
     margin: 0;
+  }
+  /* the owner's legal pages, only those that are published: a wrapping row of 44 px links between the copyright and how to pay */
+  .footer-legal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-legal a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .footer-legal a:hover {
+    color: white;
   }
   .footer-base .footer-pay {
     margin-inline-start: auto; /* the payment chip and staff sign-in sit at the end of the row */

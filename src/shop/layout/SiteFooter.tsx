@@ -1,9 +1,10 @@
 import { t } from "@/shop/i18n/t"
+import type { LegalSlug } from "@/shop/pages/legal"
 import { BrandMark } from "./BrandMark"
 
 // Only links to pages the shop has or will have. Slots the owner must fill before they appear (never invent them):
 //   Help:  the help-line number and hours (tel: link), an e-mail address
-//   About: the shop's address, delivery area, social accounts (44 px round links), an "About us" page
+//   About: the shop's address, social accounts (44 px round links), owner pages (/pages/about...) once the store API serves them
 //   Bottom row: payment method marks other than cash on delivery, once the shop takes them
 const columns = [
   {
@@ -14,10 +15,25 @@ const columns = [
       { label: t("footer.categories"), href: "/category" },
     ],
   },
-  { title: t("footer.help"), links: [{ label: t("footer.track"), href: "/track" }] },
+  {
+    title: t("footer.help"),
+    links: [
+      { label: t("footer.helpCentre"), href: "/help" },
+      { label: t("footer.coverage"), href: "/coverage" },
+      { label: t("footer.track"), href: "/track" },
+    ],
+  },
 ]
 
-export function SiteFooter() {
+// Our own labels for the owner's legal pages (never the post titles); the layout passes only the pages that are published.
+const legalLabel: Record<LegalSlug, string> = {
+  terms: t("footer.legal.terms"),
+  privacy: t("footer.legal.privacy"),
+  returns: t("footer.legal.returns"),
+  "delivery-policy": t("footer.legal.delivery-policy"),
+}
+
+export function SiteFooter({ legalPages = [] }: { legalPages?: readonly LegalSlug[] }) {
   return (
     <footer className="site-footer">
       <div className="footer-inner">
@@ -47,6 +63,17 @@ export function SiteFooter() {
       </div>
       <div className="footer-base">
         <p>{t("footer.copyright", { year: new Date().getFullYear(), name: t("shop.name") })}</p>
+        {legalPages.length > 0 && (
+          <nav className="footer-legal" aria-label={t("footer.legal")}>
+            <ul role="list">
+              {legalPages.map((slug) => (
+                <li key={slug}>
+                  <a href={`/pages/${slug}`}>{legalLabel[slug]}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <p className="footer-pay">
           <span className="sr-only">{t("footer.pay")}: </span>
           <span className="pay-chip">{t("footer.cod")}</span>
