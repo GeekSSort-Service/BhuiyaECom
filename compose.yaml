@@ -55,7 +55,7 @@ services:
   # ---- the web: nginx in front of the app ----
   nginx:
     <<: *defaults
-    image: nginx:1.30.8-alpine
+    image: nginx:1.31.0-alpine
     environment:
       # where the app is: your own computer's `pnpm dev` by default, the `app` container below under --profile app
       APP_UPSTREAM: ${APP_UPSTREAM:-host.docker.internal:3000}
