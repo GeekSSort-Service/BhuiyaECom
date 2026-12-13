@@ -466,7 +466,7 @@ async fn each_real_courier_books_and_its_reports_move_the_order(db: PgPool) {
                 assert_eq!(body["merchant_order_id"], invoice.as_str());
                 assert_eq!(body["collectable_amount"], 160);
                 assert_eq!(body["store_id"], "77");
-                assert_eq!(body["recipient_phone"], "01712345678");
+                assert_eq!(body["recipient_phone"], "+67571234567");
                 assert_eq!(body["special_instruction"], "Gate 2");
                 let headers = seen.lock().unwrap().headers.clone();
                 assert!(headers.contains(&("client-id".to_owned(), "cb-id".to_owned())));

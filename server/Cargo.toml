@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 # Not in CLAUDE.md's list: blog posts are HTML from the editor; this keeps only an allow-list of tags, attributes and
 # link kinds. Parsing HTML by hand is how scripts get through.
-ammonia = "=4.2.5"
+ammonia = "=4.2.6"
 anyhow = "=1.0.105"
 argon2 = "=0.6.0"
 # `multipart`: the website sends review photos as a form with files (spec/01 X6); it adds the `multer` crate.
@@ -21,13 +21,13 @@ getrandom = "=0.4.3"
 reqwest = { version = "=0.13.5", default-features = false, features = ["json", "form", "query", "rustls"] }
 # Not in CLAUDE.md's list, already in Cargo.lock (through sqlx): SHA-256 for the courier webhook secret check and the
 # hashed phone Meta asks for. No new crate.
-sha2 = { version = "=0.11.2", default-features = false }
+sha2 = { version = "=0.11.3", default-features = false }
 serde = { version = "=1.0.229", features = ["derive"] }
 # Not in CLAUDE.md's list: the Excel (.xlsx) downloads. Pure Rust, no C library, widely used, no default features.
 # It takes numbers only as f64, so money goes in as text taka plus a whole-number paisa column (see src/sheet.rs).
-rust_xlsxwriter = { version = "=0.104.0", default-features = false }
+rust_xlsxwriter = { version = "=0.105.0", default-features = false }
 # Not in CLAUDE.md's list: money must go out as a JSON number without a float; `raw_value` writes it as text-made digits.
-serde_json = { version = "=1.0.154", features = ["raw_value"] }
+serde_json = { version = "=1.0.156", features = ["raw_value"] }
 sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "uuid", "chrono"] }
 thiserror = "=2.0.21"
 tower-http = { version = "=0.7.1", features = ["cors"] }

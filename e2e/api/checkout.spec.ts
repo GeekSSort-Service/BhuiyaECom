@@ -77,18 +77,19 @@ test.describe("placing the order", () => {
     let orderId: string | undefined
     try {
       const variant = (await storeVariantId(request, product.handle))!
+      const fee = (await (await request.get("/admin/delivery", { headers: owner })).json()).inside_fee_paisa as number // the shop's own setting, whatever the owner has set
       const cart = await readyCart(request, variant, 2, shop)
       const placed = await request.post(`/store/carts/${cart}/complete`, { headers: shop })
       expect(placed.status(), await placed.text()).toBe(200)
       const { type, order } = await placed.json()
       expect(type).toBe("order")
-      expect(order.total, "items 2 x 100 plus delivery").toBe(200 + SHOP.deliveryPaisa / 100)
+      expect(order.total, "items 2 x 100 plus delivery").toBe(200 + fee / 100)
 
       const found = await (await request.get("/admin/orders?limit=20", { headers: owner })).json()
       const mine = found.orders.find((o: { number: number }) => o.number === order.display_id)
       expect(mine, "the order is on the admin's order list").toBeTruthy()
       orderId = mine.id
-      expect(mine).toMatchObject({ status: "pending", subtotal_paisa: 20_000, delivery_paisa: SHOP.deliveryPaisa, total_paisa: 20_000 + SHOP.deliveryPaisa })
+      expect(mine).toMatchObject({ status: "pending", subtotal_paisa: 20_000, delivery_paisa: fee, total_paisa: 20_000 + fee })
       expect(mine.items).toHaveLength(1)
 
       expect(await onHand(request, product.id), "two units are held for the order").toEqual({ onHand: 5, reserved: 2 })

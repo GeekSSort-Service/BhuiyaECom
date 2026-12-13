@@ -25,8 +25,8 @@ use sqlx::PgPool;
 use tokio::net::TcpListener;
 use uuid::Uuid;
 
-/// The SHA-256 of `8801712345678`, worked out apart from the code (`printf 8801712345678 | shasum -a 256`).
-const PHONE_HASH: &str = "c327520f85b0c6058fed05dfc0a63d8755f325b6ea1b550824f4a8e380d75de1";
+/// The SHA-256 of `67571234567`, worked out apart from the code (`printf 67571234567 | shasum -a 256`).
+const PHONE_HASH: &str = "a981d21765c0f1cf7c18ab861a8af45fbbffb38d699eea333130f1a1021d7b28";
 /// Made up; not anyone's token.
 const TOKEN: &str = "capi-test-token-not-real";
 
@@ -141,7 +141,7 @@ async fn a_website_order_sends_one_purchase_event_with_the_websites_order_id(db:
     assert_eq!(event["action_source"], "website");
     assert_eq!(event["event_source_url"], "https://shop.example");
     assert_eq!(event["user_data"]["ph"][0], PHONE_HASH);
-    assert_eq!(event["custom_data"]["currency"], "BDT");
+    assert_eq!(event["custom_data"]["currency"], "PGK");
     assert_eq!(event["custom_data"]["order_id"], number.to_string());
     // ৳500 of soap and ৳60 delivery, worked out by the server
     assert_eq!(event["custom_data"]["value"], 560);
@@ -156,7 +156,7 @@ async fn a_website_order_sends_one_purchase_event_with_the_websites_order_id(db:
     .unwrap();
     assert_eq!(event["event_time"], placed_at);
     assert!(
-        !body.to_string().contains("01712345678"),
+        !body.to_string().contains("+67571234567"),
         "the phone itself never leaves"
     );
 

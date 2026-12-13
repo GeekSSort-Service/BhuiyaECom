@@ -22,7 +22,7 @@ fn a_comma_a_quote_or_a_line_break_is_quoted_and_quotes_are_doubled() {
 #[test]
 fn text_that_a_spreadsheet_would_run_as_a_formula_gets_an_apostrophe() {
     assert_eq!(text("=SUM(A1:A9)"), "'=SUM(A1:A9)");
-    assert_eq!(text("+8801712345678"), "'+8801712345678");
+    assert_eq!(text("+67571234567"), "'+67571234567");
     assert_eq!(text("-5 pieces"), "'-5 pieces");
     assert_eq!(text("@home"), "'@home");
     assert_eq!(text("\tpadded"), "'\tpadded");

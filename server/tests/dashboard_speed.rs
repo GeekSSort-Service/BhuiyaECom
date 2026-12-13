@@ -28,7 +28,7 @@ async fn the_daily_figures_are_read_from_the_indexes_alone(pool: PgPool) {
          INSERT INTO orders (id, idempotency_key, cart_id, first_name, phone, address, district,
                              subtotal_paisa, delivery_paisa, total_paisa, created_at)
              SELECT ('00000000-0000-0000-0002-' || lpad(g::text, 12, '0'))::uuid, gen_random_uuid(),
-                    ('00000000-0000-0000-0001-' || lpad(g::text, 12, '0'))::uuid, 'Sample', '01712345678', 'House 1', 'Dhaka',
+                    ('00000000-0000-0000-0001-' || lpad(g::text, 12, '0'))::uuid, 'Sample', '+67571234567', 'House 1', 'Dhaka',
                     45000, 6000, 51000, now() - (g * 8 || ' hours')::interval
              FROM generate_series(1, 3000) g;
          INSERT INTO order_items (id, order_id, variant_id, product_id, product_handle, title, variant_title, quantity,

@@ -104,8 +104,9 @@ pub async fn add(
     Extension(by): Extension<SignedIn>,
     Body(new): Body<New>,
 ) -> Result<impl IntoResponse, ApiError> {
-    let phone = Phone::parse(new.phone.trim())
-        .map_err(|_| ApiError::invalid("Enter a valid mobile number (01XXXXXXXXX)").at("phone"))?;
+    let phone = Phone::parse(new.phone.trim()).map_err(|_| {
+        ApiError::invalid("Enter a valid mobile number (like 7000 0000)").at("phone")
+    })?;
     let out = db::stock_waits::sold_out(&db, new.variant_id)
         .await?
         .ok_or_else(|| ApiError::invalid("An item is not on sale. Publish it first"))?;

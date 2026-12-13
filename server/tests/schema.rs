@@ -75,7 +75,7 @@ struct Order<'a> {
 }
 
 const GOOD: Order<'static> = Order {
-    phone: "01712345678",
+    phone: "+67571234567",
     status: "pending",
     subtotal: 90_000,
     discount: 0,
@@ -88,7 +88,7 @@ async fn order(pool: &PgPool, order: Order<'_>) -> Result<String, sqlx::Error> {
     sqlx::query_scalar(
         "INSERT INTO orders (id, idempotency_key, cart_id, first_name, phone, address, district,
                              status, subtotal_paisa, discount_paisa, delivery_paisa, total_paisa)
-         VALUES (gen_random_uuid(), $1::uuid, $1::uuid, 'Buyer', $2, 'House 1', 'Dhaka City', $3, $4, $5, $6, $7)
+         VALUES (gen_random_uuid(), $1::uuid, $1::uuid, 'Buyer', $2, 'House 1', 'National Capital District', $3, $4, $5, $6, $7)
          RETURNING id::text",
     )
     .bind(cart)
@@ -299,7 +299,7 @@ async fn order_numbers_are_given_by_the_database(pool: PgPool) {
 
 #[sqlx::test]
 async fn an_order_takes_exactly_the_numbers_the_phone_rule_produces(pool: PgPool) {
-    for typed in ["01312345678", "+88 01912-345678", "০১৭১২৩৪৫৬৭৮"] {
+    for typed in ["+67574234567", "+675 7323-4567", "7523 4567"] {
         let stored = Phone::parse(typed).unwrap();
         order(
             &pool,
@@ -314,14 +314,14 @@ async fn an_order_takes_exactly_the_numbers_the_phone_rule_produces(pool: PgPool
     for phone in [
         "01212345678",
         "0171234567",
-        "+8801712345678",
+        "67571234567",
         "০১৭১২৩৪৫৬৭৮",
         "",
     ] {
         let error = order(&pool, Order { phone, ..GOOD })
             .await
             .expect_err(phone);
-        assert_eq!(rule(&error), "orders_phone_is_a_mobile", "{phone}");
+        assert_eq!(rule(&error), "orders_phone_is_e164", "{phone}");
     }
 }
 

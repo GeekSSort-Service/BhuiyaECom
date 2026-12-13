@@ -24,7 +24,7 @@ async fn track_from(app: &App, ip: &str, body: Value) -> Answer {
     .await
 }
 
-/// A website order of one soap (৳100 and ৳60 delivery) by 01712345678: (id, number).
+/// A website order of one soap (৳100 and ৳60 delivery) by +67571234567: (id, number).
 async fn placed(app: &App, sold: &Sold) -> (String, i64) {
     let cart = app.ready_cart(&sold.variant, 1).await;
     let done = app.complete(&cart).await;
@@ -57,7 +57,7 @@ async fn a_guest_follows_the_order_from_placed_to_delivered(db: PgPool) {
     let got = track_from(
         &app,
         "198.51.100.1",
-        json!({ "phone": "+88 01712-345678", "order": format!("#{number}") }),
+        json!({ "phone": "+675 7123-4567", "order": format!("#{number}") }),
     )
     .await;
     assert_eq!(got.status, 200, "{}", got.body);
@@ -65,9 +65,9 @@ async fn a_guest_follows_the_order_from_placed_to_delivered(db: PgPool) {
     let order = &got.body["order"];
     assert_eq!(order["display_id"], number);
     assert_eq!(order["name"], "Sample");
-    assert_eq!(order["city"], "Dhaka City");
+    assert_eq!(order["city"], "National Capital District");
     assert_eq!(order["total"], 160);
-    assert_eq!(order["currency_code"], "bdt");
+    assert_eq!(order["currency_code"], "pgk");
     assert_eq!(order["cancelled"], false);
     assert_eq!(order["courier"], Value::Null);
     assert_eq!(order["items"][0]["title"], "Sample soap");
@@ -82,7 +82,7 @@ async fn a_guest_follows_the_order_from_placed_to_delivered(db: PgPool) {
     assert_eq!(keys, ["placed", "confirmed", "shipped", "delivered"]);
     // nothing personal beyond the first name and the district
     let text = got.body.to_string();
-    for private in ["01712345678", "House 1", "Buyer", "Sample area"] {
+    for private in ["+67571234567", "House 1", "Buyer", "Sample area"] {
         assert!(!text.contains(private), "{private} in {text}");
     }
 
@@ -103,7 +103,7 @@ async fn a_guest_follows_the_order_from_placed_to_delivered(db: PgPool) {
     let got = track_from(
         &app,
         "198.51.100.1",
-        json!({ "phone": "01712345678", "order": number }),
+        json!({ "phone": "+67571234567", "order": number }),
     )
     .await;
     let order = &got.body["order"];
@@ -130,7 +130,7 @@ async fn a_guest_follows_the_order_from_placed_to_delivered(db: PgPool) {
     let got = track_from(
         &app,
         "198.51.100.1",
-        json!({ "phone": "01712345678", "order": number }),
+        json!({ "phone": "+67571234567", "order": number }),
     )
     .await;
     let order = &got.body["order"];
@@ -148,13 +148,13 @@ async fn a_wrong_phone_and_an_unknown_number_get_the_same_answer(db: PgPool) {
     let wrong_phone = track_from(
         &app,
         "198.51.100.2",
-        json!({ "phone": "01812345678", "order": number }),
+        json!({ "phone": "+67572234567", "order": number }),
     )
     .await;
     let unknown = track_from(
         &app,
         "198.51.100.2",
-        json!({ "phone": "01712345678", "order": number + 100 }),
+        json!({ "phone": "+67571234567", "order": number + 100 }),
     )
     .await;
     assert_eq!(wrong_phone.status, 404);
@@ -169,10 +169,10 @@ async fn a_wrong_phone_and_an_unknown_number_get_the_same_answer(db: PgPool) {
 
     for incomplete in [
         json!({}),
-        json!({ "phone": "01712345678" }),
+        json!({ "phone": "+67571234567" }),
         json!({ "order": number }),
         json!({ "phone": "12345", "order": number }),
-        json!({ "phone": "01712345678", "order": "#" }),
+        json!({ "phone": "+67571234567", "order": "#" }),
     ] {
         let got = track_from(&app, "198.51.100.3", incomplete.clone()).await;
         assert_eq!(got.status, 400, "{incomplete}");
@@ -191,7 +191,7 @@ async fn a_wrong_phone_and_an_unknown_number_get_the_same_answer(db: PgPool) {
     let got = track_from(
         &app,
         "198.51.100.4",
-        json!({ "phone": "01712345678", "order": number }),
+        json!({ "phone": "+67571234567", "order": number }),
     )
     .await;
     assert_eq!(got.body["order"]["cancelled"], true);
@@ -200,7 +200,7 @@ async fn a_wrong_phone_and_an_unknown_number_get_the_same_answer(db: PgPool) {
     // only the website may ask
     let no_key = answer(
         app.raw(Method::POST, "/store/kc/track")
-            .json(&json!({ "phone": "01712345678", "order": number })),
+            .json(&json!({ "phone": "+67571234567", "order": number })),
     )
     .await;
     assert_eq!(no_key.status, 400);
@@ -213,7 +213,7 @@ async fn one_address_may_try_twenty_times_in_ten_minutes(db: PgPool) {
         let got = track_from(
             &app,
             "198.51.100.9",
-            json!({ "phone": "01712345678", "order": n + 1 }),
+            json!({ "phone": "+67571234567", "order": n + 1 }),
         )
         .await;
         assert_eq!(got.status, 404);
@@ -221,7 +221,7 @@ async fn one_address_may_try_twenty_times_in_ten_minutes(db: PgPool) {
     let refused = track_from(
         &app,
         "198.51.100.9",
-        json!({ "phone": "01712345678", "order": 1 }),
+        json!({ "phone": "+67571234567", "order": 1 }),
     )
     .await;
     assert_eq!(refused.status, 429);
@@ -232,7 +232,7 @@ async fn one_address_may_try_twenty_times_in_ten_minutes(db: PgPool) {
     let other = track_from(
         &app,
         "198.51.100.10",
-        json!({ "phone": "01712345678", "order": 1 }),
+        json!({ "phone": "+67571234567", "order": 1 }),
     )
     .await;
     assert_eq!(other.status, 404);

@@ -1,0 +1,194 @@
+/* The category hero (src/shop/catalogue/CategoryHero): way back, h1, count, a drawn picture and the sub-category chips on a
+   soft panel tinted by department. Every size is fixed here (no layout shift); it has no motion of its own. */
+@layer components {
+  /* one calm tint per department drawing (data-tone = the glyph name, src/shop/home/glyphs), computed in oklch: the panel
+     L 0.955 C 0.03, the disc L 0.89 C 0.055, the drawing L 0.45 C 0.09, each at the tone's hue. On every panel the words
+     stay WCAG AA: ink >= 13.7, brand-deep (links, focus ring) >= 6.75, muted (the count) >= 5.34. */
+  .cat-hero {
+    --hero-tint: var(--color-brand-tint);
+    --hero-art: var(--color-brand-tint-strong);
+    --hero-glyph: var(--color-brand-deep);
+  }
+  .cat-hero[data-tone="sweet"] { --hero-tint: #ffe8f3; --hero-art: #f8cde0; --hero-glyph: #7a3f5c; }
+  .cat-hero[data-tone="biscuit"] { --hero-tint: #ffe9ea; --hero-art: #fdcdcf; --hero-glyph: #7f3e45; }
+  .cat-hero[data-tone="fruit"] { --hero-tint: #ffe9e8; --hero-art: #fdcdcc; --hero-glyph: #803f40; }
+  .cat-hero[data-tone="pot"] { --hero-tint: #ffeae3; --hero-art: #fdcfc3; --hero-glyph: #7f4132; }
+  .cat-hero[data-tone="cup"] { --hero-tint: #ffebde; --hero-art: #f8d2b9; --hero-glyph: #7b461e; }
+  .cat-hero[data-tone="bread"] { --hero-tint: #fceedb; --hero-art: #f1d6b3; --hero-glyph: #724d0b; }
+  .cat-hero[data-tone="egg"] { --hero-tint: #f9efda; --hero-art: #ecd9b2; --hero-glyph: #6c5005; }
+  .cat-hero[data-tone="grain"] { --hero-tint: #f6f0da; --hero-art: #e6dbb2; --hero-glyph: #655406; }
+  .cat-hero[data-tone="home"] { --hero-tint: #eaf5e0; --hero-art: #cfe3bd; --hero-glyph: #445f25; }
+  .cat-hero[data-tone="veg"] { --hero-tint: #e6f6e3; --hero-art: #c8e4c2; --hero-glyph: #38612f; }
+  .cat-hero[data-tone="clean"] { --hero-tint: #dcf7ef; --hero-art: #b6e7d9; --hero-glyph: #006552; }
+  .cat-hero[data-tone="bottle"] { --hero-tint: #dbf6fd; --hero-art: #b2e5f2; --hero-glyph: #006174; }
+  .cat-hero[data-tone="fish"] { --hero-tint: #ddf5ff; --hero-art: #b6e2f9; --hero-glyph: #005e7d; }
+  .cat-hero[data-tone="frozen"] { --hero-tint: #e0f3ff; --hero-art: #bddffd; --hero-glyph: #225984; }
+  .cat-hero[data-tone="milk"] { --hero-tint: #e2f2ff; --hero-art: #c0deff; --hero-glyph: #2a5885; }
+  .cat-hero[data-tone="shirt"] { --hero-tint: #eceeff; --hero-art: #d3d8ff; --hero-glyph: #4c4f86; }
+  .cat-hero[data-tone="care"] { --hero-tint: #f8ebfe; --hero-art: #e9d0f4; --hero-glyph: #684577; }
+  .cat-hero[data-tone="baby"] { --hero-tint: #fce9fa; --hero-art: #f1ceec; --hero-glyph: #71426d; }
+
+  /* phone: the way back across the top (a long one has the whole width before it wraps), words left, a small picture
+     right, the chips one sideways row under both, so the products start near the top */
+  .cat-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "trail trail"
+      "text art"
+      "chips chips";
+    align-items: center;
+    column-gap: 0.75rem;
+    margin-block-end: 1rem;
+    padding: 0.75rem 1rem 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--hero-art) 70%, white);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(circle at 100% 0, color-mix(in oklab, var(--hero-art) 55%, transparent), transparent 22rem),
+      var(--hero-tint);
+    overflow: clip;
+  }
+  .cat-hero-text {
+    grid-area: text;
+    min-inline-size: 0;
+  }
+  .cat-hero .page-title {
+    margin: 0;
+    font-size: clamp(1.375rem, 1rem + 1.6vw, 2.25rem);
+    overflow-wrap: anywhere;
+  }
+  .cat-hero-trail {
+    grid-area: trail;
+    min-inline-size: 0;
+  }
+  .cat-hero-trail ol {
+    margin-block: -0.5rem -0.375rem;
+  }
+  .cat-hero-count {
+    margin: 0.25rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .cat-hero-art {
+    grid-area: art;
+    display: block;
+    inline-size: 4.5rem;
+    aspect-ratio: 1;
+  }
+  .cat-hero-art svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .cat-hero-art img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 3px solid var(--color-card);
+    border-radius: var(--radius-md);
+    background: var(--hero-art);
+    object-fit: cover;
+  }
+  .cat-art-disc {
+    fill: var(--hero-art);
+  }
+  .cat-art-ring {
+    stroke: var(--hero-glyph);
+    opacity: 0.4;
+  }
+  .cat-art-leaf {
+    stroke: var(--color-fresh);
+    fill: var(--color-fresh-tint);
+  }
+  .cat-art-dot {
+    fill: var(--color-brand);
+  }
+  .cat-art-glyph {
+    color: var(--hero-glyph);
+    stroke: var(--hero-glyph);
+  }
+  .cat-art-letter {
+    fill: var(--hero-glyph);
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    font-weight: 800;
+  }
+
+  .cat-hero-chips {
+    grid-area: chips;
+    min-inline-size: 0;
+  }
+  .cat-hero-chips ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0.125rem -1rem 0;
+    padding: 0.125rem 1rem; /* room for a chip's focus ring inside the scroller */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .cat-hero-chips ul::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-hero-chips li {
+    flex: none;
+  }
+
+  /* wider: a bigger picture beside both rows, the chips wrapping under the words */
+  @media (min-width: 48rem) {
+    .cat-hero {
+      grid-template-areas:
+        "trail art"
+        "text art"
+        "chips art";
+      grid-template-rows: auto auto 1fr;
+      column-gap: 2rem;
+      min-block-size: 11rem;
+      margin-block-end: 1.25rem;
+      padding: 1rem 1.5rem 0.75rem;
+    }
+    .cat-hero-art {
+      inline-size: 9rem;
+      align-self: center;
+    }
+    .cat-hero-chips ul {
+      flex-wrap: wrap;
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+  }
+  @media (min-width: 64rem) {
+    .cat-hero-art {
+      inline-size: 10.5rem;
+      margin-inline-end: 1rem;
+    }
+  }
+
+  /* forced colours drop the panel's tint and gradient: its border and the drawing's lines carry it instead */
+  @media (forced-colors: active) {
+    .cat-hero {
+      border-color: CanvasText;
+    }
+    .cat-art-disc,
+    .cat-art-leaf,
+    .cat-art-dot {
+      fill: Canvas;
+    }
+    .cat-art-disc {
+      stroke: CanvasText;
+    }
+    .cat-art-ring,
+    .cat-art-glyph,
+    .cat-art-leaf {
+      color: CanvasText;
+      stroke: CanvasText;
+    }
+    .cat-art-letter {
+      fill: CanvasText;
+    }
+  }
+}

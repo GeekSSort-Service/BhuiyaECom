@@ -26,7 +26,7 @@ async fn shop(db: PgPool) -> (App, String) {
         .post(
             "/admin/settings",
             Some(&owner),
-            json!({ "shop_name": "Sample Shop", "phone": "01700-000000", "address": "House 1, Dhaka",
+            json!({ "shop_name": "Sample Shop", "phone": "7000 0000", "address": "House 1, Dhaka",
                     "facebook": "facebook.com/sample.shop" }),
         )
         .await;
@@ -151,7 +151,7 @@ async fn a_draft_design_is_previewed_without_being_saved(db: PgPool) {
     assert_eq!(shown.status, 200, "{}", shown.body);
     let html = shown.body["html"].as_str().unwrap();
     assert!(html.contains("A heading</h1>"), "{html}");
-    assert!(html.contains("href=\"tel:01700000000\""));
+    assert!(html.contains("href=\"tel:+67570000000\""));
     assert!(html.contains("border-radius:24px"));
     assert_eq!(read(&app, &owner).await["design"]["style"], "band");
 }

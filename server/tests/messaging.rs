@@ -98,7 +98,7 @@ async fn order(app: &App, admin: &str) -> Uuid {
 }
 
 async fn name_the_shop(db: &PgPool) {
-    sqlx::query("INSERT INTO settings (key, value) VALUES ('shop.name', '\"Sample Shop\"'), ('shop.phone', '\"01700-000000\"')")
+    sqlx::query("INSERT INTO settings (key, value) VALUES ('shop.name', '\"Sample Shop\"'), ('shop.phone', '\"7000 0000\"')")
         .execute(db)
         .await
         .unwrap();
@@ -125,7 +125,7 @@ async fn a_placed_order_becomes_an_sms_and_an_owner_alert_recorded_as_not_connec
     let written = messages(&app.db).await;
     assert_eq!(written.len(), 2, "{written:?}");
     assert_eq!(written[0].0, "sms.order_placed");
-    assert_eq!(written[0].1, "01712345678");
+    assert_eq!(written[0].1, "+67571234567");
     assert_eq!(
         written[0].3,
         "Sample Shop: অর্ডার #1 পেয়েছি, মোট ৳560। শীঘ্রই কল করে নিশ্চিত করব।"
@@ -202,7 +202,7 @@ async fn the_sms_gateway_gets_the_message_and_its_id_is_kept(db: PgPool) {
 
     let got = seen.all();
     assert_eq!(got.len(), 1);
-    assert_eq!(got[0]["number"], "8801712345678");
+    assert_eq!(got[0]["number"], "67571234567");
     assert_eq!(got[0]["api_key"], "test-key-not-real");
     assert_eq!(got[0]["senderid"], "SAMPLE");
     assert_eq!(got[0]["type"], "text");
@@ -223,7 +223,7 @@ async fn close_the_day(app: &App, admin: &str) {
         .post(
             "/admin/shop-rules",
             Some(admin),
-            json!({ "owner_phone": "01712345678" }),
+            json!({ "owner_phone": "+67571234567" }),
         )
         .await;
     assert_eq!(rules.status, 200, "{}", rules.body);
@@ -256,7 +256,7 @@ async fn the_owner_is_sent_the_day_closed_sms_once(db: PgPool) {
 
     let got = seen.all();
     assert_eq!(got.len(), 1, "{got:?}");
-    assert_eq!(got[0]["number"], "8801712345678");
+    assert_eq!(got[0]["number"], "67571234567");
     assert_eq!(
         got[0]["message"],
         "Day closed. Counter: 0 sale(s), ৳0. Cash counted ৳0, expected ৳0: matched."
@@ -281,7 +281,7 @@ async fn without_an_sms_provider_the_day_closed_sms_is_kept_and_can_be_sent_late
     let kept = messages(&app.db).await;
     assert_eq!(kept.len(), 1, "{kept:?}");
     assert_eq!(kept[0].0, "sms.day_closed");
-    assert_eq!(kept[0].1, "01712345678");
+    assert_eq!(kept[0].1, "+67571234567");
     assert_eq!(kept[0].2, "not_connected");
 
     // a provider is added, and the owner presses "Try again" in the message log
@@ -355,7 +355,7 @@ async fn a_failure_waits_longer_each_time_and_is_given_up_with_the_reason(db: Pg
     let seen = Seen::default();
     let messaging = with_sms(&bulksmsbd(seen.clone(), Duration::ZERO).await);
     let http = send::client().unwrap();
-    let id = queued(&app.db, "sms", "01712345678", "FAIL please").await;
+    let id = queued(&app.db, "sms", "+67571234567", "FAIL please").await;
 
     jobs::send_waiting(&app.db, &messaging, &http, 10)
         .await
@@ -430,7 +430,7 @@ async fn a_service_that_does_not_answer_is_not_waited_for_forever(db: PgPool) {
         .build()
         .unwrap();
     let messaging = with_sms(&base);
-    let id = queued(&db, "sms", "01712345678", "Hello").await;
+    let id = queued(&db, "sms", "+67571234567", "Hello").await;
     jobs::send_waiting(&db, &messaging, &http, 10)
         .await
         .unwrap();
@@ -450,15 +450,7 @@ async fn two_workers_never_send_one_message_twice(db: PgPool) {
     ));
     let mut ids = Vec::new();
     for n in 0..30 {
-        ids.push(
-            queued(
-                &db,
-                "sms",
-                &format!("0171234{n:04}"),
-                &format!("Message {n}"),
-            )
-            .await,
-        );
+        ids.push(queued(&db, "sms", &format!("+6757{n:07}"), &format!("Message {n}")).await);
     }
     let http = send::client().unwrap();
     let work = |db: PgPool, messaging: Arc<Messaging>, http: reqwest::Client| async move {
@@ -500,8 +492,8 @@ async fn the_days_sms_are_capped_and_the_rest_wait_for_tomorrow(db: PgPool) {
     let seen = Seen::default();
     let mut messaging = with_sms(&bulksmsbd(seen.clone(), Duration::ZERO).await);
     messaging.sms_daily_cap = 1;
-    let first = queued(&db, "sms", "01712345678", "One").await;
-    let second = queued(&db, "sms", "01712345679", "Two").await;
+    let first = queued(&db, "sms", "+67571234567", "One").await;
+    let second = queued(&db, "sms", "+67571234569", "Two").await;
     jobs::send_waiting(&db, &messaging, &send::client().unwrap(), 1)
         .await
         .unwrap();
@@ -997,11 +989,11 @@ async fn alpha_sms_gets_its_own_fields(db: PgPool) {
         ..Messaging::default()
     };
     let http = send::client().unwrap();
-    let first = queued(&db, "sms", "01712345678", "Hello").await;
+    let first = queued(&db, "sms", "+67571234567", "Hello").await;
     jobs::send_waiting(&db, &alpha(None), &http, 10)
         .await
         .unwrap();
-    let second = queued(&db, "sms", "01812345678", "FAIL").await;
+    let second = queued(&db, "sms", "+67572234567", "FAIL").await;
     jobs::send_waiting(&db, &alpha(Some("SAMPLE")), &http, 10)
         .await
         .unwrap();
@@ -1009,7 +1001,7 @@ async fn alpha_sms_gets_its_own_fields(db: PgPool) {
     let got = seen.all();
     assert_eq!(
         got[0],
-        json!({ "api_key": "test-key-not-real", "msg": "Hello", "to": "8801712345678" })
+        json!({ "api_key": "test-key-not-real", "msg": "Hello", "to": "67571234567" })
     );
     assert_eq!(got[1]["sender_id"], "SAMPLE");
     let (status, via, id): (String, String, String) =

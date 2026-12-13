@@ -1199,6 +1199,204 @@
         ]
       }
     },
+    "/admin/collections": {
+      "get": {
+        "tags": [
+          "super::admin::collections"
+        ],
+        "operationId": "collections_list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionList"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "super::admin::collections"
+        ],
+        "operationId": "collections_add",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCollection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionAdded"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/admin/collections/{id}": {
+      "post": {
+        "tags": [
+          "super::admin::collections"
+        ],
+        "summary": "Takes effect at once. The website address only changes when a new one is sent, so links do not break by themselves.",
+        "operationId": "collections_change",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionOne"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "super::admin::collections"
+        ],
+        "summary": "Off the website at once. The products stay as they are.",
+        "operationId": "collections_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/admin/colour": {
       "get": {
         "tags": [
@@ -11281,6 +11479,183 @@
           }
         }
       },
+      "Collection": {
+        "type": "object",
+        "required": [
+          "id",
+          "handle",
+          "title",
+          "description",
+          "position",
+          "in_menu",
+          "active",
+          "product_count",
+          "products"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Off: not on the website at all."
+          },
+          "description": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string",
+            "description": "The website's address: `/collections/<handle>`."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "in_menu": {
+            "type": "boolean",
+            "description": "In the website's top menu row."
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Smaller first on the website, then by title."
+          },
+          "product_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionProduct"
+            },
+            "description": "In the order they were picked."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "CollectionAdded": {
+        "type": "object",
+        "required": [
+          "created",
+          "collection"
+        ],
+        "properties": {
+          "collection": {
+            "$ref": "#/components/schemas/Collection"
+          },
+          "created": {
+            "type": "boolean",
+            "description": "False when this key had already been used: nothing new was saved."
+          }
+        }
+      },
+      "CollectionChange": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "handle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "in_menu": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "product_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The whole list, replacing the old one."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only what is sent changes."
+          }
+        }
+      },
+      "CollectionList": {
+        "type": "object",
+        "required": [
+          "collections"
+        ],
+        "properties": {
+          "collections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Collection"
+            },
+            "description": "Smallest position first, then by title; deleted ones are not listed."
+          }
+        }
+      },
+      "CollectionOne": {
+        "type": "object",
+        "required": [
+          "collection"
+        ],
+        "properties": {
+          "collection": {
+            "$ref": "#/components/schemas/Collection"
+          }
+        }
+      },
+      "CollectionProduct": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "published"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "published": {
+            "type": "boolean",
+            "description": "A draft is not shown on the website."
+          },
+          "thumbnail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "ColourChange": {
         "type": "object",
         "required": [
@@ -15866,6 +16241,62 @@
             ],
             "format": "int32",
             "description": "Left out: after the others with the same parent."
+          }
+        }
+      },
+      "NewCollection": {
+        "type": "object",
+        "required": [
+          "title",
+          "key"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "On when not sent."
+          },
+          "description": {
+            "type": "string"
+          },
+          "handle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Left out or empty: made from the title."
+          },
+          "in_menu": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "On when not sent."
+          },
+          "key": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Made by the screen for one press of \"Save\" on a new collection."
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Left out: after the others."
+          },
+          "product_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "title": {
+            "type": "string"
           }
         }
       },

@@ -49,9 +49,9 @@ async fn customers(app: &App, admin: &str, query: &str) -> Value {
 #[sqlx::test]
 async fn orders_from_one_number_are_one_customer(db: PgPool) {
     let (app, sold) = setup(db).await;
-    order(&app, &sold.variant, 1, "01712345678", "Old", 1).await;
-    let cancelled = order(&app, &sold.variant, 5, "+88 01712-345678", "Newer", 2).await;
-    order(&app, &sold.variant, 2, "01812345678", "Second", 3).await;
+    order(&app, &sold.variant, 1, "+67571234567", "Old", 1).await;
+    let cancelled = order(&app, &sold.variant, 5, "+675 7123-4567", "Newer", 2).await;
+    order(&app, &sold.variant, 2, "+67572234567", "Second", 3).await;
     sqlx::query("UPDATE orders SET status = 'cancelled' WHERE number = $1")
         .bind(cancelled)
         .execute(&app.db)
@@ -62,16 +62,16 @@ async fn orders_from_one_number_are_one_customer(db: PgPool) {
 
     assert_eq!(list["count"], 2);
     // whoever ordered most recently first
-    assert_eq!(list["items"][0]["phone"], "01812345678");
+    assert_eq!(list["items"][0]["phone"], "+67572234567");
     let first = &list["items"][1];
-    assert_eq!(first["phone"], "01712345678");
+    assert_eq!(first["phone"], "+67571234567");
     // the name on their latest order
     assert_eq!(first["name"], "Newer Buyer");
     assert_eq!(first["orders"], 2);
     // a cancelled order is not money from them
     assert_eq!(first["sales_paisa"], 10_000 + DELIVERY);
 
-    for (words, phone) in [("second", "01812345678"), ("0171234", "01712345678")] {
+    for (words, phone) in [("second", "+67572234567"), ("7123456", "+67571234567")] {
         let found = customers(&app, &sold.admin, &format!("?q={words}")).await;
         assert_eq!(found["count"], 1, "{words}");
         assert_eq!(found["items"][0]["phone"], phone);
@@ -79,7 +79,7 @@ async fn orders_from_one_number_are_one_customer(db: PgPool) {
     assert_eq!(customers(&app, &sold.admin, "?q=%25").await["count"], 0);
     let paged = customers(&app, &sold.admin, "?limit=1&offset=1").await;
     assert_eq!(paged["count"], 2);
-    assert_eq!(paged["items"][0]["phone"], "01712345678");
+    assert_eq!(paged["items"][0]["phone"], "+67571234567");
 }
 
 #[sqlx::test]
@@ -96,9 +96,9 @@ async fn only_the_owner_sees_customers(db: PgPool) {
 #[sqlx::test]
 async fn a_customer_shows_their_latest_real_email(db: PgPool) {
     let (app, sold) = setup(db).await;
-    let first = order(&app, &sold.variant, 1, "01712345678", "Mail", 1).await;
-    order(&app, &sold.variant, 1, "01712345678", "Mail", 2).await;
-    order(&app, &sold.variant, 1, "01812345678", "Nomail", 3).await;
+    let first = order(&app, &sold.variant, 1, "+67571234567", "Mail", 1).await;
+    order(&app, &sold.variant, 1, "+67571234567", "Mail", 2).await;
+    order(&app, &sold.variant, 1, "+67572234567", "Nomail", 3).await;
     // the older order had a real address; the newer one only the stand-in made from the phone
     sqlx::query("UPDATE orders SET email = 'buyer@example.test' WHERE number = $1")
         .bind(first)
@@ -108,7 +108,7 @@ async fn a_customer_shows_their_latest_real_email(db: PgPool) {
 
     let list = customers(&app, &sold.admin, "").await;
 
-    assert_eq!(list["items"][0]["phone"], "01812345678");
+    assert_eq!(list["items"][0]["phone"], "+67572234567");
     assert_eq!(list["items"][0]["email"], Value::Null);
     assert_eq!(list["items"][1]["email"], "buyer@example.test");
 }

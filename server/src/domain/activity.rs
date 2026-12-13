@@ -91,6 +91,9 @@ pub enum Kind {
     BundleAdd,
     BundleChange,
     BundleDelete,
+    CollectionAdd,
+    CollectionChange,
+    CollectionDelete,
     BarcodeMade,
     CourierPaid,
 }
@@ -99,7 +102,7 @@ pub enum Kind {
 pub const AREAS: [&str; 5] = ["sales", "stock", "buying", "customers", "settings"];
 
 impl Kind {
-    pub const ALL: [Kind; 88] = [
+    pub const ALL: [Kind; 91] = [
         Kind::ProductAdd,
         Kind::ProductChange,
         Kind::ProductRemove,
@@ -186,6 +189,9 @@ impl Kind {
         Kind::BundleAdd,
         Kind::BundleChange,
         Kind::BundleDelete,
+        Kind::CollectionAdd,
+        Kind::CollectionChange,
+        Kind::CollectionDelete,
         Kind::BarcodeMade,
         Kind::CourierPaid,
     ];
@@ -279,6 +285,9 @@ impl Kind {
             Kind::BundleAdd => "bundle.add",
             Kind::BundleChange => "bundle.edit",
             Kind::BundleDelete => "bundle.delete",
+            Kind::CollectionAdd => "collection.add",
+            Kind::CollectionChange => "collection.edit",
+            Kind::CollectionDelete => "collection.delete",
             Kind::BarcodeMade => "barcode.made",
             Kind::CourierPaid => "courier.paid",
         }
@@ -337,6 +346,9 @@ impl Kind {
             | Kind::BundleAdd
             | Kind::BundleChange
             | Kind::BundleDelete
+            | Kind::CollectionAdd
+            | Kind::CollectionChange
+            | Kind::CollectionDelete
             | Kind::BarcodeMade
             | Kind::ProductLasts => "stock",
             Kind::ExpenseAdd

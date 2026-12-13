@@ -12,11 +12,11 @@ use super::*;
 fn look() -> Look {
     Look {
         shop_name: "Sample Shop".to_owned(),
-        shop_phone: "01700-000000".to_owned(),
+        shop_phone: "7000 0000".to_owned(),
         colour: STANDARD_COLOUR.to_owned(),
         design: Default::default(),
         contacts: crate::domain::email::Contacts {
-            phone: "01700-000000".to_owned(),
+            phone: "7000 0000".to_owned(),
             ..Default::default()
         },
     }
@@ -25,7 +25,7 @@ fn look() -> Look {
 fn values() -> Values {
     let mut v = Values::default();
     v.text("shop_name", "Sample Shop")
-        .text("shop_phone", "01700-000000")
+        .text("shop_phone", "7000 0000")
         .text("customer_name", "Rina <b>")
         .text("order_number", "1042")
         .text("total", "৳1,250")
@@ -93,7 +93,7 @@ fn an_email_escapes_every_value_and_has_a_text_alternative() {
         "{}",
         done.text
     );
-    assert!(done.text.ends_with("Sample Shop · 01700-000000"));
+    assert!(done.text.ends_with("Sample Shop · 7000 0000"));
 }
 
 #[test]
@@ -202,8 +202,8 @@ fn a_failed_message_waits_longer_each_time_then_is_given_up() {
 #[test]
 fn made_up_addresses_are_not_e_mail() {
     assert!(is_real_email("buyer@example.com"));
-    assert!(!is_real_email("01712345678@phone.invalid"));
-    assert!(!is_real_email("01712345678@PHONE.invalid"));
+    assert!(!is_real_email("+67571234567@phone.invalid"));
+    assert!(!is_real_email("+67571234567@PHONE.invalid"));
     assert!(!is_real_email("nobody"));
     assert!(!is_real_email("a b@example.com"));
 }

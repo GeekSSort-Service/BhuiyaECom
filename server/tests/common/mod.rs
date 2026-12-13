@@ -247,7 +247,7 @@ impl App {
 
     pub async fn new_cart(&self) -> String {
         let made = self
-            .store_post("/store/carts", json!({ "region_id": "reg_bd" }))
+            .store_post("/store/carts", json!({ "region_id": "reg_png" }))
             .await;
         assert_eq!(made.status, 200, "{}", made.body);
         made.body["cart"]["id"].as_str().unwrap().to_owned()
@@ -261,7 +261,7 @@ impl App {
         .await
     }
 
-    /// A cart ready to be ordered: one line, an address in Dhaka City and the matching delivery choice.
+    /// A cart ready to be ordered: one line, an address in National Capital District and the matching delivery choice.
     pub async fn ready_cart(&self, variant: &str, quantity: i64) -> String {
         let cart = self.new_cart().await;
         let added = self.add_line(&cart, variant, quantity).await;
@@ -274,7 +274,7 @@ impl App {
         let saved = self
             .store_post(
                 &format!("/store/carts/{cart}"),
-                json!({ "email": "01712345678@phone.invalid", "shipping_address": address(),
+                json!({ "email": "+67571234567@phone.invalid", "shipping_address": address(),
                         "metadata": { "kc_note": "Call first", "kc_source": "web" } }),
             )
             .await;
@@ -320,7 +320,7 @@ impl App {
 
 /// A made-up delivery address inside Dhaka.
 pub fn address() -> Value {
-    json!({ "first_name": "Sample", "last_name": "Buyer", "phone": "+88 01712-345678",
-        "address_1": "House 1, Road 2", "address_2": "Sample area", "city": "Dhaka City",
+    json!({ "first_name": "Sample", "last_name": "Buyer", "phone": "+675 7123-4567",
+        "address_1": "House 1, Road 2", "address_2": "Sample area", "city": "National Capital District",
         "province": "Dhaka", "postal_code": "", "country_code": "bd" })
 }

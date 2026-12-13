@@ -106,7 +106,7 @@
 | `POST /store/payment-collections/{id}/payment-sessions` | আসল | পেমেন্ট বাছা |
 | `POST /store/carts/{id}/complete` | আসল | অর্ডার দেওয়া |
 | `GET /store/orders/{id}` | আসল | "অর্ডার হয়েছে" পাতা; পার্সেল বের হলে `metadata.kc_courier` (কুরিয়ার, অবস্থা booked/in_transit/delivered/returned, ট্র্যাকিং), যাতে ক্রেতা "পথে" বা "পৌঁছেছে" দেখে |
-| `GET /store/collections` | খালি | ব্র্যান্ড |
+| `GET /store/collections` | আসল | কালেকশন (Collections স্ক্রিন থেকে) |
 | `GET /store/product-tags` | খালি | ট্যাগ |
 | `GET /store/kc/shop-details` | আসল | দোকানের তথ্য (Settings থেকে) |
 | `GET /store/kc/display` | আসল | জানালার সেটিং (Settings → Website words থেকে) |

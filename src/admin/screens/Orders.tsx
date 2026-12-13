@@ -168,8 +168,8 @@ export function Orders({ start }: { start: Tab }) {
           value={area}
           options={[
             ["", t("Everywhere")],
-            ["inside", t("Inside Dhaka")],
-            ["outside", t("Outside Dhaka")],
+            ["inside", t("Port Moresby")],
+            ["outside", t("Rest of PNG")],
           ]}
           onChange={(key) => (setArea(key), setOffset(0))}
         />

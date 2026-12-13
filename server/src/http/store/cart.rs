@@ -67,8 +67,8 @@ pub fn option_id(zone: Zone) -> &'static str {
 
 pub fn option_name(zone: Zone) -> &'static str {
     match zone {
-        Zone::InsideDhaka => "Inside Dhaka",
-        Zone::OutsideDhaka => "Outside Dhaka",
+        Zone::InsideDhaka => "Port Moresby",
+        Zone::OutsideDhaka => "Rest of PNG",
     }
 }
 
@@ -145,7 +145,7 @@ fn promotion(code: &Code, off: Off) -> Promotion {
         application_method: Applied {
             r#type: kind,
             value,
-            currency_code: "bdt",
+            currency_code: crate::domain::locale::CURRENCY_LOWER,
         },
     }
 }
@@ -367,8 +367,8 @@ async fn show(db: &PgPool, public_url: &str, token: &str) -> Result<Shown, ApiEr
 
     Ok(Shown {
         id: token.to_owned(),
-        region_id: "reg_bd",
-        currency_code: "bdt",
+        region_id: crate::domain::locale::REGION_ID,
+        currency_code: crate::domain::locale::CURRENCY_LOWER,
         region: region_body(),
         email: cart.email.clone(),
         customer_id: None,
@@ -463,7 +463,7 @@ fn zone_of_option(id: &str) -> Option<Zone> {
 }
 
 fn known_region(id: &str) -> Result<(), ApiError> {
-    if id == "reg_bd" {
+    if id == crate::domain::locale::REGION_ID {
         Ok(())
     } else {
         Err(ApiError::invalid("Invalid request: unknown region"))

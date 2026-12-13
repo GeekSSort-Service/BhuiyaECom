@@ -40,7 +40,10 @@ fn charges(free_over: i64) -> DeliveryCharges {
 
 #[test]
 fn only_the_district_dhaka_city_is_inside_dhaka() {
-    assert_eq!(Zone::of_district("Dhaka City"), Zone::InsideDhaka);
+    assert_eq!(
+        Zone::of_district("National Capital District"),
+        Zone::InsideDhaka
+    );
     for district in [
         "Dhaka (outside the city)",
         "Gazipur",

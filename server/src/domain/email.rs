@@ -216,18 +216,25 @@ pub fn href(kind: ButtonKind, url: &str, contacts: &Contacts) -> Option<String> 
         ButtonKind::Facebook => web(&contacts.facebook),
         ButtonKind::Whatsapp => {
             let number = digits(&contacts.whatsapp);
-            // wa.me wants the country's number: 01… in Bangladesh is 8801…
-            let country = if number.starts_with("01") { "88" } else { "" };
+            // wa.me wants the country's number: a local 8-digit mobile (7XXXXXXX) is 675 7XXXXXXX
+            let country = if number.len() == 8 && number.starts_with('7') {
+                "675"
+            } else {
+                ""
+            };
             (!number.is_empty()).then(|| format!("https://wa.me/{country}{number}"))
         }
         ButtonKind::Call => {
             let number = digits(&contacts.phone);
-            let plus = if contacts.phone.trim_start().starts_with('+') {
+            // a local 8-digit mobile (7XXXXXXX) is dialled with the country: +675 7XXXXXXX
+            let prefix = if contacts.phone.trim_start().starts_with('+') {
                 "+"
+            } else if number.len() == 8 && number.starts_with('7') {
+                "+675"
             } else {
                 ""
             };
-            (!number.is_empty()).then(|| format!("tel:{plus}{number}"))
+            (!number.is_empty()).then(|| format!("tel:{prefix}{number}"))
         }
         ButtonKind::Link => web(url),
     }

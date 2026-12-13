@@ -160,7 +160,7 @@ async fn a_prescription_medicine_is_shown_but_not_sold_online(db: PgPool) {
     let new_cart = app
         .store_post(
             "/store/carts",
-            json!({ "region_id": "reg_bd", "items": [{ "variant_id": pill.variant, "quantity": 1 }] }),
+            json!({ "region_id": "reg_png", "items": [{ "variant_id": pill.variant, "quantity": 1 }] }),
         )
         .await;
     assert_eq!(new_cart.status, 400, "{}", new_cart.body);

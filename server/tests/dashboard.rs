@@ -381,7 +381,7 @@ async fn needs_you_now_counts_what_waits_on_each_page(db: PgPool) {
         let sent = app
             .store_post(
                 "/store/support-tickets",
-                json!({ "name": "Sample Buyer", "phone": "01712345678", "email": "", "order_number": "",
+                json!({ "name": "Sample Buyer", "phone": "+67571234567", "email": "", "order_number": "",
                         "topic": "delivery", "message": text }),
             )
             .await;
@@ -400,7 +400,7 @@ async fn needs_you_now_counts_what_waits_on_each_page(db: PgPool) {
         .store_post(
             "/store/reviews",
             json!({ "product_id": format!("prod_{}", soap.product.replace('-', "")), "name": "Sample Buyer",
-                    "phone": "01712345678", "rating": 5, "title": "", "body": "Lathers well." }),
+                    "phone": "+67571234567", "rating": 5, "title": "", "body": "Lathers well." }),
         )
         .await)
     .await;
@@ -419,7 +419,7 @@ async fn needs_you_now_counts_what_waits_on_each_page(db: PgPool) {
     }
 
     // two counter customers bought on credit, one paid part of it back
-    for phone in ["01811111111", "01822222222"] {
+    for phone in ["+67572111111", "+67572222222"] {
         ok(app
             .post(
                 "/admin/counter/sales",
@@ -434,7 +434,7 @@ async fn needs_you_now_counts_what_waits_on_each_page(db: PgPool) {
         .post(
             "/admin/counter/dues",
             Some(&owner),
-            json!({ "key": uuid::Uuid::now_v7(), "phone": "01811111111", "amount_paisa": 4_000, "method": "cash" }),
+            json!({ "key": uuid::Uuid::now_v7(), "phone": "+67572111111", "amount_paisa": 4_000, "method": "cash" }),
         )
         .await)
     .await;
@@ -451,7 +451,7 @@ async fn needs_you_now_counts_what_waits_on_each_page(db: PgPool) {
     let delivered = place(&app, &soap.variant, 1, 5).await;
     // another customer: the orders above are newer buys of the same soap by the first one
     sqlx::query(
-        "UPDATE orders SET status = 'delivered', sms_ok = true, created_at = now() - interval '29 days', phone = '01899999999',
+        "UPDATE orders SET status = 'delivered', sms_ok = true, created_at = now() - interval '29 days', phone = '+67579999999',
                 delivered_at = now() - interval '27 days'
          WHERE number = $1",
     )
@@ -552,7 +552,7 @@ async fn the_drawer_holds_what_the_till_says(db: PgPool) {
     assert_eq!(empty["drawer"], json!({ "paisa": 0, "since": null }));
 
     // ৳100.50 in cash, and a credit sale that puts nothing in the drawer
-    for (payment, phone) in [("cash", None), ("due", Some("01811111111"))] {
+    for (payment, phone) in [("cash", None), ("due", Some("+67572111111"))] {
         ok(app
             .post(
                 "/admin/counter/sales",
@@ -620,7 +620,7 @@ async fn refunds_today_are_the_money_handed_back_at_the_till(db: PgPool) {
 
     // one sold for cash, one on credit; a piece of each comes back
     let mut sales = Vec::new();
-    for (payment, phone) in [("cash", None), ("due", Some("01811111111"))] {
+    for (payment, phone) in [("cash", None), ("due", Some("+67572111111"))] {
         sales.push(
             ok(app
                 .post(

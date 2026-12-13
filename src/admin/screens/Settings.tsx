@@ -32,7 +32,7 @@ type SectionKey = "shop" | "delivery" | "words" | "staff" | "rules" | "appearanc
 // the most used first; the fixed facts last
 const SECTIONS: [SectionKey, string, string, LucideIcon][] = [
   ["shop", "Shop details", "Name, phone and address: on invoices and labels", Store],
-  ["delivery", "Delivery", "Inside Dhaka, outside Dhaka, free delivery", Truck],
+  ["delivery", "Delivery", "Port Moresby, rest of PNG, free delivery", Truck],
   ["staff", "Staff", "Who may sign in, and what they may use", Users],
   ["appearance", "Appearance", "Language, and light, dark or like this device", Sun],
   ["rules", "Shop rules", "The till: which screen it shows, a cashier's discount limit, the day-closed SMS", Scale],

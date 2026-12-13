@@ -25,8 +25,8 @@ async fn waiting(db: PgPool) -> (App, String, String) {
         .post(
             "/admin/orders",
             Some(&sold.admin),
-            json!({ "request_id": Uuid::now_v7(), "channel": "phone", "name": "Sample Buyer", "phone": "01712345678",
-                    "address": "House 1", "district": "Dhaka City", "items": [{ "variant_id": variant, "quantity": 1 }] }),
+            json!({ "request_id": Uuid::now_v7(), "channel": "phone", "name": "Sample Buyer", "phone": "+67571234567",
+                    "address": "House 1", "district": "National Capital District", "items": [{ "variant_id": variant, "quantity": 1 }] }),
         )
         .await;
     assert_eq!(made.status, 200, "{}", made.body);

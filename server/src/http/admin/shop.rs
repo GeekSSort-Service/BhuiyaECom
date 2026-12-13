@@ -92,8 +92,8 @@ async fn shown(db: &PgPool, settings: &Settings) -> Result<Json<Shown>, ApiError
     Ok(Json(Shown {
         details: Details::of(&shop),
         shop_name: shop.name,
-        currency: "BDT",
-        time_zone: "Asia/Dhaka",
+        currency: crate::domain::locale::CURRENCY,
+        time_zone: crate::domain::locale::TIME_ZONE,
         payments: vec!["cash_on_delivery"],
         website_open: settings.publishable_key.is_some(),
     }))

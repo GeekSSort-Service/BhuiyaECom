@@ -40,7 +40,7 @@ describe("an order typed in by the shop", () => {
       name: "Rina",
       phone: "01712345678",
       address: "House 1",
-      district: "Dhaka City",
+      district: "National Capital District",
       note: "",
       items: [{ variant_id: "v1", quantity: 1 }],
     })

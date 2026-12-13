@@ -138,9 +138,9 @@ fn metas_spend_is_read_as_hundredths_without_floats() {
 #[test]
 fn spend_in_another_currency_needs_the_owners_rate() {
     // BDT: hundredths of a taka are paisa
-    assert_eq!(in_paisa(50000, "BDT", None), Some(Money::from_paisa(50000)));
+    assert_eq!(in_paisa(50000, "PGK", None), Some(Money::from_paisa(50000)));
     assert_eq!(
-        in_paisa(50000, "bdt", Some(1)),
+        in_paisa(50000, "pgk", Some(1)),
         Some(Money::from_paisa(50000))
     );
     // $10.00 at ৳122.50 a dollar

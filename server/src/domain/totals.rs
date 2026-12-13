@@ -6,8 +6,9 @@ use crate::domain::{discount, tax};
 #[cfg(test)]
 mod tests;
 
-/// The one district name that means "inside Dhaka", exactly as the website sends it.
-pub const INSIDE_DHAKA_DISTRICT: &str = "Dhaka City";
+/// The one district name that means "inside" (Port Moresby), exactly as the website sends it. The enum keeps its old
+/// variant names: they are internal (renaming them changes no behaviour).
+pub const INSIDE_DHAKA_DISTRICT: &str = "National Capital District";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Zone {

@@ -39,8 +39,8 @@ async fn every_member_of_staff_reads_the_shop_and_only_the_owner_names_it(db: Pg
     ] {
         assert_eq!(fresh[unset], Value::Null, "{unset}");
     }
-    assert_eq!(fresh["currency"], "BDT");
-    assert_eq!(fresh["time_zone"], "Asia/Dhaka");
+    assert_eq!(fresh["currency"], "PGK");
+    assert_eq!(fresh["time_zone"], "Pacific/Port_Moresby");
     assert_eq!(fresh["payments"], json!(["cash_on_delivery"]));
     assert_eq!(fresh["website_open"], true);
     assert_eq!(app.get("/admin/settings", None).await.status, 401);

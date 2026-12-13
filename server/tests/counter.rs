@@ -222,11 +222,11 @@ async fn a_split_payment_and_a_discount_within_the_cashier_limit(db: PgPool) {
         .post(
             "/admin/shop-rules",
             Some(&owner),
-            json!({ "cashier_discount_max": 10, "owner_phone": "+88 01712-345678" }),
+            json!({ "cashier_discount_max": 10, "owner_phone": "+675 7123-4567" }),
         )
         .await;
     assert_eq!(rules.status, 200, "{}", rules.body);
-    assert_eq!(rules.body["owner_phone"], "01712345678");
+    assert_eq!(rules.body["owner_phone"], "+67571234567");
     assert_eq!(
         read(&app, &cashier, "/admin/counter").await["discount_max"],
         10
@@ -319,22 +319,22 @@ async fn credit_needs_a_number_and_is_collected_oldest_first(db: PgPool) {
     );
 
     let mut first = sale(&[(&soap, 1)], "due");
-    first["phone"] = json!("০১৮১২৩৪৫৬৭৮");
+    first["phone"] = json!("7223 4567");
     first["name"] = json!("Sample Buyer");
     let first = sell(&app, &cashier, first).await;
-    assert_eq!(first["sale"]["phone"], "01812345678");
+    assert_eq!(first["sale"]["phone"], "+67572234567");
     let mut second = sale(&[(&soap, 1)], "due");
-    second["phone"] = json!("01812345678");
+    second["phone"] = json!("+67572234567");
     sell(&app, &cashier, second).await;
 
     let dues = read(&app, &cashier, "/admin/counter/dues").await;
     assert_eq!(dues["total_paisa"], 40_000);
     assert_eq!(dues["customers"][0]["name"], "Sample Buyer");
-    let customer = read(&app, &cashier, "/admin/counter/customer?phone=01812345678").await;
+    let customer = read(&app, &cashier, "/admin/counter/customer?phone=+67572234567").await;
     assert_eq!(customer["due_paisa"], 40_000);
     assert_eq!(customer["sales"], 2);
 
-    let pay = |amount: i64, key: Uuid| json!({ "key": key, "phone": "01812345678", "amount_paisa": amount, "method": "cash" });
+    let pay = |amount: i64, key: Uuid| json!({ "key": key, "phone": "+67572234567", "amount_paisa": amount, "method": "cash" });
     let too_much = app
         .post(
             "/admin/counter/dues",
@@ -396,7 +396,7 @@ async fn credit_needs_a_number_and_is_collected_oldest_first(db: PgPool) {
 
     // cash ৳100 and ৳100 on credit for one piece, brought back: ৳100 off the debt, ৳100 in cash
     let mut split = sale(&[(&soap, 1)], "due");
-    split["phone"] = json!("01812345678");
+    split["phone"] = json!("+67572234567");
     split["also"] = json!({ "method": "cash", "amount_paisa": 10_000 });
     let split = sell(&app, &cashier, split).await;
     assert_eq!(split["sale"]["parts"]["due_paisa"], 10_000);
@@ -512,7 +512,7 @@ async fn closing_the_day_counts_the_cash_once_and_the_owner_can_correct_it(db: P
     app.post(
         "/admin/shop-rules",
         Some(&owner),
-        json!({ "cashier_discount_max": null, "owner_phone": "01712345678" }),
+        json!({ "cashier_discount_max": null, "owner_phone": "+67571234567" }),
     )
     .await;
     sell(&app, &cashier, sale(&[(&soap, 2)], "cash")).await;

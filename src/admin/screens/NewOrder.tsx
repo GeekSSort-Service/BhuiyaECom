@@ -120,8 +120,8 @@ export function NewOrder() {
             label={t("Where it goes")}
             value={form.place}
             options={[
-              ["inside", t("Inside Dhaka")],
-              ["outside", t("Outside Dhaka")],
+              ["inside", t("Port Moresby")],
+              ["outside", t("Rest of PNG")],
             ]}
             onChange={(place) => set("place", place)}
           />

@@ -41,7 +41,7 @@ async fn the_website_reports_visits_and_nothing_personal_is_kept(db: PgPool) {
     let app = app(db).await;
     let full = json!({
         "session_id": "s-aaaaaaaa", "type": "page_view",
-        "path": "/products/soap?utm_source=fb&phone=01712345678#top",
+        "path": "/products/soap?utm_source=fb&phone=+67571234567#top",
         "referrer": "https://m.facebook.com/some/page?id=1",
         "utm_source": "facebook", "utm_medium": "paid", "utm_campaign": "Eid Sale",
         "country_code": "BD",

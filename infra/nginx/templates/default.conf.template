@@ -40,7 +40,8 @@ server {
     add_header X-Frame-Options SAMEORIGIN always;
 
     proxy_http_version 1.1;
-    proxy_set_header Host $host;
+    # $http_host keeps the port (localhost:8088): Next.js compares it with the page's origin and refuses Server Actions when they differ.
+    proxy_set_header Host $http_host;
     # The Rust server counts limits per client address and believes these headers from our own proxy, so nginx must say the
     # address IT saw and never pass on what a caller sent (a caller could otherwise claim a new address on every request).
     # Behind a CDN later: keep these three lines and add `set_real_ip_from <the CDN's ranges>; real_ip_header CF-Connecting-IP;`

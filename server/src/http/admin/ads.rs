@@ -351,7 +351,10 @@ fn meta_part(
     }
     part.campaigns
         .sort_by_key(|c| std::cmp::Reverse(c.spend_hundredths));
-    part.needs_rate = !insights.currency.eq_ignore_ascii_case("BDT") && rate.is_none();
+    part.needs_rate = !insights
+        .currency
+        .eq_ignore_ascii_case(crate::domain::locale::CURRENCY)
+        && rate.is_none();
     part.spend_paisa = spend_paisa.map(Money::paisa);
     let facebook_sales = grouped
         .channels

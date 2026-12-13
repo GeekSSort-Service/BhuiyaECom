@@ -12,6 +12,7 @@ pub const PRODUCT: &str = "prod";
 pub const ORDER: &str = "order";
 pub const VARIANT: &str = "variant";
 pub const CATEGORY: &str = "pcat";
+pub const COLLECTION: &str = "pcol";
 pub const IMAGE: &str = "img";
 pub const VIDEO: &str = "vid";
 

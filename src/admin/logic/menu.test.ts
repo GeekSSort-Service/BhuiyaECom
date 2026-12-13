@@ -6,14 +6,14 @@ describe("the menu", () => {
     expect(groups().map((group) => [group.label, !!group.folded, group.pages.map((page) => page.label)])).toEqual([
       ["Every day", false, ["Dashboard", "Orders", "Counter sale", "Products", "Categories", "Inventory", "Customers"]],
       ["Running the shop", false, ["Purchases", "Expenses", "Reports", "Support", "Reminders", "Settings"]],
-      ["Website and marketing", true, ["Discount codes", "Reviews", "Loyalty", "Ads", "Banners", "Popups", "Blog", "E-mails"]],
+      ["Website and marketing", true, ["Collections", "Discount codes", "Reviews", "Loyalty", "Ads", "Banners", "Popups", "Blog", "E-mails"]],
       ["More pages", true, ["Import products", "Bundles", "Tax", "History", "Courier settings"]],
     ])
   })
 
   it("still has every link of the old admin's side menu", () => {
     expect(groups().flatMap((group) => group.pages.map((page) => page.key)).sort()).toEqual(
-      ["ads", "banners", "blog", "bundles", "categories", "counter", "couriers", "customers", "dashboard", "discounts", "emails", "expenses", "history", "import", "loyalty", "orders", "popups", "products", "purchases", "reminders", "reports", "reviews", "settings", "stock", "support", "tax"],
+      ["ads", "banners", "blog", "bundles", "categories", "collections", "counter", "couriers", "customers", "dashboard", "discounts", "emails", "expenses", "history", "import", "loyalty", "orders", "popups", "products", "purchases", "reminders", "reports", "reviews", "settings", "stock", "support", "tax"],
     )
   })
 
@@ -37,7 +37,7 @@ describe("the menu", () => {
 
   it("says which screens work, and for the others what they will do and in which pass", () => {
     const pages = groups().flatMap((group) => group.pages)
-    expect(pages.filter((page) => !page.soon).map((page) => page.key)).toHaveLength(26)
+    expect(pages.filter((page) => !page.soon).map((page) => page.key)).toHaveLength(27)
     for (const page of pages.filter((p) => p.soon)) {
       expect(page.soon?.pass, page.key).toMatch(/^[B-J]$/)
       expect(page.soon?.will.length, page.key).toBeGreaterThan(20)
@@ -77,6 +77,6 @@ describe("the menu", () => {
   it("finds pages by any part of their name, leaving empty groups out", () => {
     expect(findPages("cour")).toEqual([{ label: "More pages", folded: true, pages: [expect.objectContaining({ key: "couriers" })] }])
     expect(findPages("zzz")).toEqual([])
-    expect(findPages("  ").flatMap((group) => group.pages)).toHaveLength(26)
+    expect(findPages("  ").flatMap((group) => group.pages)).toHaveLength(27)
   })
 })

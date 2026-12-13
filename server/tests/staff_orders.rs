@@ -28,8 +28,8 @@ async fn variant(app: &App) -> Uuid {
 }
 
 fn typed(request: Uuid, variant: Uuid, quantity: i64) -> Value {
-    json!({ "request_id": request, "channel": "messenger", "name": "Sample Buyer", "phone": "+88 01712-345678",
-            "address": "House 1, Road 2", "district": "Dhaka City", "note": "after 5pm",
+    json!({ "request_id": request, "channel": "messenger", "name": "Sample Buyer", "phone": "+675 7123-4567",
+            "address": "House 1, Road 2", "district": "National Capital District", "note": "after 5pm",
             "items": [{ "variant_id": variant, "quantity": quantity }] })
 }
 
@@ -65,7 +65,7 @@ async fn a_typed_order_is_priced_by_the_server_and_holds_the_goods(db: PgPool) {
     assert_eq!(order["number"], made.body["number"]);
     assert_eq!(order["status"], "pending");
     assert_eq!(order["source"], "messenger");
-    assert_eq!(order["phone"], "01712345678");
+    assert_eq!(order["phone"], "+67571234567");
     assert_eq!(order["note"], "after 5pm");
     assert_eq!(order["subtotal_paisa"], 20_000);
     // the delivery charge is the one for the district, never one sent in

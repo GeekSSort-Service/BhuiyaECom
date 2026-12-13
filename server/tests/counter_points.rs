@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-const PHONE: &str = "01712345678";
+const PHONE: &str = "+67571234567";
 
 async fn item(app: &App, admin: &str, title: &str, price: i64, stock: Option<i32>) -> String {
     let made = app

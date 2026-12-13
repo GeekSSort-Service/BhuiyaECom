@@ -5,6 +5,7 @@ pub mod banners;
 pub mod blog;
 pub mod bundles;
 pub mod categories;
+pub mod collections;
 pub mod colour;
 pub mod counter;
 pub mod counter_books;

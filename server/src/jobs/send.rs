@@ -310,9 +310,9 @@ pub fn client() -> Result<reqwest::Client, reqwest::Error> {
         .build()
 }
 
-/// `01XXXXXXXXX` → `8801XXXXXXXXX`, as both gateways want it.
+/// `+675XXXXXXXX` → `675XXXXXXXX`, as both gateways want it.
 fn international(phone: &str) -> String {
-    format!("88{phone}")
+    phone.trim_start_matches('+').to_owned()
 }
 
 async fn json(response: reqwest::Response) -> (reqwest::StatusCode, Value) {

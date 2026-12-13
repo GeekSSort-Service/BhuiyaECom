@@ -61,7 +61,7 @@ export function orderBody(form: Form, request: string): Schemas["TypedOrder"] {
     phone: form.phone.trim(),
     address: form.address.trim(),
     // the delivery charge depends on this name: Dhaka city has its own
-    district: form.place === "inside" ? "Dhaka City" : form.district.trim(),
+    district: form.place === "inside" ? "National Capital District" : form.district.trim(),
     note: form.note.trim(),
     items: form.lines.map((line) => ({ variant_id: line.item.variant_id, quantity: line.quantity })),
   }

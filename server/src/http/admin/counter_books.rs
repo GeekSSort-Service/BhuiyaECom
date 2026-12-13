@@ -454,7 +454,7 @@ pub async fn collect(
     Body(payment): Body<DueCollection>,
 ) -> Result<impl IntoResponse, ApiError> {
     let phone = Phone::parse(&payment.phone)
-        .map_err(|_| ApiError::invalid("Enter a valid mobile number (01XXXXXXXXX)"))?;
+        .map_err(|_| ApiError::invalid("Enter a valid mobile number (like 7000 0000)"))?;
     let method = Method::parse(&payment.method)
         .filter(|m| *m != Method::Due)
         .ok_or_else(|| ApiError::invalid("Choose cash, bKash or card"))?;

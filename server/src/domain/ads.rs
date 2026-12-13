@@ -243,7 +243,7 @@ pub fn hundredths(text: &str) -> Option<i64> {
 /// that currency, ৳122.50 a dollar is `12250`); without one there is no figure.
 pub fn in_paisa(spend_hundredths: i64, currency: &str, rate_paisa: Option<i64>) -> Option<Money> {
     let spend = Money::from_paisa(spend_hundredths);
-    if currency.eq_ignore_ascii_case("BDT") {
+    if currency.eq_ignore_ascii_case(crate::domain::locale::CURRENCY) {
         return Some(spend);
     }
     let rate = rate_paisa.filter(|r| *r > 0)?;

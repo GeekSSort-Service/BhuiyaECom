@@ -21,7 +21,9 @@ use crate::domain::totals::{self, Totals, Zone};
 pub enum PlaceError {
     #[error("Your bag is empty")]
     Empty,
-    #[error("A valid Bangladeshi mobile number (01XXXXXXXXX) is needed to place an order")]
+    #[error(
+        "A valid Papua New Guinea mobile number (for example 7000 0000) is needed to place an order"
+    )]
     Phone,
     #[error("Please give your name, address and district")]
     Incomplete,

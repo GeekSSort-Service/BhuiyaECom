@@ -1,8 +1,9 @@
 # PLAN.md: BhuiyaECom storefront and backend
 
-Status (2026-12-09): infra, admin copy, migrations, telemetry and API docs are done. The storefront and every real API endpoint
-are still to build. M0 harness is done. Next: the PNG conversion PR0 (docs/png-conversion-plan.md), then M1. Plan written by an Opus-class planning agent from the
-real repo plus a live survey of shwapno.com.
+Status (2026-12-10): M0 (harness), M1 (thin slice: browse, bag, checkout, order page, tracked end to end), M3 (shell + home) and M5 (product page, with
+JSON-LD) are done; M4 is done (sort by price, in-stock and on-sale filters, pagination on category and search). M2 revalidate-on-edit is moot while every page reads fresh; it waits for the Cache Components decision above. Not built:
+M6 (location/delivery slots), M7 (accounts/OTP), M8 (campaigns), M9 (payments/recovery): they wait for owner decisions (SMS provider, delivery areas, payment provider).
+Plan written by an Opus-class planning agent from the real repo plus a live survey of shwapno.com.
 
 ## ARCHITECTURE DECISION (2026-12-09): the backend is the Rust server (supersedes the TypeScript API plan below)
 The owner's intent was to take the whole "admin side" of `rust-shop-plan`: the **Rust server** (axum + sqlx, ~51k lines, 69 test files) plus its React admin.

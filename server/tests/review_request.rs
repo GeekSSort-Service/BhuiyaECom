@@ -102,7 +102,7 @@ async fn a_day_after_delivery_the_customer_is_asked_once(db: PgPool) {
 
     let asked = a_day_on(&app, &with_website()).await;
     assert_eq!(asked.len(), 1, "{asked:?}");
-    assert_eq!(asked[0].0, "01712345678");
+    assert_eq!(asked[0].0, "+67571234567");
     assert!(
         asked[0]
             .1
@@ -141,7 +141,7 @@ async fn a_customer_who_asked_not_to_be_reminded_is_left_alone(db: PgPool) {
     let (app, admin, order) = confirmed(db).await;
     switch_on(&app, &admin).await;
     deliver(&app, &admin, order).await;
-    sqlx::query("INSERT INTO crm_contacts (id, phone, how) VALUES ($1, '01712345678', 'stop')")
+    sqlx::query("INSERT INTO crm_contacts (id, phone, how) VALUES ($1, '+67571234567', 'stop')")
         .bind(Uuid::now_v7())
         .execute(&app.db)
         .await
@@ -156,7 +156,7 @@ async fn someone_who_already_reviewed_is_not_asked(db: PgPool) {
     deliver(&app, &admin, order).await;
     sqlx::query(
         "INSERT INTO reviews (id, product_id, phone, name, rating, title, body, images)
-         SELECT $1, product_id, '01712345678', 'Buyer', 5, NULL, 'A very good soap', '{}' FROM order_items LIMIT 1",
+         SELECT $1, product_id, '+67571234567', 'Buyer', 5, NULL, 'A very good soap', '{}' FROM order_items LIMIT 1",
     )
     .bind(Uuid::now_v7())
     .execute(&app.db)

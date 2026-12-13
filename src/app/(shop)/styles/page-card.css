@@ -1,0 +1,249 @@
+/* Page frame, product grid, product card and price. Components: src/shop/catalogue */
+@layer components {
+  /* ---- page ---- */
+  .site-main {
+    flex: 1;
+    inline-size: 100%;
+    max-inline-size: var(--page-max);
+    margin-inline: auto;
+    padding: 1.25rem var(--gutter) 3rem;
+  }
+  .page-title {
+    margin: 0 0 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .result-count {
+    margin: -0.5rem 0 1rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+  }
+  .site-main a:not([class]) {
+    color: var(--color-brand-deep);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+  .site-main a:not([class]):hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* as many columns as fit: 2 on a phone, 6 on a wide screen */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: 0.625rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ---- product card (the card guide): the title is the one link and its hit area covers the card; the add button and other
+     controls sit above it ---- */
+  .card {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    block-size: 100%;
+    padding: 0.5rem 0.5rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      box-shadow var(--duration-base) ease-out,
+      border-color var(--duration-base) ease-out,
+      translate var(--duration-base) var(--ease-out-soft),
+      scale var(--duration-fast) ease-out;
+  }
+  /* pack shots are cut out on white: a white frame, and contain so a product is never cropped. The tinted frame with the
+     outline drawing is for a product with no picture yet. */
+  .card > img,
+  .card > .media {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-md);
+  }
+  .card > img {
+    padding: 6%;
+    object-fit: contain;
+    background: white;
+  }
+  .card > .media {
+    background: var(--color-surface) var(--art-bag) center / 38% no-repeat;
+  }
+  .card h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-block-size: calc(2lh); /* two lines kept, so prices line up across a row */
+    margin: 0.125rem 0.25rem 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    transition: color var(--duration-fast) ease-out;
+  }
+  .card a.card-link {
+    text-decoration: none;
+  }
+  .card a.card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .card a.card-link:focus-visible {
+    outline: none; /* drawn on the card instead */
+  }
+  .card:has(a.card-link:focus-visible) {
+    outline: 3px solid var(--color-brand-deep);
+    outline-offset: 2px;
+  }
+  .card:has(a.card-link:hover) {
+    border-color: var(--color-brand-tint-strong);
+    box-shadow: var(--shadow-raised);
+  }
+  .card:has(a.card-link:hover) h3 {
+    color: var(--color-brand-deep);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card:has(a.card-link:hover) {
+      translate: 0 -2px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:has(a.card-link:active) {
+      translate: 0;
+      scale: 0.985;
+    }
+  }
+  /* the add control (button or stepper, src/shop/bag) sits above the title link's hit area */
+  .card a:not(.card-link),
+  .card button,
+  .card [data-state] {
+    position: relative;
+    z-index: 1;
+  }
+  .card > div:not(.media) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin-block-start: auto;
+    padding-inline: 0.25rem;
+  }
+  .card p {
+    margin: 0;
+  }
+  .card[data-sold-out] > :is(img, .media) {
+    opacity: 0.55;
+    filter: grayscale(1);
+  }
+
+  /* slot for the cart slice: the delivery promise (the corner flag and badge are DiscountFlag and Badge, src/shop/ui) */
+  .delivery-line {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    color: var(--color-fresh-deep); /* 8.04 on white */
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .delivery-line::before {
+    content: "";
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-fresh);
+  }
+  /* the older pages' primary button (not-found link, error retry); new code uses Button (src/shop/ui) */
+  .btn,
+  .notice button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand);
+    color: var(--color-ink); /* 6.35; 5.44 on hover */
+    font-weight: 700;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) ease-out,
+      scale var(--duration-fast) ease-out;
+  }
+  :is(.btn, .notice button):hover {
+    background: var(--color-brand-strong);
+  }
+  :is(.btn, .notice button):active {
+    scale: 0.97;
+  }
+
+  /* ---- price: the now-price is strong; it turns sale red only beside a struck-out old price (never colour alone) ---- */
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    column-gap: 0.375rem;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .price-now {
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .price:has(s) .price-now {
+    color: var(--color-sale);
+  }
+  .price-from,
+  .price s {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  @container (min-width: 13rem) {
+    .price-now {
+      font-size: 1.25rem;
+    }
+  }
+  .sold-out {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .empty,
+  .notice {
+    padding: 3rem 1rem;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    color: var(--color-muted);
+    text-align: center;
+  }
+  .notice button {
+    margin-block-start: 1rem;
+  }
+}

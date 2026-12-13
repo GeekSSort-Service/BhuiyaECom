@@ -1,0 +1,33 @@
+@layer components {
+  /* the value packs page: each pack on its own card (on a product page they share one) */
+  .packs-list {
+    gap: 1rem;
+  }
+  .packs-list .bundle {
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: var(--color-card);
+    color: var(--color-ink);
+  }
+  .packs-list .bundle + .bundle {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  /* deals, collections and brands: the h1 with a short description under it (ListHeader) */
+  .list-header {
+    margin-block-end: 1.25rem;
+  }
+  .list-header .page-title {
+    margin-block-end: 0.375rem;
+  }
+  .list-intro {
+    max-inline-size: 60ch;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-wrap: pretty; /* no lone last word; ignored where unsupported */
+  }
+}

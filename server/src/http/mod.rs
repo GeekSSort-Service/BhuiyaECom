@@ -260,8 +260,9 @@ pub fn router_with(pool: PgPool, settings: Settings, couriers: Arc<Couriers>) ->
         // bundles on offer, and one into the bag (limited per address)
         .route("/store/bundles", get(store::bundles::list))
         .route("/store/bundles/{id}/add", post(store::bundles::add))
+        // the owner's collections; their products come from /store/products?collection_id[]=
+        .route("/store/collections", get(store::collections::list))
         // fixed empty answers
-        .route("/store/collections", get(store::shop::collections))
         .route("/store/product-tags", get(store::shop::product_tags))
         .route("/store/kc/popular", get(store::shop::popular))
         .route(
@@ -562,6 +563,14 @@ pub fn router_with(pool: PgPool, settings: Settings, couriers: Arc<Couriers>) ->
         .route(
             "/admin/sales/{id}",
             post(admin::sales::change).delete(admin::sales::remove),
+        )
+        .route(
+            "/admin/collections",
+            get(admin::collections::list).post(admin::collections::add),
+        )
+        .route(
+            "/admin/collections/{id}",
+            post(admin::collections::change).delete(admin::collections::remove),
         )
         .route(
             "/admin/bundles",

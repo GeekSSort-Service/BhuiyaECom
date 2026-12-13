@@ -109,7 +109,7 @@ pub async fn send(
         return Err(ApiError::invalid(problem));
     }
     let phone = Phone::parse(sent.phone.trim())
-        .map_err(|_| ApiError::invalid("Please enter a valid Bangladeshi mobile number"))?;
+        .map_err(|_| ApiError::invalid("Please enter a valid Papua New Guinea mobile number"))?;
     let day = db::dashboard::today(&db).await?;
 
     for _ in 0..NUMBER_TRIES {

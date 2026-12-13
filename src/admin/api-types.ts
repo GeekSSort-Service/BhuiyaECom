@@ -213,6 +213,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["collections_list"];
+        put?: never;
+        post: operations["collections_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/collections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes effect at once. The website address only changes when a new one is sent, so links do not break by themselves. */
+        post: operations["collections_change"];
+        /** Off the website at once. The products stay as they are. */
+        delete: operations["collections_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/colour": {
         parameters: {
             query?: never;
@@ -2736,6 +2770,58 @@ export interface components {
             counted_paisa: number;
             note?: string | null;
         };
+        Collection: {
+            /** @description Off: not on the website at all. */
+            active: boolean;
+            description: string;
+            /** @description The website's address: `/collections/<handle>`. */
+            handle: string;
+            /** Format: uuid */
+            id: string;
+            /** @description In the website's top menu row. */
+            in_menu: boolean;
+            /**
+             * Format: int32
+             * @description Smaller first on the website, then by title.
+             */
+            position: number;
+            product_count: number;
+            /** @description In the order they were picked. */
+            products: components["schemas"]["CollectionProduct"][];
+            title: string;
+        };
+        CollectionAdded: {
+            collection: components["schemas"]["Collection"];
+            /** @description False when this key had already been used: nothing new was saved. */
+            created: boolean;
+        };
+        CollectionChange: {
+            active?: boolean | null;
+            description?: string | null;
+            handle?: string | null;
+            in_menu?: boolean | null;
+            /** Format: int32 */
+            position?: number | null;
+            /** @description The whole list, replacing the old one. */
+            product_ids?: string[] | null;
+            /** @description Only what is sent changes. */
+            title?: string | null;
+        };
+        CollectionList: {
+            /** @description Smallest position first, then by title; deleted ones are not listed. */
+            collections: components["schemas"]["Collection"][];
+        };
+        CollectionOne: {
+            collection: components["schemas"]["Collection"];
+        };
+        CollectionProduct: {
+            /** Format: uuid */
+            id: string;
+            /** @description A draft is not shown on the website. */
+            published: boolean;
+            thumbnail?: string | null;
+            title: string;
+        };
         ColourChange: {
             /** @description `#rrggbb`. */
             colour: string;
@@ -4526,6 +4612,27 @@ export interface components {
              * @description Left out: after the others with the same parent.
              */
             position?: number | null;
+        };
+        NewCollection: {
+            /** @description On when not sent. */
+            active?: boolean | null;
+            description?: string;
+            /** @description Left out or empty: made from the title. */
+            handle?: string | null;
+            /** @description On when not sent. */
+            in_menu?: boolean | null;
+            /**
+             * Format: uuid
+             * @description Made by the screen for one press of "Save" on a new collection.
+             */
+            key: string;
+            /**
+             * Format: int32
+             * @description Left out: after the others.
+             */
+            position?: number | null;
+            product_ids?: string[];
+            title: string;
         };
         NewCounterSale: {
             also?: components["schemas"]["CounterAlso"] | null;
@@ -7423,6 +7530,156 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CategoryProductCount"];
                 };
+            };
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    collections_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionList"];
+                };
+            };
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    collections_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCollection"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionAdded"];
+                };
+            };
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    collections_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionOne"];
+                };
+            };
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    collections_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             "4XX": {
                 headers: {

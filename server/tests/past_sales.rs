@@ -74,7 +74,7 @@ async fn three_sales(app: &App, admin: &str) -> [Value; 3] {
         admin,
         "2026-10-05 11:00+06",
         json!({ "items": [{ "variant_id": fan, "quantity": 2 }, { "variant_id": brush, "quantity": 1 }],
-                "phone": "01712000345", "name": "Rahima Khatun" }),
+                "phone": "+67571200345", "name": "Rahima Khatun" }),
     )
     .await;
     let second = sold(
@@ -134,7 +134,7 @@ async fn the_sales_of_the_days_asked_newest_first_with_what_came_back(db: PgPool
     assert_eq!(row["returned_paisa"], 30_000);
     assert_eq!(row["cash_paisa"], 70_000);
     assert_eq!(row["name"], "Rahima Khatun");
-    assert_eq!(row["phone"], "01712000345");
+    assert_eq!(row["phone"], "+67571200345");
     assert_eq!(row["sold_by"], "Test person");
 
     // a page at a time, the count and total still of everything
@@ -174,7 +174,7 @@ async fn a_search_looks_through_every_day_by_receipt_number_phone_or_name(db: Pg
         assert_eq!(receipts(&found), [november_receipt], "{typed}");
         assert_eq!(found["searched"], true);
     }
-    for typed in ["01712000345", "1712000345", "rahima", "KHATUN"] {
+    for typed in ["+67571200345", "71200345", "rahima", "KHATUN"] {
         let found = listed(&app, &admin, &format!("?q={typed}")).await;
         assert_eq!(receipts(&found), [first_receipt], "{typed}");
     }

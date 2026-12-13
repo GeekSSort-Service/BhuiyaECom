@@ -9,7 +9,7 @@ use serde::Serialize;
 use sqlx::PgPool;
 
 use super::Params;
-use crate::db::catalogue::{self, Filter, Whole};
+use crate::db::catalogue::{self, Filter, Order, Whole};
 use crate::db::sales::{self, Offers};
 use crate::domain::money::{Money, MoneyError};
 use crate::http::Settings;
@@ -119,9 +119,11 @@ pub async fn list(
 ) -> Result<impl axum::response::IntoResponse, ApiError> {
     let params = Params::new(query);
     let (limit, offset) = params.page(12, 100)?;
-    let oldest_first = match params.one("order") {
-        None | Some("-created_at") => false,
-        Some("created_at") => true,
+    let order = match params.one("order") {
+        None | Some("-created_at") => Order::Newest,
+        Some("created_at") => Order::Oldest,
+        Some("price") => Order::PriceLowToHigh,
+        Some("-price") => Order::PriceHighToLow,
         Some(_) => return Err(ApiError::invalid("Invalid request: unknown order")),
     };
     let ids = |name: &str, kind: &str| {
@@ -140,16 +142,17 @@ pub async fn list(
             .map(|values| values.into_iter().map(str::to_owned).collect()),
         ids: ids("id", wire::PRODUCT),
         category_ids: ids("category_id", wire::CATEGORY),
+        collection_ids: ids("collection_id", wire::COLLECTION),
         search: params.one("q").map(str::to_owned),
-        oldest_first,
+        order,
         has_video: params.one("has_video") == Some("true"),
+        in_stock: params.one("in_stock") == Some("true"),
+        on_sale: params.one("on_sale") == Some("true"),
         admin: false,
     };
 
-    // there are no collections or tags yet, so nothing is in one
-    let asks_for_what_is_not_there =
-        params.all("collection_id").is_some() || params.all("tag_id").is_some();
-    let (found, count) = if asks_for_what_is_not_there {
+    // there are no tags yet, so nothing has one
+    let (found, count) = if params.all("tag_id").is_some() {
         (Vec::new(), 0)
     } else {
         catalogue::page(&db, &filter, i64::from(limit), i64::from(offset)).await?
@@ -243,7 +246,7 @@ fn product(whole: Whole, offers: &Offers, public_url: &str) -> Result<Product, M
             calculated_price: Price {
                 calculated_amount: Taka::paisa(paid),
                 original_amount: Taka::paisa(was.unwrap_or(paid)),
-                currency_code: "bdt",
+                currency_code: crate::domain::locale::CURRENCY_LOWER,
                 calculated_price: PriceKind {
                     price_list_type: was.map(|_| "sale"),
                 },

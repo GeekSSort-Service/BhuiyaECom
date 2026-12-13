@@ -35,7 +35,7 @@ fn searches_by_phone(plan: &str) -> bool {
 async fn an_order_filtered_by_phone_uses_an_index(pool: PgPool) {
     let plan = plan(
         &pool,
-        "EXPLAIN SELECT o.id FROM orders o WHERE o.phone = '01712345678' ORDER BY o.number DESC LIMIT 20",
+        "EXPLAIN SELECT o.id FROM orders o WHERE o.phone = '+67571234567' ORDER BY o.number DESC LIMIT 20",
     )
     .await;
     assert!(

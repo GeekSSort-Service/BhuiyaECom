@@ -372,7 +372,7 @@ async fn every_list_downloads_in_both_kinds_of_file(db: PgPool) {
     for (list, sheet, expected) in [
         ("orders", "Orders", "Cash on delivery"),
         ("stock", "Products and stock", "Lamp"),
-        ("customers", "Customers", "01712345678"),
+        ("customers", "Customers", "+67571234567"),
         ("purchases", "Stock bought", "Lamp × 10"),
         ("expenses", "Running costs", "Rent"),
         ("history", "History", "Test person"),

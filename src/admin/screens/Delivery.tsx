@@ -40,11 +40,11 @@ export function Delivery() {
   return (
     <form onSubmit={save}>
       <PageHead title={t("Delivery charges")} icon={Truck} sub={t("What a shopper pays for delivery. The website shows a change within a minute.")} />
-      <Field label={t("Inside Dhaka (৳)")}>
+      <Field label={t("Port Moresby (K)")}>
         <input inputMode="numeric" required value={inside} onChange={(e) => setInside(e.target.value)} {...action.box("inside_fee_paisa")} />
         <FieldError of={action} name="inside_fee_paisa" />
       </Field>
-      <Field label={t("Outside Dhaka (৳)")}>
+      <Field label={t("Rest of PNG (K)")}>
         <input inputMode="numeric" required value={outside} onChange={(e) => setOutside(e.target.value)} {...action.box("outside_fee_paisa")} />
         <FieldError of={action} name="outside_fee_paisa" />
       </Field>

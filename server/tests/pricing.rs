@@ -47,7 +47,7 @@ async fn listed(app: &App, admin: &str) -> Value {
 async fn website_price(app: &App, product: &str) -> (Value, Value, Value) {
     let id = format!("prod_{}", product.replace('-', ""));
     let read = app
-        .store(&format!("/store/products?id={id}&region_id=reg_bd"))
+        .store(&format!("/store/products?id={id}&region_id=reg_png"))
         .await;
     assert_eq!(read.status, 200, "{}", read.body);
     let price = &read.body["products"][0]["variants"][0]["calculated_price"];

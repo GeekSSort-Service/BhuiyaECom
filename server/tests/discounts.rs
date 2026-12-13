@@ -272,7 +272,7 @@ async fn a_percentage_code_takes_off_the_items_and_the_order_keeps_it(db: PgPool
     assert_eq!(shown["promotions"][0]["is_automatic"], false);
     assert_eq!(
         shown["promotions"][0]["application_method"],
-        json!({ "type": "percentage", "value": 10, "currency_code": "bdt" })
+        json!({ "type": "percentage", "value": 10, "currency_code": "pgk" })
     );
     assert_eq!(shown["items"][0]["discount_total"].to_string(), "39.9");
 

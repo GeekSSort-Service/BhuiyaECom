@@ -1,5 +1,23 @@
 @import "tailwindcss" source(none);
+@import "./styles/tokens.css";
+@import "./styles/header.css";
+@import "./styles/page-card.css";
+@import "./styles/home-hero.css";
+@import "./styles/home-sections.css";
+@import "./styles/bag-float.css";
+@import "./styles/product-page.css";
+@import "./styles/listing-pages.css";
+@import "./styles/category-hero.css";
+@import "./styles/deals.css";
+@import "./styles/info.css";
+@import "./styles/account.css";
+@import "./styles/footer.css";
+@import "./styles/responsive.css";
+@import "./styles/forced-colors.css";
+
 /* only the storefront's files make classes here (the admin has its own stylesheet) */
 @source "../../";
 @source not "../../admin";
 @source not "../admin";
+
+/* One plain CSS file per component group in ./styles, imported in this order (the order is the cascade). Tokens: docs/storefront-design.md. */

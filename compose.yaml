@@ -22,7 +22,7 @@ services:
   # ---- data ----
   postgres:
     <<: *defaults
-    image: postgres:17.12-trixie
+    image: postgres:19.0-trixie
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-shop}
       POSTGRES_DB: ${POSTGRES_DB:-shop}
@@ -55,7 +55,7 @@ services:
   # ---- the web: nginx in front of the app ----
   nginx:
     <<: *defaults
-    image: nginx:1.30.8-alpine
+    image: nginx:1.31.0-alpine
     environment:
       # where the app is: your own computer's `pnpm dev` by default, the `app` container below under --profile app
       APP_UPSTREAM: ${APP_UPSTREAM:-host.docker.internal:3000}
@@ -94,6 +94,8 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       API_INTERNAL_URL: http://api:9000
+      # the storefront's server code sends this key to the store API; it never goes to the browser
+      PUBLISHABLE_KEY: ${PUBLISHABLE_KEY:-pk_local_development}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       OTEL_SERVICE_NAME: bhuiyaecom
     healthcheck:

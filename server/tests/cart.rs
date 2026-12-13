@@ -37,9 +37,9 @@ async fn a_new_cart_is_empty_and_its_id_is_a_secret(db: PgPool) {
 
     assert!(id.starts_with("cart_") && id.len() == 69, "{id}");
     assert_eq!(cart["id"], id.as_str());
-    assert_eq!(cart["region_id"], "reg_bd");
-    assert_eq!(cart["region"]["countries"][0]["iso_2"], "bd");
-    assert_eq!(cart["currency_code"], "bdt");
+    assert_eq!(cart["region_id"], "reg_png");
+    assert_eq!(cart["region"]["countries"][0]["iso_2"], "pg");
+    assert_eq!(cart["currency_code"], "pgk");
     for field in ["items", "promotions", "shipping_methods"] {
         assert_eq!(cart[field], json!([]), "{field}");
     }
@@ -135,7 +135,7 @@ async fn a_cart_can_be_made_with_items_all_or_none(db: PgPool) {
     let sold = app.on_sale("Soap", 100, Some(1)).await;
 
     let made = app
-        .store_post("/store/carts", json!({ "region_id": "reg_bd", "items": [{ "variant_id": sold.variant, "quantity": 1 }] }))
+        .store_post("/store/carts", json!({ "region_id": "reg_png", "items": [{ "variant_id": sold.variant, "quantity": 1 }] }))
         .await;
     assert_eq!(
         made.body["cart"]["items"].as_array().unwrap().len(),
@@ -145,7 +145,7 @@ async fn a_cart_can_be_made_with_items_all_or_none(db: PgPool) {
     );
 
     let too_many = app
-        .store_post("/store/carts", json!({ "region_id": "reg_bd", "items": [{ "variant_id": sold.variant, "quantity": 2 }] }))
+        .store_post("/store/carts", json!({ "region_id": "reg_png", "items": [{ "variant_id": sold.variant, "quantity": 2 }] }))
         .await;
     assert_eq!(too_many.status, 400);
     let carts: i64 = sqlx::query_scalar("SELECT count(*) FROM carts")
@@ -345,12 +345,12 @@ async fn delivery_details_are_saved_and_only_the_shoppers_keys_are_kept(db: PgPo
         .store_post(
             &format!("/store/carts/{cart}"),
             json!({
-                "email": "01712345678@phone.invalid",
-                "shipping_address": { "first_name": "Sample", "last_name": "Buyer", "phone": "+88 01712-345678",
-                    "address_1": "House 1, Road 2", "address_2": "Sample area", "city": "Dhaka City",
+                "email": "+67571234567@phone.invalid",
+                "shipping_address": { "first_name": "Sample", "last_name": "Buyer", "phone": "+675 7123-4567",
+                    "address_1": "House 1, Road 2", "address_2": "Sample area", "city": "National Capital District",
                     "province": "Dhaka", "postal_code": "", "country_code": "bd" },
                 "billing_address": { "first_name": "Other" },
-                "metadata": { "kc_note": "Call first", "kc_sms_ok": true, "kc_source": "web", "kc_phone": "01712345678",
+                "metadata": { "kc_note": "Call first", "kc_sms_ok": true, "kc_source": "web", "kc_phone": "+67571234567",
                     "kc_attr": { "utm_source": "ad" }, "kc_confirmation": "confirmed", "kc_channel": "counter" }
             }),
         )
@@ -358,16 +358,16 @@ async fn delivery_details_are_saved_and_only_the_shoppers_keys_are_kept(db: PgPo
 
     assert_eq!(saved.status, 200, "{}", saved.body);
     let cart_now = app.cart(&cart).await;
-    assert_eq!(cart_now["email"], "01712345678@phone.invalid");
+    assert_eq!(cart_now["email"], "+67571234567@phone.invalid");
     assert_eq!(
         cart_now["shipping_address"],
-        json!({ "first_name": "Sample", "last_name": "Buyer", "phone": "+88 01712-345678",
-            "address_1": "House 1, Road 2", "address_2": "Sample area", "city": "Dhaka City",
+        json!({ "first_name": "Sample", "last_name": "Buyer", "phone": "+675 7123-4567",
+            "address_1": "House 1, Road 2", "address_2": "Sample area", "city": "National Capital District",
             "province": "Dhaka", "postal_code": "", "country_code": "bd" })
     );
     assert_eq!(
         cart_now["metadata"],
-        json!({ "kc_note": "Call first", "kc_sms_ok": true, "kc_source": "web", "kc_phone": "01712345678",
+        json!({ "kc_note": "Call first", "kc_sms_ok": true, "kc_source": "web", "kc_phone": "+67571234567",
                 "kc_attr": { "utm_source": "ad" } })
     );
 
@@ -476,8 +476,8 @@ async fn the_printed_delivery_charge_is_the_charged_one(db: PgPool) {
         assert_eq!(
             amounts(&options.body),
             [
-                ("Inside Dhaka".to_owned(), inside),
-                ("Outside Dhaka".to_owned(), outside)
+                ("Port Moresby".to_owned(), inside),
+                ("Rest of PNG".to_owned(), outside)
             ],
             "{}",
             options.body
@@ -547,7 +547,9 @@ async fn the_payment_steps_before_an_order(db: PgPool) {
     let app = app(db).await;
     let cart = app.new_cart().await;
 
-    let providers = app.store("/store/payment-providers?region_id=reg_bd").await;
+    let providers = app
+        .store("/store/payment-providers?region_id=reg_png")
+        .await;
     assert_eq!(
         providers.body["payment_providers"],
         json!([{ "id": "pp_system_default" }])

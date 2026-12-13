@@ -3,7 +3,7 @@
 // The everyday pages are on top; two groups of rarely used pages stay folded until opened (menu.ts).
 
 import {
-  AppWindow, ArrowLeft, Banknote, Bell, Boxes, ChevronDown, ClipboardList, FolderTree, Gift, Heart, History, Image, LayoutDashboard, LifeBuoy, LogOut, Mail,
+  AppWindow, ArrowLeft, Banknote, Bell, Boxes, ChevronDown, ClipboardList, FolderTree, Gift, Heart, History, Image, Layers, LayoutDashboard, LifeBuoy, LogOut, Mail,
   Megaphone, Menu, Newspaper, ScanBarcode, Package, PackagePlus, PanelLeftClose, PanelLeftOpen, Percent, Settings, Star,
   Ticket, Truck, Upload, Users, Wallet, X, type LucideIcon,
 } from "lucide-react"
@@ -19,7 +19,7 @@ const t = words("shell")
 
 const ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard, orders: ClipboardList, counter: Banknote,
-  support: LifeBuoy, reminders: Bell, stock: Boxes, purchases: PackagePlus, products: Package, categories: FolderTree, import: Upload,
+  support: LifeBuoy, reminders: Bell, stock: Boxes, purchases: PackagePlus, products: Package, categories: FolderTree, collections: Layers, import: Upload,
   bundles: Gift, expenses: Wallet, tax: Percent, history: History, customers: Users, ads: Megaphone, loyalty: Heart, discounts: Ticket,
   reviews: Star, banners: Image, popups: AppWindow, blog: Newspaper, emails: Mail, couriers: Truck, settings: Settings,
 }
