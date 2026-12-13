@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 # Not in CLAUDE.md's list: blog posts are HTML from the editor; this keeps only an allow-list of tags, attributes and
 # link kinds. Parsing HTML by hand is how scripts get through.
-ammonia = "=4.2.5"
+ammonia = "=4.2.6"
 anyhow = "=1.0.105"
 argon2 = "=0.6.0"
 # `multipart`: the website sends review photos as a form with files (spec/01 X6); it adds the `multer` crate.
