@@ -21,7 +21,7 @@ getrandom = "=0.4.3"
 reqwest = { version = "=0.13.5", default-features = false, features = ["json", "form", "query", "rustls"] }
 # Not in CLAUDE.md's list, already in Cargo.lock (through sqlx): SHA-256 for the courier webhook secret check and the
 # hashed phone Meta asks for. No new crate.
-sha2 = { version = "=0.11.2", default-features = false }
+sha2 = { version = "=0.11.3", default-features = false }
 serde = { version = "=1.0.229", features = ["derive"] }
 # Not in CLAUDE.md's list: the Excel (.xlsx) downloads. Pure Rust, no C library, widely used, no default features.
 # It takes numbers only as f64, so money goes in as text taka plus a whole-number paisa column (see src/sheet.rs).
