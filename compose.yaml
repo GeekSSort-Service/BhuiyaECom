@@ -22,7 +22,7 @@ services:
   # ---- data ----
   postgres:
     <<: *defaults
-    image: postgres:17.12-trixie
+    image: postgres:19.0-trixie
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-shop}
       POSTGRES_DB: ${POSTGRES_DB:-shop}
