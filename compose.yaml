@@ -39,7 +39,7 @@ services:
 
   redis:
     <<: *defaults
-    image: redis:8.12.0-alpine
+    image: redis:8.12.2-alpine
     # volatile-lru: only keys that have an expiry (cache) may be dropped when memory is full. Nothing here must survive: carts and orders are in PostgreSQL
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     ports:
