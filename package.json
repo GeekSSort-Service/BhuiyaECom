@@ -46,7 +46,7 @@
     "@storybook/addon-docs": "^11.0.3",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
-    "playwright": "^1.65.2"
+    "playwright": "^1.66.0"
   },
   "scripts": {
     "dev": "next dev",
