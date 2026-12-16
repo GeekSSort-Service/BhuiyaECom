@@ -33,7 +33,7 @@ thiserror = "=2.0.21"
 tower-http = { version = "=0.7.1", features = ["cors"] }
 # `signal`: to hear the request to stop (it adds the small `signal-hook-registry` crate, from tokio's own family).
 # `io-util`: a video is written to its file as it arrives and read back in pieces; no new crate.
-tokio = { version = "=1.54.1", features = ["fs", "io-util", "macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
+tokio = { version = "=1.54.2", features = ["fs", "io-util", "macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
 tracing = "=0.1.44"
 # Not in CLAUDE.md's list: `tracing` only records messages, this prints them.
 tracing-subscriber = "=0.3.23"
@@ -45,7 +45,7 @@ validator = { version = "=0.21.0", features = ["derive"] }
 # the tests open the .xlsx files the reports make (the same zip reader rust_xlsxwriter writes with)
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 # for the tests' stand-in "distant database"
-tokio = { version = "=1.54.1", features = ["io-util"] }
+tokio = { version = "=1.54.2", features = ["io-util"] }
 
 [lints.rust]
 unsafe_code = "forbid"
