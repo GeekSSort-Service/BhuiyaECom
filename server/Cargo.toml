@@ -14,7 +14,7 @@ anyhow = "=1.0.105"
 argon2 = "=0.6.0"
 # `multipart`: the website sends review photos as a form with files (spec/01 X6); it adds the `multer` crate.
 axum = { version = "=0.8.9", features = ["multipart"] }
-chrono = { version = "=0.4.45", default-features = false, features = ["clock", "std", "serde"] }
+chrono = { version = "=0.4.46", default-features = false, features = ["clock", "std", "serde"] }
 # Not in CLAUDE.md's list: secure random bytes for session tokens and given-out passwords (argon2 already uses it).
 getrandom = "=0.4.3"
 # Calls to the couriers (CLAUDE.md lists it for outside services). `rustls`: TLS in Rust, no system OpenSSL.
