@@ -149,7 +149,7 @@ services:
   otel-collector:
     <<: *defaults
     profiles: ["obs"]
-    image: otel/opentelemetry-collector:0.166.0
+    image: otel/opentelemetry-collector:0.167.0
     command: ["--config=/etc/otelcol/config.yaml"]
     ports:
       # for an app running on your own computer
