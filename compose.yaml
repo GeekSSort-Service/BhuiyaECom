@@ -217,7 +217,7 @@ services:
   grafana:
     <<: *defaults
     profiles: ["obs"]
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.0
     # an empty password would leave Grafana's default admin/admin: refuse to start instead
     entrypoint: ["sh", "-c", "[ -n \"$$GF_SECURITY_ADMIN_PASSWORD\" ] || { echo 'set GRAFANA_PASSWORD in .env' >&2; exit 1; }; exec /run.sh"]
     environment:
