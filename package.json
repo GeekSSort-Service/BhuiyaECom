@@ -12,7 +12,7 @@
     "@opentelemetry/sdk-metrics": "^3.1.2",
     "@opentelemetry/sdk-node": "^0.302.0",
     "@opentelemetry/semantic-conventions": "^1.45.0",
-    "@scalar/api-reference": "^1.87.0",
+    "@scalar/api-reference": "^1.88.0",
     "clsx": "^2.1.1",
     "ioredis": "^6.1.1",
     "lucide-react": "^1.88.0",
